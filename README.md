@@ -24,7 +24,7 @@ Requires Node 18.18+ (tested on Node 26).
 | **Risk dial** | Set before you answer. **Safe ×1**: any answer on the board. **Bold ×2**: must be 15% or rarer. **All-in ×3**: must be 5% or rarer. Miss the target and the alarm trips: the lock pays 0 gold. |
 | **Burned letters** | Banking an answer burns its first letter for the rest of the vault. Trying a burned letter is refused and costs nothing. |
 | **3 picks per lock** | Answers that aren't on the board cost a pick. Lose all three and the lock jams (0 gold). |
-| **Forgiving input** | Case, accents, punctuation, spaces, "the/a/an" and plurals are ignored. Aliases count. One typo is forgiven on words of 4+ letters. Near misses get a free "Did you mean…?". |
+| **Forgiving input** | Case, accents, punctuation, spaces, "the/a/an" and plurals are ignored. Aliases count, and so do other forms of the same word ("swim" or "swimmer" for Swimming). One typo is forgiven on words of 4+ letters. Near misses get a free "Did you mean…?". |
 | **Rarity tiers** | Mythic ≤0.1% · Legendary ≤1% · Epic ≤3% · Rare ≤8% · Uncommon ≤15% · Common. |
 | **Ranking** | Your gold total is ranked against a simulated field of 2,000 crews for that day (deterministic per day), shown as a percentile and histogram. |
 

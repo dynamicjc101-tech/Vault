@@ -5,6 +5,8 @@
  *   articles "the", "a", "an", so "The Czech Republic" == "czechrepublic".
  * - Aliases from the data file count as the same answer.
  * - Plurals: a trailing "s"/"es" on the guess is forgiven.
+ * - Word forms: guesses that share a root with exactly one answer count
+ *   ("swim", "swimmer" → Swimming; "ski" → Skiing; "archer" → Archery).
  * - 1-typo tolerance: guesses of 4+ letters that are one edit (insert, delete,
  *   swap or adjacent transposition) from exactly one answer are accepted.
  * - "Did you mean…?": near misses (2 edits, or a clear prefix) return
@@ -98,6 +100,29 @@ function variants(n: string): string[] {
   return out;
 }
 
+/** Endings stripped to find a word's root, longest first. */
+const ENDINGS = ["ings", "ing", "ers", "er", "ists", "ist", "ics", "ies", "es", "s", "y"];
+const VOWELS = new Set(["a", "e", "i", "o", "u"]);
+
+/**
+ * Rough root of a normalized answer: up to two endings are stripped, doubled
+ * final consonants are undoubled and a trailing "e" is dropped, so swimming,
+ * swimmer and swim all become "swim", and skating, skater and skate become
+ * "skat". A root is never shorter than 3 letters.
+ */
+export function rootOf(word: string): string {
+  let w = word;
+  for (let pass = 0; pass < 2; pass++) {
+    const ending = ENDINGS.find((e) => w.endsWith(e) && w.length - e.length >= 3);
+    if (!ending) break;
+    w = w.slice(0, -ending.length);
+    const last = w[w.length - 1];
+    if (w.length > 3 && last === w[w.length - 2] && !VOWELS.has(last)) w = w.slice(0, -1);
+  }
+  if (w.length > 3 && w.endsWith("e")) w = w.slice(0, -1);
+  return w;
+}
+
 function bestDistance(guess: string, answer: Answer, max: number): number {
   let best = max + 1;
   for (const key of answer.keys) {
@@ -127,7 +152,17 @@ export function matchAnswer(
     if (hit) return resolve(hit, burned, false);
   }
 
-  // 2. One typo — accepted only when it points at exactly one answer.
+  // 2. Same root word ("swim" → Swimming) — accepted only when it points at exactly one answer.
+  if (n.length >= 3) {
+    const root = rootOf(n);
+    const same = answers.filter((a) => a.keys.some((k) => k.length >= 3 && rootOf(k) === root));
+    if (same.length === 1) return resolve(same[0], burned, false);
+    if (same.length > 1) {
+      return { kind: "suggest", suggestions: same.sort((a, b) => b.rarity - a.rarity).slice(0, 3) };
+    }
+  }
+
+  // 3. One typo — accepted only when it points at exactly one answer.
   if (n.length >= 4) {
     const close = answers.filter((a) => bestDistance(n, a, 1) <= 1);
     if (close.length === 1) return resolve(close[0], burned, true);
@@ -136,7 +171,7 @@ export function matchAnswer(
     }
   }
 
-  // 3. Near misses — "Did you mean…?"
+  // 4. Near misses — "Did you mean…?"
   const scored: { answer: Answer; score: number }[] = [];
   for (const a of answers) {
     let score = Infinity;
