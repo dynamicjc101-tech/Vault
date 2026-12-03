@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# THE VAULT
 
-## Getting Started
+A daily **rarest-answer heist** trivia game. Every day a new vault with three locks. Each lock is a prompt ("Name a dog breed"). Give an answer that's on the board — the rarer it is, the bigger your cut. But every answer you bank **burns its first letter** for the rest of the vault, and the **risk dial** can multiply your score or trip the alarm.
 
-First, run the development server:
+Built with Next.js 15 (App Router), TypeScript, Tailwind CSS v4 and lucide-react. No backend: state lives in `localStorage`, and sound effects are synthesized with Web Audio.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires Node 18.18+ (tested on Node 26).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How to play
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Rule | Details |
+| --- | --- |
+| **3 locks** | One vault per day, three prompts. Open all three to crack the vault; otherwise you're busted. |
+| **Rarity** | Every answer has a rarity %: the share of players who give it. Points = `25 × log₂(100 ÷ rarity)` (50% → 25, 1% → 166, 0.01% → 332). |
+| **Risk dial** | Set before you answer. **Safe ×1**: any answer on the board. **Bold ×2**: must be 15% or rarer. **All-in ×3**: must be 5% or rarer. Miss the target and the alarm trips: the lock scores 0. |
+| **Burned letters** | Banking an answer burns its first letter for the rest of the vault. Trying a burned letter is refused and costs nothing. |
+| **3 picks per lock** | Answers that aren't on the board cost a pick. Lose all three and the lock jams (0 points). |
+| **Forgiving input** | Case, accents, punctuation, spaces, "the/a/an" and plurals are ignored. Aliases count. One typo is forgiven on words of 4+ letters. Near misses get a free "Did you mean…?". |
+| **Rarity tiers** | Mythic ≤0.1% · Legendary ≤1% · Epic ≤3% · Rare ≤8% · Uncommon ≤15% · Common. |
+| **Ranking** | Your score is ranked against a simulated field of 2,000 crews for that day (deterministic per day), shown as a percentile and histogram. |
 
-## Learn More
+## Project layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/                 layout, page, global styles + animations
+  data/dailyVaults.ts  3 vaults × 3 prompts; answer lines are "Name | rarity % | aliases"
+  lib/match.ts         normalization, aliases, 1-typo tolerance, suggestions, burn-letter rule
+  lib/game.ts          stages, rarity tiers, dials, scoring, daily seed (LAUNCH_DATE), simulated field + percentile, stats, share text
+  lib/audio.ts         Web Audio sound effects
+  components/
+    Game.tsx           main controller (state, persistence, flow)
+    StageView.tsx      prompt, dial, answer input, feedback, per-lock reveal
+    VaultDial.tsx      the risk dial
+    AlphabetTracker.tsx burned letters A–Z
+    SummaryModal.tsx   end-of-day results, rank histogram, stats, share
+    HowToPlayModal.tsx rules
+    Celebration.tsx    win (vault door swings open) / lose (alarm + bars) animations
+    Modal.tsx          shared modal shell
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Editing the puzzles
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open `src/data/dailyVaults.ts`. Each prompt has an `answers` block with one answer per line:
 
-## Deploy on Vercel
+```
+Name | rarity % | aliases
+Labrador Retriever | 16 | labrador, lab
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Lower rarity = rarer = more points. Rarities per prompt should add up to about 100.
+- Aliases are optional and comma-separated.
+- Keep lists complete for closed categories — a real answer that isn't listed costs the player a pick.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The day number counts from `LAUNCH_DATE` in `src/lib/game.ts` (local midnight), and the game rotates through the vaults in order. Add more vaults to the array to lengthen the rotation.
+
+## Saved data
+
+`localStorage` keys: `the-vault:game` (today's progress), `the-vault:stats` (played / cracked / streak / best), `the-vault:muted`, `the-vault:seen-help`. Clear them to replay a day.

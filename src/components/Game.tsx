@@ -1,0 +1,434 @@
+"use client";
+
+import AlphabetTracker from "@/components/AlphabetTracker";
+import Celebration from "@/components/Celebration";
+import HowToPlayModal from "@/components/HowToPlayModal";
+import StageView, { type Feedback } from "@/components/StageView";
+import SummaryModal from "@/components/SummaryModal";
+import { isMuted, setMuted, sfx } from "@/lib/audio";
+import {
+  EMPTY_STATS,
+  MAX_PICKS,
+  STAGE_COUNT,
+  formatCountdown,
+  getDailyVault,
+  getDayNumber,
+  isCracked,
+  isFinished,
+  meetsDial,
+  msUntilNextVault,
+  newGame,
+  percentileOf,
+  recordResult,
+  simulateField,
+  stagePoints,
+  topLabel,
+  totalScore,
+  type DialId,
+  type GameState,
+  type StageResult,
+  type Stats,
+} from "@/lib/game";
+import { matchAnswer } from "@/lib/match";
+import {
+  CircleHelp,
+  Clock,
+  LockKeyhole,
+  LockKeyholeOpen,
+  RotateCcw,
+  Siren,
+  Trophy,
+  Vault,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+const GAME_KEY = "the-vault:game";
+const STATS_KEY = "the-vault:stats";
+const MUTE_KEY = "the-vault:muted";
+const HELP_KEY = "the-vault:seen-help";
+
+function loadGame(day: number): GameState {
+  try {
+    const raw = localStorage.getItem(GAME_KEY);
+    if (raw) {
+      const g = JSON.parse(raw) as GameState;
+      if (
+        g.day === day &&
+        Array.isArray(g.results) &&
+        g.results.length === STAGE_COUNT &&
+        Array.isArray(g.dials) &&
+        Array.isArray(g.picksUsed) &&
+        Array.isArray(g.misses) &&
+        Array.isArray(g.burned)
+      ) {
+        return { ...g, ended: Boolean(g.ended) };
+      }
+    }
+  } catch {
+    /* corrupted save — start fresh */
+  }
+  return newGame(day);
+}
+
+function loadStats(): Stats {
+  try {
+    const raw = localStorage.getItem(STATS_KEY);
+    if (raw) return { ...EMPTY_STATS, ...(JSON.parse(raw) as Partial<Stats>) };
+  } catch {
+    /* ignore */
+  }
+  return EMPTY_STATS;
+}
+
+export default function Game() {
+  const [day, setDay] = useState<number | null>(null);
+  const [game, setGame] = useState<GameState | null>(null);
+  const [stats, setStats] = useState<Stats>(EMPTY_STATS);
+  const [muted, setMutedState] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
+  const [celebrate, setCelebrate] = useState<"win" | "lose" | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [now, setNow] = useState(0);
+
+  // Everything date- and storage-dependent is loaded after mount so the
+  // server render and the first client render match.
+  useEffect(() => {
+    const d = getDayNumber();
+    setDay(d);
+    setGame(loadGame(d));
+    setStats(loadStats());
+    const m = localStorage.getItem(MUTE_KEY) === "1";
+    setMuted(m);
+    setMutedState(m);
+    if (!localStorage.getItem(HELP_KEY)) {
+      setShowHelp(true);
+      localStorage.setItem(HELP_KEY, "1");
+    }
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (game) localStorage.setItem(GAME_KEY, JSON.stringify(game));
+  }, [game]);
+
+  useEffect(() => {
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+  }, [stats]);
+
+  const daily = useMemo(() => (day === null ? null : getDailyVault(day)), [day]);
+  const field = useMemo(() => (daily ? simulateField(daily) : []), [daily]);
+
+  const score = game ? totalScore(game) : 0;
+  const finished = game ? isFinished(game) : false;
+  const percentile = useMemo(() => percentileOf(score, field), [score, field]);
+  const countdown = formatCountdown(msUntilNextVault(new Date(now || Date.now())));
+  const liveDay = now ? getDayNumber(new Date(now)) : day;
+  const newVaultReady = day !== null && liveDay !== null && liveDay !== day;
+
+  const endCelebration = useCallback(() => {
+    setCelebrate(null);
+    setShowSummary(true);
+  }, []);
+
+  useEffect(() => {
+    if (!celebrate) return;
+    const t = window.setTimeout(endCelebration, 4800);
+    return () => window.clearTimeout(t);
+  }, [celebrate, endCelebration]);
+
+  useEffect(() => {
+    if (!flash) return;
+    const t = window.setTimeout(() => setFlash(null), 800);
+    return () => window.clearTimeout(t);
+  }, [flash]);
+
+  if (!game || !daily || day === null) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center">
+        <Vault className="size-10 animate-pulse text-gold/60" aria-label="Loading" />
+      </main>
+    );
+  }
+
+  const stageIdx = game.stage;
+  const stage = daily.stages[stageIdx];
+  const result = game.results[stageIdx];
+
+  const commitResult = (next: GameState, r: StageResult) => {
+    const results = [...next.results];
+    results[stageIdx] = r;
+    const updated = { ...next, results };
+    setGame(updated);
+    setFeedback(null);
+    if (isFinished(updated)) {
+      setStats((prev) => recordResult(prev, day, isCracked(updated), totalScore(updated)));
+    }
+  };
+
+  const handleSubmit = (text: string) => {
+    if (result) return;
+    const m = matchAnswer(text, stage.answers, new Set(game.burned));
+    switch (m.kind) {
+      case "empty":
+        return;
+      case "burned":
+        sfx.burn();
+        setShakeKey((k) => k + 1);
+        setFeedback({ kind: "burned", letter: m.letter, name: m.answer.name });
+        return;
+      case "suggest":
+        sfx.hint();
+        setFeedback({ kind: "suggest", text: text.trim(), suggestions: m.suggestions });
+        return;
+      case "miss": {
+        const picksUsed = [...game.picksUsed];
+        picksUsed[stageIdx] += 1;
+        const misses = game.misses.map((list, i) => (i === stageIdx ? [...list, text.trim()] : list));
+        const next = { ...game, picksUsed, misses };
+        if (picksUsed[stageIdx] >= MAX_PICKS) {
+          sfx.alarm();
+          commitResult(next, { status: "jammed", dial: game.dials[stageIdx], points: 0 });
+        } else {
+          sfx.wrong();
+          setShakeKey((k) => k + 1);
+          setGame(next);
+          setFeedback({ kind: "miss", text: text.trim(), picksLeft: MAX_PICKS - picksUsed[stageIdx] });
+        }
+        return;
+      }
+      case "match": {
+        const dial = game.dials[stageIdx];
+        const ok = meetsDial(m.answer.rarity, dial);
+        if (ok) sfx.unlock();
+        else sfx.alarm();
+        setFlash(m.answer.letter);
+        commitResult(
+          { ...game, burned: [...game.burned, m.answer.letter] },
+          {
+            status: ok ? "open" : "alarm",
+            dial,
+            points: stagePoints(m.answer.rarity, dial),
+            answer: m.answer.name,
+            rarity: m.answer.rarity,
+          },
+        );
+        return;
+      }
+    }
+  };
+
+  const handleDial = (id: DialId) => {
+    if (result || id === game.dials[stageIdx]) return;
+    sfx.tick();
+    const dials = [...game.dials];
+    dials[stageIdx] = id;
+    setGame({ ...game, dials });
+  };
+
+  const handleNext = () => {
+    sfx.click();
+    if (stageIdx < STAGE_COUNT - 1) {
+      setGame({ ...game, stage: stageIdx + 1 });
+      setFeedback(null);
+      return;
+    }
+    const cracked = isCracked(game);
+    setGame({ ...game, ended: true });
+    setCelebrate(cracked ? "win" : "lose");
+    if (cracked) sfx.win();
+    else sfx.lose();
+  };
+
+  const toggleMute = () => {
+    const m = !isMuted();
+    setMuted(m);
+    setMutedState(m);
+    localStorage.setItem(MUTE_KEY, m ? "1" : "0");
+    if (!m) sfx.click();
+  };
+
+  const loadNewVault = () => {
+    const d = getDayNumber();
+    setDay(d);
+    setGame(loadGame(d));
+    setFeedback(null);
+    setShowSummary(false);
+  };
+
+  const showDone = finished && game.ended;
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 px-4 py-5 sm:py-8">
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="anim-glow flex size-11 items-center justify-center rounded-xl bg-gold/10 ring-1 ring-gold/40">
+            <Vault className="size-6 text-gold" />
+          </div>
+          <div>
+            <h1 className="font-mono text-xl font-black tracking-[0.3em] text-white">THE VAULT</h1>
+            <p className="font-mono text-xs text-zinc-500">
+              #{day} · {daily.vault.name}
+            </p>
+          </div>
+        </div>
+        <nav className="flex items-center gap-1">
+          <IconButton label="How to play" onClick={() => setShowHelp(true)}>
+            <CircleHelp className="size-5" />
+          </IconButton>
+          <IconButton label="Results" onClick={() => setShowSummary(true)} disabled={!finished}>
+            <Trophy className="size-5" />
+          </IconButton>
+          <IconButton label={muted ? "Unmute" : "Mute"} onClick={toggleMute}>
+            {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
+          </IconButton>
+        </nav>
+      </header>
+
+      {newVaultReady && (
+        <button
+          onClick={loadNewVault}
+          className="anim-fade-up flex items-center justify-center gap-2 rounded-xl bg-gold/15 py-2.5 text-sm font-semibold text-gold ring-1 ring-gold/40 transition hover:bg-gold/25"
+        >
+          <RotateCcw className="size-4" /> A new vault is ready — load it
+        </button>
+      )}
+
+      <p className="text-center text-sm text-zinc-400 italic">{daily.vault.tagline}</p>
+
+      <div className="flex items-center justify-between rounded-2xl bg-black/30 px-4 py-3 ring-1 ring-white/5">
+        <div className="flex items-center gap-3">
+          {game.results.map((r, i) => (
+            <LockBadge key={i} result={r} active={!finished && i === stageIdx} index={i} />
+          ))}
+        </div>
+        <div className="text-right">
+          <p className="font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase">Cut</p>
+          <p className="font-mono text-2xl font-bold text-gold tabular-nums">{score}</p>
+        </div>
+      </div>
+
+      {showDone ? (
+        <section className="panel rivets anim-pop rounded-2xl p-6 text-center">
+          <p
+            className={`font-mono text-4xl font-black tracking-[0.25em] ${isCracked(game) ? "text-gold" : "text-alarm"}`}
+          >
+            {isCracked(game) ? "CRACKED" : "BUSTED"}
+          </p>
+          <p className="mt-2 text-zinc-300">
+            {score} points · <span className="text-gold">{topLabel(percentile)}</span> of today’s crews
+          </p>
+          <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <button
+              onClick={() => setShowSummary(true)}
+              className="flex items-center gap-2 rounded-xl bg-gold px-5 py-3 font-mono text-sm font-bold tracking-wider text-black uppercase transition hover:brightness-110"
+            >
+              <Trophy className="size-4" /> View the haul
+            </button>
+            <span className="flex items-center gap-1.5 font-mono text-sm text-zinc-400">
+              <Clock className="size-4" /> Next vault in {countdown}
+            </span>
+          </div>
+        </section>
+      ) : (
+        <StageView
+          key={stageIdx}
+          stage={stage}
+          dial={game.dials[stageIdx]}
+          onDial={handleDial}
+          picksUsed={game.picksUsed[stageIdx]}
+          misses={game.misses[stageIdx]}
+          result={result}
+          feedback={feedback}
+          shakeKey={shakeKey}
+          onSubmit={handleSubmit}
+          onNext={handleNext}
+        />
+      )}
+
+      <AlphabetTracker burned={game.burned} flash={flash} />
+
+      <footer className="mt-auto pt-2 text-center font-mono text-[11px] text-zinc-600">
+        Rarity = share of players who gave that answer. New vault every midnight.
+      </footer>
+
+      <HowToPlayModal open={showHelp} onClose={() => setShowHelp(false)} />
+      {finished && (
+        <SummaryModal
+          open={showSummary}
+          onClose={() => setShowSummary(false)}
+          game={game}
+          daily={daily}
+          field={field}
+          percentile={percentile}
+          stats={stats}
+          countdown={countdown}
+        />
+      )}
+      {celebrate && <Celebration outcome={celebrate} score={score} onDone={endCelebration} />}
+    </main>
+  );
+}
+
+function IconButton({
+  label,
+  onClick,
+  disabled,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30"
+    >
+      {children}
+    </button>
+  );
+}
+
+function LockBadge({ result, active, index }: { result: StageResult | null; active: boolean; index: number }) {
+  const base = "flex size-10 items-center justify-center rounded-xl ring-1 transition";
+  if (result?.status === "open") {
+    return (
+      <span className={`${base} bg-emerald-500/15 text-emerald-300 ring-emerald-400/50`} title={`Lock ${index + 1}: open`}>
+        <LockKeyholeOpen className="size-5" />
+      </span>
+    );
+  }
+  if (result?.status === "alarm") {
+    return (
+      <span className={`${base} bg-red-500/15 text-alarm ring-red-400/50`} title={`Lock ${index + 1}: alarm`}>
+        <Siren className="size-5" />
+      </span>
+    );
+  }
+  if (result?.status === "jammed") {
+    return (
+      <span className={`${base} bg-zinc-500/15 text-zinc-500 ring-zinc-500/40`} title={`Lock ${index + 1}: jammed`}>
+        <LockKeyhole className="size-5" />
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`${base} ${active ? "bg-gold/10 text-gold ring-gold/60" : "bg-white/5 text-zinc-600 ring-white/10"}`}
+      title={`Lock ${index + 1}`}
+    >
+      <LockKeyhole className="size-5" />
+    </span>
+  );
+}
