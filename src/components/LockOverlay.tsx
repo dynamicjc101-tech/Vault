@@ -1,10 +1,11 @@
 "use client";
 
-import { formatRarity, getDial, type DialId } from "@/lib/game";
-import { LockKeyhole, ShieldAlert } from "lucide-react";
+import { basePoints, formatRarity, getDial, tierFor, type DialId } from "@/lib/game";
+import { LockKeyhole, LockKeyholeOpen, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export type LockFx =
+  | { kind: "open"; answer: string; rarity: number; dial: DialId; points: number }
   | { kind: "alarm"; answer: string; rarity: number; dial: DialId }
   | { kind: "jammed" };
 
@@ -18,8 +19,9 @@ const HOLD_MS = 2600;
 const FADE_MS = 220;
 
 /**
- * Full-screen moment when a lock fails: lasers for a tripped alarm, steel doors
- * for a jammed lock. Tap anywhere to skip.
+ * Full-screen moment after each lock: steel doors slide open on gold light for a
+ * lock that opens, lasers for a tripped alarm, doors slamming shut for a jammed
+ * lock. Tap anywhere to skip.
  */
 export default function LockOverlay({ fx, onDone }: LockOverlayProps) {
   const [leaving, setLeaving] = useState(false);
@@ -44,11 +46,51 @@ export default function LockOverlay({ fx, onDone }: LockOverlayProps) {
         leaving ? "lockfx-out" : ""
       }`}
     >
-      {fx.kind === "alarm" ? <Alarm fx={fx} /> : <Jammed />}
+      {fx.kind === "open" ? <Open fx={fx} /> : fx.kind === "alarm" ? <Alarm fx={fx} /> : <Jammed />}
       <p className="lockfx-hint absolute bottom-6 font-mono text-[11px] tracking-[0.2em] text-white/40 uppercase">
         Tap to continue
       </p>
     </div>
+  );
+}
+
+function Open({ fx }: { fx: Extract<LockFx, { kind: "open" }> }) {
+  const dial = getDial(fx.dial);
+  const tier = tierFor(fx.rarity);
+  return (
+    <>
+      <div className="lockfx-open-bg absolute inset-0" />
+      <div className="lockfx-open-glow absolute inset-0" />
+      <div className="lockfx-door lockfx-door-open-left absolute inset-y-0 left-0 w-1/2">
+        <Rivets side="left" />
+      </div>
+      <div className="lockfx-door lockfx-door-open-right absolute inset-y-0 right-0 w-1/2">
+        <Rivets side="right" />
+      </div>
+
+      <div className="relative flex flex-col items-center px-6 text-center">
+        <div className="lockfx-open-icon flex size-20 items-center justify-center rounded-2xl border-2 border-amber-300/80 bg-amber-400/10 shadow-[0_0_36px_rgba(245,197,66,0.4)]">
+          <LockKeyholeOpen className="size-9 text-amber-300" strokeWidth={2.25} />
+        </div>
+        <p className="lockfx-open-title mt-6 text-[clamp(2rem,9vw,4.5rem)] font-black tracking-[0.12em] text-amber-300 [text-shadow:0_0_28px_rgba(245,197,66,0.5)]">
+          LOCK OPEN
+        </p>
+        <p className="lockfx-open-line1 mt-4 flex flex-wrap items-center justify-center gap-2 text-lg font-semibold text-white/90">
+          {fx.answer} · {formatRarity(fx.rarity)}
+          <span className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${tier.className}`}>
+            {tier.emoji} {tier.name}
+          </span>
+        </p>
+        <p className="lockfx-open-gold mt-3 font-mono text-3xl font-bold text-amber-300 sm:text-4xl">
+          +{fx.points} gold
+        </p>
+        {dial.multiplier > 1 && (
+          <p className="lockfx-open-line2 mt-1 font-mono text-sm text-amber-200/70">
+            {basePoints(fx.rarity)} × {dial.multiplier} · {dial.label}
+          </p>
+        )}
+      </div>
+    </>
   );
 }
 

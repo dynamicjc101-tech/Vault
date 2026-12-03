@@ -220,6 +220,13 @@ export default function Game() {
         const ok = meetsDial(m.answer.rarity, dial);
         if (ok) {
           sfx.unlock();
+          showLockFx({
+            kind: "open",
+            answer: m.answer.name,
+            rarity: m.answer.rarity,
+            dial,
+            points: stagePoints(m.answer.rarity, dial),
+          });
         } else {
           sfx.alarm();
           showLockFx({ kind: "alarm", answer: m.answer.name, rarity: m.answer.rarity, dial });
