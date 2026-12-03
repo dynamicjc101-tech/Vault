@@ -1,8 +1,8 @@
 "use client";
 
 import Modal from "@/components/Modal";
-import { DIALS, MAX_PICKS, TIERS, formatRarity } from "@/lib/game";
-import { Flame, KeyRound, LockKeyholeOpen, Siren, Trophy } from "lucide-react";
+import { DIALS, FOOLS_GOLD_TIER, JACKPOT_BASE, JACKPOT_TIER, MAX_PICKS, TIERS, formatRarity } from "@/lib/game";
+import { Coins, Flame, KeyRound, LockKeyholeOpen, Siren, Trophy } from "lucide-react";
 
 interface HowToPlayModalProps {
   open: boolean;
@@ -22,6 +22,17 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
         <Rule icon={<LockKeyholeOpen className="size-4 text-emerald-300" />} title="Rarity is everything">
           Every answer shows the share of players who gave it. Gold = 25 × log₂(100 ÷ rarity), so a 50% answer is
           worth 25 gold and a 1% answer is worth 166.
+        </Rule>
+
+        <Rule icon={<Coins className="size-4 text-gold" />} title="Jackpot and Fool’s Gold">
+          <p>
+            <b className="text-white">💰 Jackpot</b> — the rarest answer real players actually gave on a lock. It pays{" "}
+            {JACKPOT_BASE} gold before the dial.
+          </p>
+          <p className="mt-1">
+            <b className="text-white">🎭 Fool’s Gold</b> — sounds rare, but lots of people say it (think <i>Pluto</i>).
+            It pays what it’s really worth.
+          </p>
         </Rule>
 
         <Rule icon={<Siren className="size-4 text-alarm" />} title="Set the risk dial">
@@ -44,8 +55,9 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
         </Rule>
 
         <Rule icon={<KeyRound className="size-4 text-gold" />} title={`${MAX_PICKS} picks per lock`}>
-          Answers that aren’t on the board cost a pick. Run out and the lock jams. Small typos are forgiven, and close
-          guesses get a “Did you mean…?” for free.
+          Answers that aren’t on the board cost a pick. Run out and the lock jams. Small typos, short names and extra words
+          are forgiven. Close guesses get a free “Did you mean…?” — press Enter again to take the top one. If a
+          guess you think should count misses, tap <i>Should count?</i> and it’s sent for review.
         </Rule>
 
         <Rule icon={<Trophy className="size-4 text-gold" />} title="Crack the vault">
@@ -56,6 +68,11 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
           {TIERS.map((t, i) => (
             <span key={t.name} className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${t.className}`}>
               {t.emoji} {t.name} {i === TIERS.length - 1 ? `>${formatRarity(TIERS[i - 1].max)}` : `≤${formatRarity(t.max).replace("<", "")}`}
+            </span>
+          ))}
+          {[JACKPOT_TIER, FOOLS_GOLD_TIER].map((t) => (
+            <span key={t.name} className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${t.className}`}>
+              {t.emoji} {t.name}
             </span>
           ))}
         </div>

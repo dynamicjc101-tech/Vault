@@ -1,11 +1,12 @@
 "use client";
 
-import { basePoints, formatRarity, getDial, tierFor, type DialId } from "@/lib/game";
+import { basePointsFor, formatRarity, getDial, tierForAnswer, type DialId } from "@/lib/game";
+import type { AnswerLabel } from "@/lib/match";
 import { LockKeyhole, LockKeyholeOpen, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export type LockFx =
-  | { kind: "open"; answer: string; rarity: number; dial: DialId; points: number }
+  | { kind: "open"; answer: string; rarity: number; dial: DialId; points: number; label?: AnswerLabel }
   | { kind: "alarm"; answer: string; rarity: number; dial: DialId }
   | { kind: "jammed" };
 
@@ -56,7 +57,7 @@ export default function LockOverlay({ fx, onDone }: LockOverlayProps) {
 
 function Open({ fx }: { fx: Extract<LockFx, { kind: "open" }> }) {
   const dial = getDial(fx.dial);
-  const tier = tierFor(fx.rarity);
+  const tier = tierForAnswer(fx.rarity, fx.label);
   return (
     <>
       <div className="lockfx-open-bg absolute inset-0" />
@@ -86,7 +87,7 @@ function Open({ fx }: { fx: Extract<LockFx, { kind: "open" }> }) {
         </p>
         {dial.multiplier > 1 && (
           <p className="lockfx-open-line2 mt-1 font-mono text-sm text-amber-200/70">
-            {basePoints(fx.rarity)} × {dial.multiplier} · {dial.label}
+            {basePointsFor(fx.rarity, fx.label)} × {dial.multiplier} · {dial.label}
           </p>
         )}
       </div>

@@ -1,0 +1,95 @@
+import { STAGE_COUNT, type DialId, type StageStats } from "@/lib/game";
+
+/**
+ * Talks to Supabase over its REST API with the public (publishable) key.
+ * Players are anonymous: a random id kept in localStorage.
+ *
+ * Without NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY the
+ * game runs exactly as before: estimates only, nothing is sent.
+ */
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+const PLAYER_KEY = "the-vault:player";
+
+export const remoteEnabled = Boolean(SUPABASE_URL && KEY);
+
+function headers(): HeadersInit {
+  return { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" };
+}
+
+export function playerId(): string {
+  let id = localStorage.getItem(PLAYER_KEY);
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem(PLAYER_KEY, id);
+  }
+  return id;
+}
+
+/** Real answer counts for a vault's three locks, or null if unavailable. */
+export async function fetchStats(vaultId: string, timeoutMs = 4000): Promise<StageStats[] | null> {
+  if (!remoteEnabled) return null;
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/answer_stats?select=stage,answer,plays&vault_id=eq.${encodeURIComponent(vaultId)}`,
+      { headers: { apikey: KEY }, signal: ctrl.signal },
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as { stage: number; answer: string; plays: number }[];
+    const stats: StageStats[] = Array.from({ length: STAGE_COUNT }, () => ({}));
+    for (const r of rows) {
+      if (r.stage >= 0 && r.stage < STAGE_COUNT) stats[r.stage][r.answer] = r.plays;
+    }
+    return stats;
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+function post(table: string, body: Record<string, unknown>): void {
+  if (!remoteEnabled) return;
+  void fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify(body),
+    keepalive: true,
+  }).catch(() => {
+    /* offline or blocked: the game carries on */
+  });
+}
+
+/** Record a banked answer (one per player per lock per day). */
+export function sendAnswer(a: {
+  day: number;
+  vaultId: string;
+  stage: number;
+  answer: string;
+  dial: DialId;
+  status: "open" | "alarm";
+}): void {
+  post("answer_events", {
+    player_id: playerId(),
+    day: a.day,
+    vault_id: a.vaultId,
+    stage: a.stage,
+    answer: a.answer,
+    dial: a.dial,
+    status: a.status,
+  });
+}
+
+/** "This should count": a guess that wasn't on the board, for review by hand. */
+export function sendReport(r: { day: number; vaultId: string; stage: number; guess: string }): void {
+  post("missing_reports", {
+    player_id: playerId(),
+    day: r.day,
+    vault_id: r.vaultId,
+    stage: r.stage,
+    guess: r.guess.slice(0, 60),
+  });
+}

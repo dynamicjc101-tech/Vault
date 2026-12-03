@@ -6,7 +6,7 @@ import {
   getDial,
   isCracked,
   shareText,
-  tierFor,
+  tierForAnswer,
   topLabel,
   totalScore,
   type DailyVault,
@@ -128,7 +128,7 @@ export default function SummaryModal({
                     {r?.answer ?? "Jammed"}
                     {r?.rarity !== undefined && (
                       <span className="ml-2 text-xs font-normal text-zinc-400">
-                        {formatRarity(r.rarity)} · {tierFor(r.rarity).emoji} {tierFor(r.rarity).name}
+                        {formatRarity(r.rarity)} · {tierForAnswer(r.rarity, r.label).emoji} {tierForAnswer(r.rarity, r.label).name}
                       </span>
                     )}
                   </p>

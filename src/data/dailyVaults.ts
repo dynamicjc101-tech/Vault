@@ -6,11 +6,17 @@
  *
  * Every answer line is:
  *
- *   Name | rarity % | aliases
+ *   Name | rarity % | aliases | tags
  *
  * - Name     the canonical answer shown to players.
  * - rarity % the share of players who give that answer (lower = rarer = more gold).
- * - aliases  optional, comma-separated extra spellings that also count.
+ * - aliases  optional, comma-separated extra spellings, shorthand and common
+ *            misspellings that also count.
+ * - tags     optional, comma-separated:
+ *              obvious     what most people say first. Real player data can
+ *                          never make it rarer than its estimate.
+ *              fools-gold  sounds rare but lots of people say it. Shown as
+ *                          "Fool's Gold" instead of its rarity tier.
  *
  * Blank lines and lines starting with # are ignored.
  */
@@ -39,15 +45,15 @@ export const DAILY_VAULTS: VaultData[] = [
         prompt: "Name a planet in our solar system",
         hint: "Dwarf planets count too.",
         answers: `
-Mars | 24 |
-Jupiter | 18 |
-Earth | 14 | the earth, terra
+Mars | 24 | | obvious
+Jupiter | 18 | | obvious
+Earth | 14 | the earth, terra | obvious
 Saturn | 13 |
 Venus | 9 |
 Mercury | 8 |
 Neptune | 6 |
 Uranus | 4.5 |
-Pluto | 3.5 |
+Pluto | 3.5 | | fools-gold
 Ceres | 0.3 |
 Eris | 0.15 |
 Makemake | 0.03 |
@@ -58,12 +64,12 @@ Haumea | 0.02 |
         prompt: "Name a US state",
         hint: "All 50 are on the board. Postal codes work.",
         answers: `
-California | 14 | ca, cali
-Texas | 11 | tx
-Florida | 9 | fl
-New York | 8 | ny
-Alaska | 4.5 | ak
-Hawaii | 4 | hi
+California | 14 | ca, cali | obvious
+Texas | 11 | tx | obvious
+Florida | 9 | fl | obvious
+New York | 8 | ny, new york state | obvious
+Alaska | 4.5 | ak | fools-gold
+Hawaii | 4 | hi | fools-gold
 Ohio | 3.5 | oh
 Washington | 3 | wa, washington state
 Colorado | 2.6 | co
@@ -81,13 +87,13 @@ Louisiana | 1.2 | la
 Virginia | 1.2 | va
 Maine | 1.1 | me
 North Carolina | 1 | nc
-Pennsylvania | 1 | pa
-New Jersey | 0.9 | nj
+Pennsylvania | 1 | pa, penn
+New Jersey | 0.9 | nj, jersey
 Idaho | 0.9 | id
 Kansas | 0.9 | ks
 Alabama | 0.8 | al
 Wyoming | 0.8 | wy
-Massachusetts | 0.8 | ma
+Massachusetts | 0.8 | ma, mass
 Minnesota | 0.7 | mn
 Wisconsin | 0.7 | wi
 Oklahoma | 0.7 | ok
@@ -97,7 +103,7 @@ Missouri | 0.6 | mo
 Arkansas | 0.6 | ar
 Nebraska | 0.5 | ne
 Vermont | 0.5 | vt
-Connecticut | 0.5 | ct
+Connecticut | 0.5 | ct, conn
 South Carolina | 0.5 | sc
 Indiana | 0.5 | in
 Maryland | 0.4 | md
@@ -114,18 +120,18 @@ Delaware | 0.2 | de
         prompt: "Name a sign of the zodiac",
         hint: "The twelve Western star signs.",
         answers: `
-Leo | 14 |
-Scorpio | 13 | scorpion
-Aries | 11 |
-Gemini | 10 |
-Cancer | 9 |
-Virgo | 8 |
-Sagittarius | 7 |
-Capricorn | 7 |
-Taurus | 6 |
-Libra | 6 |
-Pisces | 5 |
-Aquarius | 4 |
+Leo | 14 | lion | obvious
+Scorpio | 13 | scorpion | obvious
+Aries | 11 | ram
+Gemini | 10 | twins
+Cancer | 9 | crab
+Virgo | 8 | virgin, maiden
+Sagittarius | 7 | archer, sag
+Capricorn | 7 | goat, cap
+Taurus | 6 | bull
+Libra | 6 | scales
+Pisces | 5 | fish
+Aquarius | 4 | water bearer, waterbearer
 `,
       },
     ],
@@ -139,9 +145,9 @@ Aquarius | 4 |
         prompt: "Name a fruit",
         hint: "Botanical technicalities welcome.",
         answers: `
-Apple | 22 | apples
-Banana | 16 | bananas
-Orange | 10 | oranges
+Apple | 22 | apples | obvious
+Banana | 16 | bananas | obvious
+Orange | 10 | oranges | obvious
 Strawberry | 7 | strawberries
 Grape | 5 | grapes
 Mango | 4.5 | mangos, mangoes
@@ -156,17 +162,17 @@ Lemon | 1.6 |
 Raspberry | 1.2 | raspberries
 Plum | 1.1 |
 Coconut | 1 |
-Papaya | 0.9 |
+Papaya | 0.9 | pawpaw
 Pomegranate | 0.8 |
 Lime | 0.7 |
 Avocado | 0.7 |
 Grapefruit | 0.6 |
 Apricot | 0.6 |
-Cantaloupe | 0.5 |
+Cantaloupe | 0.5 | rockmelon, muskmelon
 Blackberry | 0.5 | blackberries
 Melon | 0.3 |
 Fig | 0.4 | figs
-Dragon fruit | 0.4 | dragonfruit, pitaya
+Dragon fruit | 3 | dragonfruit, pitaya | fools-gold
 Passion fruit | 0.3 | passionfruit
 Guava | 0.3 |
 Nectarine | 0.3 |
@@ -174,11 +180,11 @@ Tomato | 0.3 | tomatoes
 Lychee | 0.25 | litchi, lichee
 Cranberry | 0.2 | cranberries
 Honeydew | 0.2 | honeydew melon
-Tangerine | 0.2 |
+Tangerine | 0.2 | mandarin, mandarin orange, satsuma
 Clementine | 0.15 |
 Date | 0.15 | dates
 Persimmon | 0.1 |
-Durian | 0.1 |
+Durian | 1.5 | | fools-gold
 Jackfruit | 0.1 |
 Starfruit | 0.08 | star fruit, carambola
 Kumquat | 0.05 |
@@ -206,20 +212,20 @@ Cherimoya | 0.01 | custard apple
         prompt: "Name a country in Europe",
         hint: "England, Scotland and Wales count on their own.",
         answers: `
-France | 15 |
-Germany | 13 | deutschland
-Italy | 11 |
-Spain | 9 |
-United Kingdom | 7 | uk, britain, great britain, gb
+France | 15 | | obvious
+Germany | 13 | deutschland | obvious
+Italy | 11 | italia | obvious
+Spain | 9 | espana | obvious
+United Kingdom | 7 | uk, britain, great britain, gb, united kingdom of great britain and northern ireland
 England | 2 |
 Portugal | 3 |
 Greece | 3 |
 Ireland | 2.5 | republic of ireland, eire
-Russia | 2.5 |
+Russia | 2.5 | russian federation
 Sweden | 2.2 |
 Norway | 2 |
-Switzerland | 2 |
-Netherlands | 2 | holland
+Switzerland | 2 | swiss, swiss confederation
+Netherlands | 2 | holland, nederland
 Poland | 1.8 |
 Belgium | 1.5 |
 Austria | 1.4 |
@@ -228,7 +234,7 @@ Finland | 1.1 |
 Ukraine | 1.1 |
 Iceland | 0.9 |
 Scotland | 0.8 |
-Czech Republic | 0.8 | czechia
+Czech Republic | 0.8 | czechia, czech
 Hungary | 0.7 |
 Croatia | 0.6 |
 Romania | 0.6 |
@@ -236,7 +242,7 @@ Turkey | 0.5 | turkiye
 Wales | 0.4 |
 Serbia | 0.4 |
 Bulgaria | 0.4 |
-Monaco | 0.4 |
+Monaco | 2 | | fools-gold
 Luxembourg | 0.3 |
 Slovakia | 0.3 |
 Slovenia | 0.3 |
@@ -249,11 +255,11 @@ Bosnia and Herzegovina | 0.2 | bosnia, bosnia herzegovina
 Montenegro | 0.2 |
 Malta | 0.2 |
 Cyprus | 0.2 |
-Vatican City | 0.2 | vatican, holy see
+Vatican City | 3 | vatican, holy see, vatican city state | fools-gold
 Moldova | 0.15 |
 North Macedonia | 0.15 | macedonia
 Andorra | 0.15 |
-Liechtenstein | 0.12 |
+Liechtenstein | 2 | | fools-gold
 San Marino | 0.1 |
 Kosovo | 0.1 |
 Northern Ireland | 0.1 |
@@ -267,9 +273,9 @@ Kazakhstan | 0.03 |
         prompt: "Name a musical instrument",
         hint: "Orchestra, garage band or street corner.",
         answers: `
-Guitar | 24 |
-Piano | 20 |
-Drums | 10 | drum, drum kit, drum set
+Guitar | 24 | electric guitar, acoustic guitar, classical guitar | obvious
+Piano | 20 | grand piano, upright piano | obvious
+Drums | 10 | drum, drum kit, drum set, snare drum, snare, bass drum | obvious
 Violin | 9 | fiddle
 Trumpet | 5 |
 Flute | 4.5 |
@@ -293,16 +299,16 @@ French horn | 0.4 | horn
 Bagpipes | 0.4 | bagpipe
 Viola | 0.4 |
 Organ | 0.4 | pipe organ
-Triangle | 0.3 |
+Triangle | 3 | | fools-gold
 Mandolin | 0.3 |
 Bassoon | 0.3 |
 Double bass | 0.25 | upright bass, contrabass
 Synthesizer | 0.25 | synth
 Cymbals | 0.2 | cymbal
 Sitar | 0.15 |
-Didgeridoo | 0.15 |
+Didgeridoo | 2.5 | didjeridu | fools-gold
 Bongos | 0.12 | bongo
-Kazoo | 0.12 |
+Kazoo | 3 | | fools-gold
 Glockenspiel | 0.1 |
 Marimba | 0.1 |
 Steel drum | 0.08 | steelpan, steel pan
@@ -310,7 +316,7 @@ Piccolo | 0.08 |
 Harpsichord | 0.06 |
 Cowbell | 0.06 |
 Maracas | 0.06 | maraca
-Theremin | 0.05 |
+Theremin | 1.5 | | fools-gold
 Lute | 0.05 |
 Timpani | 0.05 | kettle drum, kettledrum
 Ocarina | 0.05 |
@@ -333,6 +339,17 @@ Melodica | 0.02 |
 Shamisen | 0.01 |
 Erhu | 0.01 |
 Bodhran | 0.01 |
+Cornet | 0.03 |
+Flugelhorn | 0.02 |
+Pan flute | 0.03 | pan pipes, panpipes, pan pipe
+Tin whistle | 0.02 | penny whistle
+Congas | 0.03 | conga, conga drum
+Balalaika | 0.02 |
+Bouzouki | 0.01 |
+Oud | 0.01 |
+Shakuhachi | 0.01 |
+Celesta | 0.01 |
+Washboard | 0.01 |
 `,
       },
     ],
@@ -346,42 +363,42 @@ Bodhran | 0.01 |
         prompt: "Name a dog breed",
         hint: "Purebreds only. Mutts can wait in the van.",
         answers: `
-Labrador Retriever | 16 | labrador, lab
-Golden Retriever | 12 | golden
-German Shepherd | 10 | alsatian
+Labrador Retriever | 16 | labrador, lab, labs | obvious
+Golden Retriever | 12 | golden, goldie | obvious
+German Shepherd | 10 | alsatian, gsd, german shepard, german shepherd dog | obvious
 Poodle | 7 |
 Bulldog | 5 | english bulldog
 Beagle | 5 |
-Chihuahua | 4.5 |
-Husky | 4 | siberian husky
+Chihuahua | 4.5 | chi, chiwawa, chihuahwa
+Husky | 4 | siberian husky, huskie
 Pug | 3.5 |
-Rottweiler | 3 |
-Dachshund | 3 | wiener dog, sausage dog
+Rottweiler | 3 | rottie, rotty
+Dachshund | 3 | wiener dog, sausage dog, doxie, daschund, dachsund, weiner dog
 Boxer | 2.2 |
-Pit Bull | 2 | pitbull, american pit bull terrier
+Pit Bull | 2 | pitbull, american pit bull terrier, pittie, pitty
 Corgi | 2 | welsh corgi, pembroke welsh corgi
 Great Dane | 1.8 |
 French Bulldog | 1.8 | frenchie
 Border Collie | 1.5 |
 Shih Tzu | 1.3 |
 Yorkshire Terrier | 1.3 | yorkie
-Doberman | 1.2 | doberman pinscher, dobermann
-Dalmatian | 1.1 |
-Pomeranian | 1 |
+Doberman | 1.2 | doberman pinscher, dobermann, dobie, dobey
+Dalmatian | 1.1 | dalmation
+Pomeranian | 1 | pom
 Australian Shepherd | 0.9 | aussie
 Saint Bernard | 0.8 | st bernard
 Collie | 0.6 | rough collie
 Maltese | 0.5 |
 Greyhound | 0.5 |
-Shiba Inu | 0.5 | shiba
-Bernese Mountain Dog | 0.4 | bernese
+Shiba Inu | 2.5 | shiba | fools-gold
+Bernese Mountain Dog | 0.4 | bernese, berner
 Cocker Spaniel | 0.4 |
 Boston Terrier | 0.4 |
 Mastiff | 0.3 |
 Bloodhound | 0.3 |
 Akita | 0.3 |
 Newfoundland | 0.25 |
-Schnauzer | 0.25 |
+Schnauzer | 0.25 | miniature schnauzer, mini schnauzer
 Jack Russell Terrier | 0.25 | jack russell
 Samoyed | 0.2 |
 Basset Hound | 0.2 | basset
@@ -412,27 +429,42 @@ Lhasa Apso | 0.03 |
 Scottish Terrier | 0.03 | scottie
 Airedale Terrier | 0.03 | airedale
 Saluki | 0.02 |
-Xoloitzcuintli | 0.01 | xolo
-Komondor | 0.01 |
+Xoloitzcuintli | 1.5 | xolo, mexican hairless | fools-gold
+Komondor | 1.5 | | fools-gold
 Puli | 0.01 |
+Belgian Malinois | 0.15 | malinois
+Staffordshire Bull Terrier | 0.1 | staffy, staffie, staffordshire terrier
+Australian Cattle Dog | 0.08 | blue heeler, heeler, red heeler
+Shetland Sheepdog | 0.08 | sheltie
+Old English Sheepdog | 0.06 | sheepdog
+Bullmastiff | 0.05 | bull mastiff
+Italian Greyhound | 0.03 | iggy
+Coonhound | 0.03 | redbone coonhound, bluetick coonhound
+Brittany | 0.02 | brittany spaniel
+Chinese Crested | 0.02 |
+Dogue de Bordeaux | 0.02 | french mastiff
+Keeshond | 0.01 |
+Leonberger | 0.01 |
+Pharaoh Hound | 0.01 |
+Norwegian Elkhound | 0.01 | elkhound
 `,
       },
       {
         prompt: "Name an Olympic sport",
         hint: "Summer or Winter Games, past or present.",
         answers: `
-Swimming | 15 |
-Gymnastics | 12 |
-Track and Field | 10 | athletics, track, running
+Swimming | 15 | | obvious
+Gymnastics | 12 | | obvious
+Track and Field | 10 | athletics, track, running, sprinting, sprint, marathon, hurdles, high jump, long jump, triple jump, pole vault, javelin, shot put, discus, hammer throw, decathlon, heptathlon, relay | obvious
 Basketball | 7 |
 Soccer | 6 | football
 Diving | 3 |
 Boxing | 3 |
 Tennis | 3 |
 Volleyball | 3 |
-Figure Skating | 3 | skating, ice skating
+Figure Skating | 3 | skating, ice skating, ice dancing, ice dance
 Ice Hockey | 2.5 | hockey
-Skiing | 2.5 | alpine skiing
+Skiing | 2.5 | alpine skiing, downhill, downhill skiing, slalom, giant slalom, super g
 Snowboarding | 2 |
 Wrestling | 2 |
 Fencing | 1.6 |
@@ -442,8 +474,8 @@ Archery | 1.4 |
 Weightlifting | 1.2 |
 Judo | 1 |
 Beach Volleyball | 1 |
-Bobsled | 1 | bobsleigh
-Curling | 1 |
+Bobsled | 1 | bobsleigh, bobsledding
+Curling | 4 | | fools-gold
 Table Tennis | 0.9 | ping pong
 Golf | 0.8 |
 Baseball | 0.8 |
@@ -465,10 +497,10 @@ Shooting | 0.3 |
 Sport Climbing | 0.3 | climbing, rock climbing
 Ski Jumping | 0.3 |
 Biathlon | 0.25 |
-Breaking | 0.2 | breakdancing, breakdance
-Skeleton | 0.2 |
+Breaking | 1.5 | breakdancing, breakdance, break dancing | fools-gold
+Skeleton | 1.5 | | fools-gold
 Softball | 0.2 |
-Artistic Swimming | 0.2 | synchronized swimming, synchronised swimming
+Artistic Swimming | 0.2 | synchronized swimming, synchronised swimming, synchro, sync swimming
 Karate | 0.15 |
 BMX | 0.15 | bmx racing
 Cross-Country Skiing | 0.15 |
@@ -476,23 +508,26 @@ Trampoline | 0.1 |
 Modern Pentathlon | 0.1 | pentathlon
 Short Track | 0.1 | short track speed skating
 Freestyle Skiing | 0.1 | moguls
-Mountain Biking | 0.1 |
+Mountain Biking | 0.1 | mtb, mountain bike
 Rhythmic Gymnastics | 0.1 |
 Nordic Combined | 0.05 |
 Lacrosse | 0.05 |
 Squash | 0.05 |
 Cricket | 0.05 |
 Flag Football | 0.05 |
+Tug of War | 0.05 | tug-of-war
+Polo | 0.03 |
+Croquet | 0.01 |
 `,
       },
       {
         prompt: "Name a chemical element",
         hint: "All 118 are on the board. Full names only.",
         answers: `
-Oxygen | 18 |
-Hydrogen | 14 |
-Carbon | 10 |
-Gold | 8 |
+Oxygen | 18 | | obvious
+Hydrogen | 14 | | obvious
+Carbon | 10 | | obvious
+Gold | 8 | | obvious
 Iron | 6 |
 Helium | 6 |
 Nitrogen | 5 |
@@ -526,7 +561,7 @@ Cobalt | 0.3 |
 Krypton | 0.3 |
 Boron | 0.2 |
 Arsenic | 0.2 |
-Tungsten | 0.2 | wolfram
+Tungsten | 1.5 | wolfram | fools-gold
 Beryllium | 0.15 |
 Chromium | 0.15 |
 Xenon | 0.15 |
@@ -539,7 +574,7 @@ Bismuth | 0.08 |
 Cadmium | 0.06 |
 Strontium | 0.06 |
 Palladium | 0.06 |
-Einsteinium | 0.05 |
+Einsteinium | 1 | | fools-gold
 Thorium | 0.04 |
 Polonium | 0.04 |
 Gallium | 0.04 |
@@ -606,7 +641,7 @@ Flerovium | 0.005 |
 Moscovium | 0.005 |
 Livermorium | 0.005 |
 Tennessine | 0.005 |
-Oganesson | 0.005 |
+Oganesson | 1 | | fools-gold
 `,
       },
     ],

@@ -30,7 +30,9 @@ import {
   type StageResult,
   type Stats,
 } from "@/lib/game";
-import { matchAnswer } from "@/lib/match";
+import { matchAnswer, type MatchResult } from "@/lib/match";
+import { applyStats } from "@/lib/rarity";
+import { fetchStats, remoteEnabled, sendAnswer, sendReport } from "@/lib/remote";
 import {
   CircleHelp,
   Clock,
@@ -126,7 +128,27 @@ export default function Game() {
     localStorage.setItem(STATS_KEY, JSON.stringify(stats));
   }, [stats]);
 
-  const daily = useMemo(() => (day === null ? null : getDailyVault(day)), [day]);
+  // Real answer counts, fetched once per day before the first answer is banked
+  // and then fixed for the whole game (saved with it).
+  const vaultId = day === null ? null : getDailyVault(day).vault.id;
+  const needsStats = game !== null && game.stats === undefined && game.results.every((r) => r === null);
+  useEffect(() => {
+    if (!needsStats || vaultId === null) return;
+    let cancelled = false;
+    void fetchStats(vaultId).then((s) => {
+      if (cancelled) return;
+      setGame((g) => (g && g.stats === undefined && g.results.every((r) => r === null) ? { ...g, stats: s } : g));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsStats, vaultId]);
+
+  const gameStats = game?.stats;
+  const daily = useMemo(
+    () => (day === null ? null : applyStats(getDailyVault(day), gameStats)),
+    [day, gameStats],
+  );
   const field = useMemo(() => (daily ? simulateField(daily) : []), [daily]);
 
   const score = game ? totalScore(game) : 0;
@@ -183,21 +205,21 @@ export default function Game() {
     }
   };
 
-  const handleSubmit = (text: string) => {
-    if (result) return;
+  const handleSubmit = (text: string): MatchResult["kind"] => {
+    if (result) return "empty";
     const m = matchAnswer(text, stage.answers, new Set(game.burned));
     switch (m.kind) {
       case "empty":
-        return;
+        return m.kind;
       case "burned":
         sfx.burn();
         setShakeKey((k) => k + 1);
         setFeedback({ kind: "burned", letter: m.letter, name: m.answer.name });
-        return;
+        return m.kind;
       case "suggest":
         sfx.hint();
         setFeedback({ kind: "suggest", text: text.trim(), suggestions: m.suggestions });
-        return;
+        return m.kind;
       case "miss": {
         const picksUsed = [...game.picksUsed];
         picksUsed[stageIdx] += 1;
@@ -213,20 +235,24 @@ export default function Game() {
           setGame(next);
           setFeedback({ kind: "miss", text: text.trim(), picksLeft: MAX_PICKS - picksUsed[stageIdx] });
         }
-        return;
+        return m.kind;
       }
       case "match": {
         const dial = game.dials[stageIdx];
         const ok = meetsDial(m.answer.rarity, dial);
+        const label = m.answer.label;
+        const points = stagePoints(m.answer.rarity, dial, label);
+        sendAnswer({
+          day,
+          vaultId: daily.vault.id,
+          stage: stageIdx,
+          answer: m.answer.name,
+          dial,
+          status: ok ? "open" : "alarm",
+        });
         if (ok) {
           sfx.unlock();
-          showLockFx({
-            kind: "open",
-            answer: m.answer.name,
-            rarity: m.answer.rarity,
-            dial,
-            points: stagePoints(m.answer.rarity, dial),
-          });
+          showLockFx({ kind: "open", answer: m.answer.name, rarity: m.answer.rarity, dial, points, label });
         } else {
           sfx.alarm();
           showLockFx({ kind: "alarm", answer: m.answer.name, rarity: m.answer.rarity, dial });
@@ -237,12 +263,13 @@ export default function Game() {
           {
             status: ok ? "open" : "alarm",
             dial,
-            points: stagePoints(m.answer.rarity, dial),
+            points,
             answer: m.answer.name,
             rarity: m.answer.rarity,
+            label,
           },
         );
-        return;
+        return m.kind;
       }
     }
   };
@@ -363,7 +390,7 @@ export default function Game() {
         </section>
       ) : (
         <StageView
-          key={stageIdx}
+          key={`stage-${stageIdx}`}
           stage={stage}
           dial={game.dials[stageIdx]}
           onDial={handleDial}
@@ -374,6 +401,11 @@ export default function Game() {
           shakeKey={shakeKey}
           onSubmit={handleSubmit}
           onNext={handleNext}
+          onReport={
+            remoteEnabled
+              ? (guess: string) => sendReport({ day, vaultId: daily.vault.id, stage: stageIdx, guess })
+              : undefined
+          }
         />
       )}
 
@@ -396,7 +428,7 @@ export default function Game() {
           countdown={countdown}
         />
       )}
-      {lockFx && <LockOverlay key={lockFxId} fx={lockFx} onDone={closeLockFx} />}
+      {lockFx && <LockOverlay key={`fx-${lockFxId}`} fx={lockFx} onDone={closeLockFx} />}
       {celebrate && <Celebration outcome={celebrate} score={score} onDone={endCelebration} />}
     </main>
   );

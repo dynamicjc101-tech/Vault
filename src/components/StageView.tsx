@@ -4,17 +4,27 @@ import VaultDial from "@/components/VaultDial";
 import {
   MAX_PICKS,
   STAGE_COUNT,
-  basePoints,
+  basePointsFor,
   formatRarity,
   getDial,
-  tierFor,
+  tierForAnswer,
   type DialId,
   type Stage,
   type StageResult,
 } from "@/lib/game";
-import type { Answer } from "@/lib/match";
-import { AlertTriangle, ArrowRight, Flame, KeyRound, LockKeyhole, LockKeyholeOpen, Siren } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { normalize, type Answer, type MatchResult } from "@/lib/match";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  Flag,
+  Flame,
+  KeyRound,
+  LockKeyhole,
+  LockKeyholeOpen,
+  Siren,
+} from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 export type Feedback =
   | { kind: "miss"; text: string; picksLeft: number }
@@ -32,8 +42,11 @@ interface StageViewProps {
   feedback: Feedback | null;
   /** Changes on every rejected guess so the input can shake. */
   shakeKey: number;
-  onSubmit: (text: string) => void;
+  /** Returns what the guess turned out to be, so a "did you mean" keeps the text. */
+  onSubmit: (text: string) => MatchResult["kind"];
   onNext: () => void;
+  /** "This should count": send a missed guess for review. Absent when offline. */
+  onReport?: (guess: string) => void;
 }
 
 export default function StageView({
@@ -47,8 +60,10 @@ export default function StageView({
   shakeKey,
   onSubmit,
   onNext,
+  onReport,
 }: StageViewProps) {
   const [text, setText] = useState("");
+  const [reported, setReported] = useState<ReadonlySet<string>>(() => new Set());
   const inputRef = useRef<HTMLInputElement>(null);
   const [shaking, setShaking] = useState(false);
   const lastShake = useRef(shakeKey);
@@ -68,9 +83,22 @@ export default function StageView({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    onSubmit(text);
-    setText("");
+    // Enter again on the same text takes the top "did you mean".
+    if (feedback?.kind === "suggest" && normalize(text) === normalize(feedback.text)) {
+      onSubmit(feedback.suggestions[0].name);
+      setText("");
+      return;
+    }
+    if (onSubmit(text) !== "suggest") setText("");
   };
+
+  const report = onReport
+    ? (guess: string) => {
+        if (reported.has(guess)) return;
+        onReport(guess);
+        setReported((s) => new Set(s).add(guess));
+      }
+    : undefined;
 
   const picksLeft = MAX_PICKS - picksUsed;
   const isLast = stage.index === STAGE_COUNT - 1;
@@ -98,7 +126,9 @@ export default function StageView({
       <p className="mt-1 text-sm text-zinc-400">{stage.hint}</p>
 
       {result ? (
-        <Reveal stage={stage} result={result} onNext={onNext} isLast={isLast} />
+        <Reveal stage={stage} result={result} onNext={onNext} isLast={isLast}>
+          {result.status === "jammed" && <Misses misses={misses} reported={reported} onReport={report} />}
+        </Reveal>
       ) : (
         <div className="mt-6 space-y-6">
           <VaultDial value={dial} onChange={onDial} />
@@ -128,13 +158,15 @@ export default function StageView({
             </button>
           </form>
 
-          <FeedbackLine feedback={feedback} onPick={(name) => onSubmit(name)} />
+          <FeedbackLine
+            feedback={feedback}
+            onPick={(name) => {
+              onSubmit(name);
+              setText("");
+            }}
+          />
 
-          {misses.length > 0 && (
-            <p className="text-xs text-zinc-500">
-              Off the board: {misses.map((m) => `“${m}”`).join(", ")}
-            </p>
-          )}
+          <Misses misses={misses} reported={reported} onReport={report} />
         </div>
       )}
     </section>
@@ -179,9 +211,50 @@ function FeedbackLine({ feedback, onPick }: { feedback: Feedback | null; onPick:
             </button>
           ))}
           <span className="text-zinc-500">? No pick lost.</span>
+          <span className="w-full text-xs text-zinc-500">
+            Press Enter again for {feedback.suggestions[0].name}.
+          </span>
         </div>
       );
   }
+}
+
+/** Guesses that weren't on the board, each with a "should count" flag when online. */
+function Misses({
+  misses,
+  reported,
+  onReport,
+}: {
+  misses: readonly string[];
+  reported: ReadonlySet<string>;
+  onReport?: (guess: string) => void;
+}) {
+  if (misses.length === 0) return null;
+  if (!onReport) {
+    return <p className="text-xs text-zinc-500">Off the board: {misses.map((m) => `“${m}”`).join(", ")}</p>;
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+      <span>Off the board:</span>
+      {misses.map((m) =>
+        reported.has(m) ? (
+          <span key={m} className="flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
+            <Check className="size-3" /> “{m}” sent for review
+          </span>
+        ) : (
+          <button
+            key={m}
+            type="button"
+            onClick={() => onReport(m)}
+            title="Think this should count? Send it for review."
+            className="flex items-center gap-1 rounded-md bg-white/5 px-2 py-0.5 text-zinc-400 ring-1 ring-white/10 transition hover:bg-white/10 hover:text-zinc-200"
+          >
+            “{m}” <Flag className="size-3" /> Should count?
+          </button>
+        ),
+      )}
+    </div>
+  );
 }
 
 function Reveal({
@@ -189,17 +262,19 @@ function Reveal({
   result,
   onNext,
   isLast,
+  children,
 }: {
   stage: Stage;
   result: StageResult;
   onNext: () => void;
   isLast: boolean;
+  children?: ReactNode;
 }) {
   const dial = getDial(result.dial);
   const byRarity = [...stage.answers].sort((a, b) => b.rarity - a.rarity);
   const common = byRarity.slice(0, 3);
   const rarest = byRarity.slice(-3).reverse();
-  const tier = result.rarity !== undefined ? tierFor(result.rarity) : null;
+  const tier = result.rarity !== undefined ? tierForAnswer(result.rarity, result.label) : null;
 
   return (
     <div className="anim-pop mt-6 space-y-5">
@@ -224,7 +299,7 @@ function Reveal({
               <span className="ml-1 text-sm font-semibold">gold</span>
             </p>
             <p className="font-mono text-xs text-zinc-400">
-              {basePoints(result.rarity ?? 100)} × {dial.multiplier}
+              {basePointsFor(result.rarity ?? 100, result.label)} × {dial.multiplier}
             </p>
           </div>
         </div>
@@ -259,6 +334,8 @@ function Reveal({
           </p>
         </div>
       )}
+
+      {children}
 
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-xl bg-black/30 p-3 ring-1 ring-white/5">
