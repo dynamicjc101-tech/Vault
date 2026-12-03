@@ -45,7 +45,7 @@ function Win({ score }: { score: number }) {
         <div className="vault-light absolute inset-0 flex items-center justify-center">
           <div className="text-center">
             <p className="font-mono text-4xl font-black tracking-[0.25em] text-black drop-shadow">CRACKED</p>
-            <p className="font-mono text-2xl font-bold text-black/80">+{score}</p>
+            <p className="font-mono text-2xl font-bold text-black/80">+{score} gold</p>
           </div>
         </div>
         {/* Door */}

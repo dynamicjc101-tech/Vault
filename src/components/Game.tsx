@@ -33,6 +33,7 @@ import { matchAnswer } from "@/lib/match";
 import {
   CircleHelp,
   Clock,
+  Coins,
   LockKeyhole,
   LockKeyholeOpen,
   RotateCcw,
@@ -309,7 +310,9 @@ export default function Game() {
           ))}
         </div>
         <div className="text-right">
-          <p className="font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase">Cut</p>
+          <p className="flex items-center justify-end gap-1 font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase">
+            <Coins className="size-3 text-gold" /> Gold
+          </p>
           <p className="font-mono text-2xl font-bold text-gold tabular-nums">{score}</p>
         </div>
       </div>
@@ -322,7 +325,7 @@ export default function Game() {
             {isCracked(game) ? "CRACKED" : "BUSTED"}
           </p>
           <p className="mt-2 text-zinc-300">
-            {score} points · <span className="text-gold">{topLabel(percentile)}</span> of today’s crews
+            {score} gold · <span className="text-gold">{topLabel(percentile)}</span> of today’s crews
           </p>
           <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <button

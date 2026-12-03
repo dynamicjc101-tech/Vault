@@ -75,8 +75,8 @@ export default function SummaryModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-black/30 p-3 text-center ring-1 ring-white/5">
-            <p className="font-mono text-[11px] tracking-[0.2em] text-zinc-500 uppercase">Your cut</p>
-            <p className="font-mono text-3xl font-bold text-white">{score}</p>
+            <p className="font-mono text-[11px] tracking-[0.2em] text-zinc-500 uppercase">Gold stolen</p>
+            <p className="font-mono text-3xl font-bold text-gold">🪙 {score}</p>
           </div>
           <div className="rounded-xl bg-black/30 p-3 text-center ring-1 ring-white/5">
             <p className="font-mono text-[11px] tracking-[0.2em] text-zinc-500 uppercase">Rank</p>
@@ -88,7 +88,7 @@ export default function SummaryModal({
         </div>
 
         <div>
-          <div className="flex h-20 items-end gap-0.5" aria-label="Score distribution of today's crews">
+          <div className="flex h-20 items-end gap-0.5" aria-label="Gold stolen by today's crews">
             {histogram.counts.map((c, i) => (
               <div
                 key={i}
@@ -147,7 +147,7 @@ export default function SummaryModal({
             ["Played", stats.played],
             ["Cracked", stats.played ? `${Math.round((stats.cracked / stats.played) * 100)}%` : "0%"],
             ["Streak", stats.streak],
-            ["Best", stats.bestScore],
+            ["Best haul", stats.bestScore],
           ].map(([label, value]) => (
             <div key={label} className="rounded-lg bg-black/25 py-2 ring-1 ring-white/5">
               <p className="font-mono text-lg font-bold text-white">{value}</p>

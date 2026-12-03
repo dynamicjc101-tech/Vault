@@ -16,12 +16,12 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
         <p>
           A new vault every day. Each vault has <b className="text-white">three locks</b>, and each lock is a prompt
           like <i>“Name a fruit.”</i> Give an answer that’s on the board — the <b className="text-gold">rarer</b> it is,
-          the bigger your cut.
+          the more gold you steal.
         </p>
 
         <Rule icon={<LockKeyholeOpen className="size-4 text-emerald-300" />} title="Rarity is everything">
-          Every answer shows the share of players who gave it. Points = 25 × log₂(100 ÷ rarity), so a 50% answer is
-          worth 25 and a 1% answer is worth 166.
+          Every answer shows the share of players who gave it. Gold = 25 × log₂(100 ÷ rarity), so a 50% answer is
+          worth 25 gold and a 1% answer is worth 166.
         </Rule>
 
         <Rule icon={<Siren className="size-4 text-alarm" />} title="Set the risk dial">
@@ -35,7 +35,7 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
               </li>
             ))}
           </ul>
-          <p className="mt-1">Trip the alarm and the lock scores nothing.</p>
+          <p className="mt-1">Trip the alarm and the lock pays nothing.</p>
         </Rule>
 
         <Rule icon={<Flame className="size-4 text-orange-400" />} title="Burned letters">
@@ -49,7 +49,7 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
         </Rule>
 
         <Rule icon={<Trophy className="size-4 text-gold" />} title="Crack the vault">
-          Open all three locks to crack it. Your score is ranked against the day’s crew of players.
+          Open all three locks to crack it. Your gold is ranked against the day’s crew of players.
         </Rule>
 
         <div className="flex flex-wrap gap-1.5 pt-1">

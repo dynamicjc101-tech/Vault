@@ -219,7 +219,10 @@ function Reveal({
             </div>
           </div>
           <div className="text-right">
-            <p className="font-mono text-3xl font-bold text-gold">+{result.points}</p>
+            <p className="font-mono text-3xl font-bold text-gold">
+              +{result.points}
+              <span className="ml-1 text-sm font-semibold">gold</span>
+            </p>
             <p className="font-mono text-xs text-zinc-400">
               {basePoints(result.rarity ?? 100)} × {dial.multiplier}
             </p>
@@ -238,7 +241,9 @@ function Reveal({
               rarer).
             </p>
           </div>
-          <p className="font-mono text-3xl font-bold text-zinc-500">+0</p>
+          <p className="font-mono text-3xl font-bold text-zinc-500">
+            +0<span className="ml-1 text-sm font-semibold">gold</span>
+          </p>
         </div>
       )}
 
@@ -249,7 +254,9 @@ function Reveal({
             <p className="font-mono text-xs tracking-[0.2em] text-zinc-400 uppercase">Lock jammed</p>
             <p className="text-sm text-zinc-300">Out of picks. Nothing you tried was on the board.</p>
           </div>
-          <p className="font-mono text-3xl font-bold text-zinc-500">+0</p>
+          <p className="font-mono text-3xl font-bold text-zinc-500">
+            +0<span className="ml-1 text-sm font-semibold">gold</span>
+          </p>
         </div>
       )}
 

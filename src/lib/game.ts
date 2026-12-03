@@ -127,7 +127,7 @@ export function tierFor(rarity: number): Tier {
   return TIERS.find((t) => rarity <= t.max) ?? TIERS[TIERS.length - 1];
 }
 
-/** Base points: 25 × log2(100 / rarity). 50% → 25, 1% → 166, 0.01% → 332. */
+/** Base gold: 25 × log2(100 / rarity). 50% → 25, 1% → 166, 0.01% → 332. */
 export function basePoints(rarity: number): number {
   return Math.round(25 * Math.log2(100 / Math.max(rarity, 0.01)));
 }
@@ -335,6 +335,6 @@ export function shareText(g: GameState, daily: DailyVault, percentile: number): 
     `THE VAULT #${daily.day} · ${daily.vault.name}`,
     cracked ? "🔓 CRACKED" : "🚔 BUSTED",
     `${row}   ${dials}`,
-    `Score ${totalScore(g)} · ${topLabel(percentile)}`,
+    `🪙 ${totalScore(g)} gold · ${topLabel(percentile)}`,
   ].join("\n");
 }

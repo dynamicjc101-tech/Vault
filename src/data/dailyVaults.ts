@@ -9,7 +9,7 @@
  *   Name | rarity % | aliases
  *
  * - Name     the canonical answer shown to players.
- * - rarity % the share of players who give that answer (lower = rarer = more points).
+ * - rarity % the share of players who give that answer (lower = rarer = more gold).
  * - aliases  optional, comma-separated extra spellings that also count.
  *
  * Blank lines and lines starting with # are ignored.
