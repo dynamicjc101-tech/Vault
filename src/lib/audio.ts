@@ -122,6 +122,13 @@ export const sfx = {
       tone({ freq: 660, dur: 0.18, type: "square", gain: 0.1, at: i * 0.36 + 0.18 });
     }
   },
+  /** Steel doors slam shut (lock jammed). */
+  slam(): void {
+    noise(0.12, 0.35, 0, 3000, "highpass");
+    noise(0.7, 0.45, 0.02, 220);
+    tone({ freq: 70, dur: 0.6, type: "sine", gain: 0.35, at: 0.02, slideTo: 38 });
+    tone({ freq: 1400, dur: 0.05, type: "square", gain: 0.05, at: 0.62 });
+  },
   /** Vault door swings open. */
   win(): void {
     noise(1.4, 0.18, 0, 160);

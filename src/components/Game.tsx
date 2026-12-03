@@ -3,6 +3,7 @@
 import AlphabetTracker from "@/components/AlphabetTracker";
 import Celebration from "@/components/Celebration";
 import HowToPlayModal from "@/components/HowToPlayModal";
+import LockOverlay, { type LockFx } from "@/components/LockOverlay";
 import StageView, { type Feedback } from "@/components/StageView";
 import SummaryModal from "@/components/SummaryModal";
 import { isMuted, setMuted, sfx } from "@/lib/audio";
@@ -94,6 +95,8 @@ export default function Game() {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
+  const [lockFx, setLockFx] = useState<LockFx | null>(null);
+  const [lockFxId, setLockFxId] = useState(0);
   const [now, setNow] = useState(0);
 
   // Everything date- and storage-dependent is loaded after mount so the
@@ -132,6 +135,13 @@ export default function Game() {
   const countdown = formatCountdown(msUntilNextVault(new Date(now || Date.now())));
   const liveDay = now ? getDayNumber(new Date(now)) : day;
   const newVaultReady = day !== null && liveDay !== null && liveDay !== day;
+
+  const closeLockFx = useCallback(() => setLockFx(null), []);
+
+  const showLockFx = (fx: LockFx) => {
+    setLockFx(fx);
+    setLockFxId((n) => n + 1);
+  };
 
   const endCelebration = useCallback(() => {
     setCelebrate(null);
@@ -194,7 +204,8 @@ export default function Game() {
         const misses = game.misses.map((list, i) => (i === stageIdx ? [...list, text.trim()] : list));
         const next = { ...game, picksUsed, misses };
         if (picksUsed[stageIdx] >= MAX_PICKS) {
-          sfx.alarm();
+          sfx.slam();
+          showLockFx({ kind: "jammed" });
           commitResult(next, { status: "jammed", dial: game.dials[stageIdx], points: 0 });
         } else {
           sfx.wrong();
@@ -207,8 +218,12 @@ export default function Game() {
       case "match": {
         const dial = game.dials[stageIdx];
         const ok = meetsDial(m.answer.rarity, dial);
-        if (ok) sfx.unlock();
-        else sfx.alarm();
+        if (ok) {
+          sfx.unlock();
+        } else {
+          sfx.alarm();
+          showLockFx({ kind: "alarm", answer: m.answer.name, rarity: m.answer.rarity, dial });
+        }
         setFlash(m.answer.letter);
         commitResult(
           { ...game, burned: [...game.burned, m.answer.letter] },
@@ -374,6 +389,7 @@ export default function Game() {
           countdown={countdown}
         />
       )}
+      {lockFx && <LockOverlay key={lockFxId} fx={lockFx} onDone={closeLockFx} />}
       {celebrate && <Celebration outcome={celebrate} score={score} onDone={endCelebration} />}
     </main>
   );

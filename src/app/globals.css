@@ -121,6 +121,95 @@ body {
 .siren-beam { animation: siren-spin 1s linear infinite; }
 .jail-bars { animation: bars-drop 0.7s cubic-bezier(0.5, 0, 0.6, 1.4) 0.8s both; }
 
+/* ---------- Lock fail overlays (LockOverlay.tsx) ---------- */
+
+.lockfx {
+  /* Blur lives on the root: an animated-opacity parent would stop a child's backdrop blur. */
+  backdrop-filter: blur(10px) saturate(0.7);
+  -webkit-backdrop-filter: blur(10px) saturate(0.7);
+  animation: fx-fade-in 180ms ease-out both;
+}
+.lockfx-out { animation: fx-fade-out 220ms ease-in both; }
+@keyframes fx-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* Shared text entrances */
+@keyframes fx-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fx-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.lockfx-title { animation: fx-rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both; }
+.lockfx-line1 { animation: fx-rise 320ms ease-out 360ms both; }
+.lockfx-line2 { animation: fx-rise 320ms ease-out 440ms both; }
+.lockfx-hint { animation: fx-fade-in 400ms ease-out 1100ms both; }
+
+/* Alarm: blurred red room, two soft pulses, lasers drawn once */
+.lockfx-alarm-bg {
+  background: radial-gradient(ellipse at center, rgba(80, 8, 12, 0.78) 0%, rgba(28, 2, 4, 0.94) 75%);
+}
+.lockfx-alarm-pulse {
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(255, 40, 40, 0.35) 100%);
+  animation: fx-pulse 900ms ease-in-out 2 both;
+}
+@keyframes fx-pulse {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+.lockfx-laser {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 2px;
+  border-radius: 2px;
+  background: #ff5a5a;
+  box-shadow: 0 0 6px 1px rgba(255, 70, 70, 0.9), 0 0 18px 2px rgba(255, 40, 40, 0.45);
+  transform-origin: left center;
+  animation: fx-laser 460ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+.lockfx-laser-rtl { transform-origin: right center; }
+@keyframes fx-laser {
+  from { transform: scaleX(0); opacity: 0.2; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+.lockfx-icon { animation: fx-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) 120ms both; }
+
+/* Jammed: steel doors slide shut, one thud, padlock clicks */
+.lockfx-door {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #23262e 0%, #17191f 100%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.25, 1);
+  animation-fill-mode: both;
+}
+.lockfx-door-left { animation-name: fx-door-left; }
+.lockfx-door-right { animation-name: fx-door-right; }
+@keyframes fx-door-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes fx-door-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.lockfx-seam { animation: fx-fade-in 120ms linear 500ms both; }
+.lockfx:has(.lockfx-door) { animation: fx-fade-in 120ms ease-out both, fx-thud 260ms ease-out 520ms both; }
+.lockfx-out:has(.lockfx-door) { animation: fx-fade-out 220ms ease-in both; }
+@keyframes fx-thud {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(5px); }
+  65% { transform: translateY(-2px); }
+}
+.lockfx-padlock { animation: fx-padlock 380ms cubic-bezier(0.3, 1.3, 0.5, 1) 620ms both; }
+@keyframes fx-padlock {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.9); }
+  70% { opacity: 1; transform: translateY(0) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.lockfx-title-late { animation: fx-rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 760ms both; }
+.lockfx-line1-late { animation: fx-rise 320ms ease-out 880ms both; }
+.lockfx-line2-late { animation: fx-rise 320ms ease-out 960ms both; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
