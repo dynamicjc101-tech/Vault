@@ -77,7 +77,7 @@ The day number counts from `LAUNCH_DATE` in `src/lib/game.ts` (local midnight), 
 
 ## Real rarity (Supabase)
 
-Set two environment variables (in `.env.local` for local dev, and in Vercel → Settings → Environment Variables):
+The game's Supabase project URL and publishable key are built into `src/lib/remote.ts`, so it works with no setup. To point it at a different project, set these (in `.env.local`, or in Vercel → Settings → Environment Variables):
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co

@@ -4,12 +4,13 @@ import { STAGE_COUNT, type DialId, type StageStats } from "@/lib/game";
  * Talks to Supabase over its REST API with the public (publishable) key.
  * Players are anonymous: a random id kept in localStorage.
  *
- * Without NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY the
- * game runs exactly as before: estimates only, nothing is sent.
+ * The project's URL and publishable key are public by design (row-level security
+ * limits what they can do), so they're built in. NEXT_PUBLIC_SUPABASE_URL and
+ * NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY override them, e.g. for another project.
  */
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://zyvpxawxnywvuzdejduk.supabase.co";
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_BEFlICNZ5JWgg6IAbDXO9A_L3HruUJc";
 const PLAYER_KEY = "the-vault:player";
 
 export const remoteEnabled = Boolean(SUPABASE_URL && KEY);
