@@ -11,6 +11,7 @@ import {
   totalScore,
   type DailyVault,
   type GameState,
+  type Stage,
   type Stats,
 } from "@/lib/game";
 import { Check, Clock, Copy, LockKeyhole, LockKeyholeOpen, Siren } from "lucide-react";
@@ -113,29 +114,32 @@ export default function SummaryModal({
             const stage = daily.stages[i];
             const dial = r ? getDial(r.dial) : null;
             return (
-              <li key={i} className="flex items-center gap-3 rounded-xl bg-black/25 p-3 ring-1 ring-white/5">
-                {r?.status === "open" ? (
-                  <LockKeyholeOpen className="size-5 shrink-0 text-emerald-300" />
-                ) : r?.status === "alarm" ? (
-                  <Siren className="size-5 shrink-0 text-alarm" />
-                ) : (
-                  <LockKeyhole className="size-5 shrink-0 text-zinc-500" />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs text-zinc-500">{stage.prompt}</p>
-                  <p className="truncate font-semibold text-white">
-                    {r?.answer ?? "Jammed"}
-                    {r?.rarity !== undefined && (
-                      <span className="ml-2 text-xs font-normal text-zinc-400">
-                        {formatRarity(r.rarity)} · {tierForAnswer(r.rarity, r.label).name}
-                      </span>
-                    )}
-                  </p>
+              <li key={i} className="rounded-xl bg-black/25 p-3 ring-1 ring-white/5">
+                <div className="flex items-center gap-3">
+                  {r?.status === "open" ? (
+                    <LockKeyholeOpen className="size-5 shrink-0 text-emerald-300" />
+                  ) : r?.status === "alarm" ? (
+                    <Siren className="size-5 shrink-0 text-alarm" />
+                  ) : (
+                    <LockKeyhole className="size-5 shrink-0 text-zinc-500" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs text-zinc-500">{stage.prompt}</p>
+                    <p className="truncate font-semibold text-white">
+                      {r?.answer ?? "Jammed"}
+                      {r?.rarity !== undefined && (
+                        <span className="ml-2 text-xs font-normal text-zinc-400">
+                          {formatRarity(r.rarity)} · {tierForAnswer(r.rarity, r.label).name}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  <div className="text-right font-mono">
+                    <p className={`font-bold ${r && r.points > 0 ? "text-gold" : "text-zinc-500"}`}>+{r?.points ?? 0}</p>
+                    {dial && <p className="text-[10px] text-zinc-500 uppercase">{dial.label}</p>}
+                  </div>
                 </div>
-                <div className="text-right font-mono">
-                  <p className={`font-bold ${r && r.points > 0 ? "text-gold" : "text-zinc-500"}`}>+{r?.points ?? 0}</p>
-                  {dial && <p className="text-[10px] text-zinc-500 uppercase">{dial.label}</p>}
-                </div>
+                <AnswerBoard stage={stage} />
               </li>
             );
           })}
@@ -170,5 +174,29 @@ export default function SummaryModal({
         </div>
       </div>
     </Modal>
+  );
+}
+
+/** The other answers on a lock, only shown once the whole vault is over. */
+function AnswerBoard({ stage }: { stage: Stage }) {
+  const byRarity = [...stage.answers].sort((a, b) => b.rarity - a.rarity);
+  const columns: [string, typeof byRarity][] = [
+    ["Most common", byRarity.slice(0, 3)],
+    ["Deepest cuts", byRarity.slice(-3).reverse()],
+  ];
+  return (
+    <div className="mt-3 grid grid-cols-2 gap-3 border-t border-white/5 pt-2.5 text-xs">
+      {columns.map(([title, answers]) => (
+        <div key={title}>
+          <p className="mb-1 font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase">{title}</p>
+          {answers.map((a) => (
+            <p key={a.name} className="flex justify-between gap-2 text-zinc-300">
+              <span className="truncate">{a.name}</span>
+              <span className="font-mono text-zinc-500">{formatRarity(a.rarity)}</span>
+            </p>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }

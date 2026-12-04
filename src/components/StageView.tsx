@@ -126,7 +126,7 @@ export default function StageView({
       <p className="mt-1 text-sm text-zinc-400">{stage.hint}</p>
 
       {result ? (
-        <Reveal stage={stage} result={result} onNext={onNext} isLast={isLast}>
+        <Reveal result={result} onNext={onNext} isLast={isLast}>
           {result.status === "jammed" && <Misses misses={misses} reported={reported} onReport={report} />}
         </Reveal>
       ) : (
@@ -258,22 +258,17 @@ function Misses({
 }
 
 function Reveal({
-  stage,
   result,
   onNext,
   isLast,
   children,
 }: {
-  stage: Stage;
   result: StageResult;
   onNext: () => void;
   isLast: boolean;
   children?: ReactNode;
 }) {
   const dial = getDial(result.dial);
-  const byRarity = [...stage.answers].sort((a, b) => b.rarity - a.rarity);
-  const common = byRarity.slice(0, 3);
-  const rarest = byRarity.slice(-3).reverse();
   const tier = result.rarity !== undefined ? tierForAnswer(result.rarity, result.label) : null;
 
   return (
@@ -336,27 +331,6 @@ function Reveal({
       )}
 
       {children}
-
-      <div className="grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-xl bg-black/30 p-3 ring-1 ring-white/5">
-          <p className="mb-1.5 font-mono text-[11px] tracking-[0.2em] text-zinc-500 uppercase">Most common</p>
-          {common.map((a) => (
-            <p key={a.name} className="flex justify-between gap-2 text-zinc-300">
-              <span className="truncate">{a.name}</span>
-              <span className="font-mono text-zinc-500">{formatRarity(a.rarity)}</span>
-            </p>
-          ))}
-        </div>
-        <div className="rounded-xl bg-black/30 p-3 ring-1 ring-white/5">
-          <p className="mb-1.5 font-mono text-[11px] tracking-[0.2em] text-zinc-500 uppercase">Deepest cuts</p>
-          {rarest.map((a) => (
-            <p key={a.name} className="flex justify-between gap-2 text-zinc-300">
-              <span className="truncate">{a.name}</span>
-              <span className="font-mono text-zinc-500">{formatRarity(a.rarity)}</span>
-            </p>
-          ))}
-        </div>
-      </div>
 
       <button
           onClick={onNext}
