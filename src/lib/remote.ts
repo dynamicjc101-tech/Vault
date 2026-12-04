@@ -102,3 +102,15 @@ export function sendReport(r: { day: number; promptId: string; stage: number; gu
     guess: r.guess.slice(0, 60),
   });
 }
+
+/** "How was this heist?" from 1 to 5, once per player per day. */
+export function sendRating(r: { day: number; rating: number }): void {
+  post("heist_ratings", { player_id: playerId(), day: r.day, rating: r.rating });
+}
+
+/** A player's idea for a new prompt, for review by hand. */
+export function sendIdea(i: { day: number; idea: string }): void {
+  const idea = i.idea.trim().slice(0, 140);
+  if (idea.length < 3) return;
+  post("prompt_ideas", { player_id: playerId(), day: i.day, idea });
+}

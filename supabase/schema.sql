@@ -103,3 +103,41 @@ revoke execute on function public.refresh_answer_stats() from public, anon, auth
 
 create extension if not exists pg_cron;
 select cron.schedule('vault-refresh-answer-stats', '0 8 * * *', 'select public.refresh_answer_stats()');
+
+-- Player feedback from the results screen: a 1-5 rating per day, and prompt ideas
+-- for review by hand. Insert-only for players; read them in the dashboard.
+create table public.heist_ratings (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  player_id uuid not null,
+  day integer not null,
+  rating smallint not null check (rating between 1 and 5),
+  unique (player_id, day)
+);
+
+create table public.prompt_ideas (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  player_id uuid not null,
+  day integer not null,
+  idea text not null check (char_length(idea) between 3 and 140),
+  status text not null default 'new' check (status in ('new', 'used', 'rejected'))
+);
+
+alter table public.heist_ratings enable row level security;
+alter table public.prompt_ideas enable row level security;
+revoke all on public.heist_ratings, public.prompt_ideas from anon, authenticated;
+grant insert on public.heist_ratings, public.prompt_ideas to anon, authenticated;
+
+create policy "insert recent ratings" on public.heist_ratings
+  for insert to anon, authenticated
+  with check (day between public.vault_day() - 1 and public.vault_day() + 1);
+
+create policy "insert new ideas" on public.prompt_ideas
+  for insert to anon, authenticated
+  with check (day between public.vault_day() - 1 and public.vault_day() + 1 and status = 'new');
+
+create view public.heist_rating_summary with (security_invoker = true) as
+  select day, count(*)::integer as ratings, round(avg(rating), 2) as average
+  from public.heist_ratings group by day order by day desc;
+revoke all on public.heist_rating_summary from anon, authenticated;

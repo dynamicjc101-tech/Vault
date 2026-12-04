@@ -24,6 +24,12 @@ export function getDayNumber(now: Date = new Date()): number {
   return Math.round((localMidnight(now) - launchMidnight()) / DAY_MS) + 1;
 }
 
+/** The calendar date a vault number opened on (local time). */
+export function dateForDay(day: number): Date {
+  const [y, m, d] = LAUNCH_DATE.split("-").map(Number);
+  return new Date(y, m - 1, d + day - 1);
+}
+
 export function msUntilNextVault(now: Date = new Date()): number {
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
   return next - now.getTime();
@@ -394,6 +400,30 @@ export function recordResult(stats: Stats, day: number, cracked: boolean, score:
 }
 
 /* ------------------------------------------------------------------ */
+/* Crew ranks: a title for the day's haul                              */
+/* ------------------------------------------------------------------ */
+
+export interface CrewRank {
+  name: string;
+  /** Least gold that earns this rank. */
+  min: number;
+  line: string;
+}
+
+export const CREW_RANKS: CrewRank[] = [
+  { name: "Lookout", min: 0, line: "You kept watch. Someone else carried the bags." },
+  { name: "Pickpocket", min: 250, line: "Quick hands, light haul." },
+  { name: "Cat Burglar", min: 450, line: "In and out without a sound." },
+  { name: "Safecracker", min: 700, line: "The tumblers practically talk to you." },
+  { name: "Mastermind", min: 1000, line: "Nobody saw a thing. Nobody ever will." },
+];
+
+export function crewRank(score: number): CrewRank {
+  for (let i = CREW_RANKS.length - 1; i >= 0; i--) if (score >= CREW_RANKS[i].min) return CREW_RANKS[i];
+  return CREW_RANKS[0];
+}
+
+/* ------------------------------------------------------------------ */
 /* Share text                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -408,7 +438,7 @@ export function shareText(g: GameState, daily: DailyVault, percentile: number): 
   });
   return [
     `THE VAULT #${daily.day}`,
-    `${cracked ? "CRACKED" : "BUSTED"} · ${totalScore(g)} gold · ${topLabel(percentile)}`,
+    `${cracked ? "CRACKED" : "BUSTED"} · ${totalScore(g)} gold · ${crewRank(totalScore(g)).name} · ${topLabel(percentile)}`,
     ...locks,
   ].join("\n");
 }

@@ -71,6 +71,8 @@ The day number counts from `LAUNCH_DATE` in `src/lib/game.ts` (local midnight), 
 
 ## Saved data
 
+Past vaults live at `/archive` and `/vault/N`. Each keeps its own save (`the-vault:archive:N`), never sends answers to Supabase, and doesn't touch stats or streaks. `the-vault:history` records every finished vault for the archive list.
+
 `localStorage` keys: `the-vault:game` (today's progress), `the-vault:stats` (played / cracked / streak / best), `the-vault:muted`, `the-vault:seen-help`. Clear them to replay a day.
 
 `the-vault:player` is a random anonymous id, only used when the Supabase backend is on.
@@ -93,5 +95,6 @@ How it works:
 - At the start of a game the counts are fetched once and saved with the game, so scores never shift mid-day. Under 25 answers on a lock the estimates are used; from 25 to 200 they're blended; from 200 on, the real share is used. An answer can't get more than 10× rarer than its estimate, and `obvious` answers never get rarer.
 - **`missing_reports`**: "Should count?" flags. Review them in the Supabase Table Editor; add good ones to `prompts.ts` and set `status` to `added` or `rejected`.
 - **`missed_guesses`**: every guess that wasn't on the board (insert-only). The **`missed_guess_counts`** view lists the most common ones per prompt; real answers that keep showing up there belong in `prompts.ts`.
+- **`heist_ratings`** and **`prompt_ideas`**: the 1–5 rating and the "Got an idea for a prompt?" box on the results screen (insert-only). The **`heist_rating_summary`** view averages ratings per day; set an idea's `status` to `used` or `rejected` once reviewed.
 
 To recount right away, run `select public.refresh_answer_stats();` in the Supabase SQL editor.

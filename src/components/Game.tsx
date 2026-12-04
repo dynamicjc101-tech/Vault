@@ -34,8 +34,12 @@ import {
 import { matchAnswer, type MatchResult } from "@/lib/match";
 import { applyStats } from "@/lib/rarity";
 import { fetchStats, remoteEnabled, sendAnswer, sendMiss, sendReport } from "@/lib/remote";
+import { saveHistory } from "@/lib/history";
 import { useRollingNumber } from "@/lib/useCountUp";
+import Link from "next/link";
 import {
+  ArrowLeft,
+  CalendarDays,
   CircleHelp,
   Clock,
   Coins,
@@ -51,13 +55,19 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 const GAME_KEY = "the-vault:game";
+/** Archive vaults each keep their own save, so they never clobber today's. */
+const ARCHIVE_PREFIX = "the-vault:archive:";
 const STATS_KEY = "the-vault:stats";
 const MUTE_KEY = "the-vault:muted";
 const HELP_KEY = "the-vault:seen-help";
 
-function loadGame(day: number): GameState {
+function saveKey(day: number, archive: boolean): string {
+  return archive ? `${ARCHIVE_PREFIX}${day}` : GAME_KEY;
+}
+
+function loadGame(day: number, archive = false): GameState {
   try {
-    const raw = localStorage.getItem(GAME_KEY);
+    const raw = localStorage.getItem(saveKey(day, archive));
     if (raw) {
       const g = JSON.parse(raw) as GameState;
       if (
@@ -90,7 +100,13 @@ function loadStats(): Stats {
   return EMPTY_STATS;
 }
 
-export default function Game() {
+interface GameProps {
+  /** Play a past vault instead of today's. It doesn't count toward stats or streaks. */
+  archiveDay?: number;
+}
+
+export default function Game({ archiveDay }: GameProps = {}) {
+  const isArchive = archiveDay !== undefined;
   const [day, setDay] = useState<number | null>(null);
   const [game, setGame] = useState<GameState | null>(null);
   const [stats, setStats] = useState<Stats>(EMPTY_STATS);
@@ -110,25 +126,33 @@ export default function Game() {
   // Everything date- and storage-dependent is loaded after mount so the
   // server render and the first client render match.
   useEffect(() => {
-    const d = getDayNumber();
+    const today = getDayNumber();
+    if (archiveDay !== undefined && (!Number.isInteger(archiveDay) || archiveDay < 1 || archiveDay >= today)) {
+      // Today's vault (or one that hasn't opened yet) lives on the home page.
+      window.location.replace("/");
+      return;
+    }
+    const d = archiveDay ?? today;
+    const loaded = loadGame(d, archiveDay !== undefined);
+    if (isFinished(loaded)) saveHistory(d, { score: totalScore(loaded), cracked: isCracked(loaded) });
     setDay(d);
-    setGame(loadGame(d));
+    setGame(loaded);
     setStats(loadStats());
     const m = localStorage.getItem(MUTE_KEY) === "1";
     setMuted(m);
     setMutedState(m);
-    if (!localStorage.getItem(HELP_KEY)) {
+    if (archiveDay === undefined && !localStorage.getItem(HELP_KEY)) {
       setShowHelp(true);
       localStorage.setItem(HELP_KEY, "1");
     }
     setNow(Date.now());
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [archiveDay]);
 
   useEffect(() => {
-    if (game) localStorage.setItem(GAME_KEY, JSON.stringify(game));
-  }, [game]);
+    if (game) localStorage.setItem(saveKey(game.day, isArchive), JSON.stringify(game));
+  }, [game, isArchive]);
 
   useEffect(() => {
     localStorage.setItem(STATS_KEY, JSON.stringify(stats));
@@ -164,7 +188,7 @@ export default function Game() {
   const percentile = useMemo(() => percentileOf(score, field), [score, field]);
   const countdown = formatCountdown(msUntilNextVault(new Date(now || Date.now())));
   const liveDay = now ? getDayNumber(new Date(now)) : day;
-  const newVaultReady = day !== null && liveDay !== null && liveDay !== day;
+  const newVaultReady = !isArchive && day !== null && liveDay !== null && liveDay !== day;
 
   const closeLockFx = useCallback(() => setLockFx(null), []);
 
@@ -209,7 +233,8 @@ export default function Game() {
     setGame(updated);
     setFeedback(null);
     if (isFinished(updated)) {
-      setStats((prev) => recordResult(prev, day, isCracked(updated), totalScore(updated)));
+      saveHistory(day, { score: totalScore(updated), cracked: isCracked(updated) });
+      if (!isArchive) setStats((prev) => recordResult(prev, day, isCracked(updated), totalScore(updated)));
     }
   };
 
@@ -229,7 +254,8 @@ export default function Game() {
         setFeedback({ kind: "suggest", text: text.trim(), suggestions: m.suggestions });
         return m.kind;
       case "miss": {
-        sendMiss({ day, promptId: daily.stages[stageIdx].id, guess: text });
+        // Archive plays stay local: the live answer counts are for each day's own crowd.
+        if (!isArchive) sendMiss({ day, promptId: daily.stages[stageIdx].id, guess: text });
         const picksUsed = [...game.picksUsed];
         picksUsed[stageIdx] += 1;
         const misses = game.misses.map((list, i) => (i === stageIdx ? [...list, text.trim()] : list));
@@ -251,7 +277,7 @@ export default function Game() {
         const ok = meetsDial(m.answer.rarity, dial);
         const label = m.answer.label;
         const points = stagePoints(m.answer.rarity, dial);
-        sendAnswer({
+        if (!isArchive) sendAnswer({
           day,
           promptId: daily.stages[stageIdx].id,
           stage: stageIdx,
@@ -335,10 +361,19 @@ export default function Game() {
             <h1 className="text-gold-metal font-display text-xl leading-none tracking-[0.14em] whitespace-nowrap sm:text-2xl sm:tracking-[0.22em]">THE VAULT</h1>
             <p className="font-mono text-xs text-zinc-500">
               No. {day}
+              {isArchive && <span className="text-gold/80"> · Archive</span>}
             </p>
           </div>
         </div>
-        <nav className="flex items-center gap-1">
+        <nav className="flex items-center sm:gap-1">
+          <Link
+            href="/archive"
+            aria-label="Past vaults"
+            title="Past vaults"
+            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white sm:p-2"
+          >
+            <CalendarDays className="size-5" />
+          </Link>
           <IconButton label="How to play" onClick={() => setShowHelp(true)}>
             <CircleHelp className="size-5" />
           </IconButton>
@@ -350,6 +385,15 @@ export default function Game() {
           </IconButton>
         </nav>
       </header>
+
+      {isArchive && (
+        <div className="anim-fade-up flex items-center justify-between gap-3 rounded-xl bg-gold/10 px-4 py-2.5 text-sm ring-1 ring-gold/30">
+          <span className="text-zinc-300">Past vault. It won’t count toward your streak.</span>
+          <Link href="/" className="flex shrink-0 items-center gap-1 font-semibold text-gold hover:underline">
+            <ArrowLeft className="size-4" /> Today
+          </Link>
+        </div>
+      )}
 
       {newVaultReady && (
         <button
@@ -410,9 +454,18 @@ export default function Game() {
             >
               <Trophy className="size-4" /> View the haul
             </button>
-            <span className="flex items-center gap-1.5 font-mono text-sm text-zinc-400">
-              <Clock className="size-4" /> Next vault in {countdown}
-            </span>
+            {isArchive ? (
+              <Link
+                href="/archive"
+                className="flex items-center gap-1.5 font-mono text-sm text-zinc-300 transition hover:text-white"
+              >
+                <CalendarDays className="size-4" /> More past vaults
+              </Link>
+            ) : (
+              <span className="flex items-center gap-1.5 font-mono text-sm text-zinc-400">
+                <Clock className="size-4" /> Next vault in {countdown}
+              </span>
+            )}
           </div>
         </section>
       ) : (
@@ -429,7 +482,7 @@ export default function Game() {
           onSubmit={handleSubmit}
           onNext={handleNext}
           onReport={
-            remoteEnabled
+            remoteEnabled && !isArchive
               ? (guess: string) => sendReport({ day, promptId: daily.stages[stageIdx].id, stage: stageIdx, guess })
               : undefined
           }
@@ -453,6 +506,7 @@ export default function Game() {
           percentile={percentile}
           stats={stats}
           countdown={countdown}
+          archive={isArchive}
         />
       )}
       {lockFx && <LockOverlay key={`fx-${lockFxId}`} fx={lockFx} onDone={closeLockFx} />}
@@ -478,7 +532,7 @@ function IconButton({
       disabled={disabled}
       aria-label={label}
       title={label}
-      className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30"
+      className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30 sm:p-2"
     >
       {children}
     </button>

@@ -13,15 +13,22 @@ interface ModalProps {
 export default function Modal({ open, title, onClose, children }: ModalProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
+  // Callers often pass a fresh onClose each render (the game re-renders every
+  // second for its clock), so keep it in a ref: focus moves only when the modal opens.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
