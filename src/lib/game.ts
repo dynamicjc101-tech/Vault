@@ -126,13 +126,6 @@ export function tierFor(rarity: number): Tier {
   return TIERS.find((t) => rarity <= t.max) ?? TIERS[TIERS.length - 1];
 }
 
-/** The rarest answer real players have given on a lock (see src/lib/rarity.ts). */
-export const JACKPOT_TIER: Tier = {
-  name: "Jackpot",
-  max: 0,
-  className: "bg-yellow-400 text-black ring-yellow-200",
-};
-
 /** Sounds rare, but lots of people say it. */
 export const FOOLS_GOLD_TIER: Tier = {
   name: "Fool’s Gold",
@@ -141,13 +134,9 @@ export const FOOLS_GOLD_TIER: Tier = {
 };
 
 export function tierForAnswer(rarity: number, label?: AnswerLabel): Tier {
-  if (label === "jackpot") return JACKPOT_TIER;
   if (label === "fools-gold") return FOOLS_GOLD_TIER;
   return tierFor(rarity);
 }
-
-/** A jackpot answer pays this base, more than any rarity can (max 332). */
-export const JACKPOT_BASE = 400;
 
 /** Base gold: 25 × log2(100 / rarity). 50% → 25, 1% → 166, 0.01% → 332. */
 export function basePoints(rarity: number): number {
@@ -158,12 +147,8 @@ export function meetsDial(rarity: number, dial: DialId): boolean {
   return rarity <= getDial(dial).maxRarity;
 }
 
-export function basePointsFor(rarity: number, label?: AnswerLabel): number {
-  return label === "jackpot" ? JACKPOT_BASE : basePoints(rarity);
-}
-
-export function stagePoints(rarity: number, dial: DialId, label?: AnswerLabel): number {
-  return meetsDial(rarity, dial) ? basePointsFor(rarity, label) * getDial(dial).multiplier : 0;
+export function stagePoints(rarity: number, dial: DialId): number {
+  return meetsDial(rarity, dial) ? basePoints(rarity) * getDial(dial).multiplier : 0;
 }
 
 export function formatRarity(rarity: number): string {
@@ -291,7 +276,7 @@ export function simulateField(daily: DailyVault, size = FIELD_SIZE): number[] {
         }
       }
       burned.add(chosen.letter);
-      total += stagePoints(chosen.rarity, dial, chosen.label);
+      total += stagePoints(chosen.rarity, dial);
     }
     scores.push(total);
   }

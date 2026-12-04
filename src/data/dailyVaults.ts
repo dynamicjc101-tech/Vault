@@ -923,83 +923,83 @@ Gentileschi | 0.051 | artemisia gentileschi, artemisia
         prompt: "Name a color",
         hint: "Any shade with a name of its own.",
         answers: `
-Blue | 19.5 | | obvious
-Red | 15.6 | | obvious
-Green | 9.8 | | obvious
-Purple | 7.8 | | obvious
-Yellow | 6.8 |
-Orange | 5.9 |
-Pink | 4.9 |
-Black | 3.9 |
-White | 3.4 |
+Blue | 18.9 | | obvious
+Red | 15.1 | | obvious
+Green | 9.5 | | obvious
+Purple | 7.6 | | obvious
+Yellow | 6.6 |
+Orange | 5.7 |
+Pink | 4.7 |
+Black | 3.8 |
+White | 3.3 |
 Brown | 2.4 |
-Gray | 2 | grey
-Teal | 1.2 |
-Turquoise | 0.98 |
-Magenta | 0.98 |
-Cyan | 0.78 |
-Maroon | 0.78 |
-Indigo | 0.78 |
-Violet | 0.78 |
-Gold | 0.78 | golden
-Silver | 0.68 |
-Beige | 0.59 |
-Lavender | 0.59 |
-Navy | 0.59 | navy blue
-Crimson | 0.49 |
-Lime | 0.49 | lime green
-Burgundy | 0.39 |
-Aqua | 0.39 |
-Coral | 0.39 |
-Tan | 0.39 |
-Chartreuse | 0.39 | | fools-gold
-Mint | 0.29 | mint green
-Olive | 0.29 | olive green
-Peach | 0.29 |
-Salmon | 0.29 |
+Gray | 1.9 | grey
+Teal | 1.1 |
+Turquoise | 0.95 |
+Magenta | 0.95 |
+Cyan | 0.76 |
+Maroon | 0.76 |
+Indigo | 0.76 |
+Violet | 0.76 |
+Gold | 0.76 | golden
+Silver | 0.66 |
+Beige | 0.57 |
+Lavender | 0.57 |
+Navy | 0.57 | navy blue
+Crimson | 0.47 |
+Lime | 0.47 | lime green
+Burgundy | 0.38 |
+Aqua | 0.38 |
+Coral | 0.38 |
+Tan | 0.38 |
+Chartreuse | 1.9 | | fools-gold
+Mint | 0.28 | mint green
+Olive | 0.28 | olive green
+Peach | 0.28 |
+Salmon | 0.28 |
 Lilac | 0.24 |
 Mauve | 0.24 |
 Fuchsia | 0.24 | fuschia
 Scarlet | 0.24 |
-Ivory | 0.2 |
-Khaki | 0.2 |
-Cream | 0.2 |
-Periwinkle | 0.2 |
-Puce | 0.15 | | fools-gold
-Charcoal | 0.15 |
-Amber | 0.15 |
-Cerulean | 0.15 |
-Azure | 0.15 |
-Emerald | 0.15 | emerald green
-Sky Blue | 0.098 | light blue, baby blue
-Ruby | 0.098 |
-Jade | 0.098 |
-Rust | 0.098 |
-Rose | 0.098 |
-Vermilion | 0.098 | vermillion
-Sapphire | 0.078 |
-Taupe | 0.078 |
-Cobalt | 0.078 | cobalt blue
-Plum | 0.078 |
-Mustard | 0.078 |
-Bronze | 0.078 |
-Copper | 0.078 |
-Ochre | 0.049 | ocher
-Sepia | 0.049 |
-Mahogany | 0.049 |
-Ultramarine | 0.049 |
-Tangerine | 0.049 |
-Hot Pink | 0.049 |
-Sienna | 0.029 | burnt sienna
-Umber | 0.029 | burnt umber
-Champagne | 0.029 |
-Eggshell | 0.029 |
-Auburn | 0.029 |
-Slate | 0.029 |
-Apricot | 0.029 |
-Cerise | 0.02 |
-Carmine | 0.02 |
-Gunmetal | 0.02 |
+Ivory | 0.19 |
+Khaki | 0.19 |
+Cream | 0.19 |
+Periwinkle | 0.19 |
+Puce | 1.9 | | fools-gold
+Charcoal | 0.14 |
+Amber | 0.14 |
+Cerulean | 0.14 |
+Azure | 0.14 |
+Emerald | 0.14 | emerald green
+Sky Blue | 0.095 | light blue, baby blue
+Ruby | 0.095 |
+Jade | 0.095 |
+Rust | 0.095 |
+Rose | 0.095 |
+Vermilion | 0.095 | vermillion
+Sapphire | 0.076 |
+Taupe | 0.076 |
+Cobalt | 0.076 | cobalt blue
+Plum | 0.076 |
+Mustard | 0.076 |
+Bronze | 0.076 |
+Copper | 0.076 |
+Ochre | 0.047 | ocher
+Sepia | 0.047 |
+Mahogany | 0.047 |
+Ultramarine | 0.047 |
+Tangerine | 0.047 |
+Hot Pink | 0.047 |
+Sienna | 0.028 | burnt sienna
+Umber | 0.028 | burnt umber
+Champagne | 0.028 |
+Eggshell | 0.028 |
+Auburn | 0.028 |
+Slate | 0.028 |
+Apricot | 0.028 |
+Cerise | 0.019 |
+Carmine | 0.019 |
+Gunmetal | 0.019 |
 `,
       },
       {
@@ -1070,12 +1070,12 @@ Eoraptor | 0.032 |
         prompt: "Name a US president",
         hint: "All 45 of them. Last names work.",
         answers: `
-Lincoln | 18.2 | abraham lincoln, abe lincoln, honest abe | obvious
-Washington | 16.2 | george washington | obvious
-Obama | 9.1 | barack obama | obvious
-Trump | 6.1 | donald trump
-Kennedy | 5.1 | jfk, john f kennedy, john kennedy
-Jefferson | 4.6 | thomas jefferson
+Lincoln | 17.9 | abraham lincoln, abe lincoln, honest abe | obvious
+Washington | 15.9 | george washington | obvious
+Obama | 9 | barack obama | obvious
+Trump | 6 | donald trump
+Kennedy | 5 | jfk, john f kennedy, john kennedy
+Jefferson | 4.5 | thomas jefferson
 Biden | 4 | joe biden
 Reagan | 3.5 | ronald reagan
 Roosevelt (Franklin D.) | 3 | fdr, franklin roosevelt, franklin d roosevelt, franklin delano roosevelt, roosevelt
@@ -1091,12 +1091,12 @@ Jackson | 1.2 | andrew jackson
 Eisenhower | 1.2 | ike, dwight eisenhower
 Truman | 1 | harry truman, harry s truman
 Madison | 1 | james madison
-Monroe | 0.81 | james monroe
-Ford | 0.81 | gerald ford
-Johnson (Lyndon B.) | 0.81 | lbj, lyndon johnson, lyndon b johnson, johnson
-Hoover | 0.61 | herbert hoover
-Wilson | 0.61 | woodrow wilson
-Fillmore | 0.51 | millard fillmore | fools-gold
+Monroe | 0.8 | james monroe
+Ford | 0.8 | gerald ford
+Johnson (Lyndon B.) | 0.8 | lbj, lyndon johnson, lyndon b johnson, johnson
+Hoover | 0.6 | herbert hoover
+Wilson | 0.6 | woodrow wilson
+Fillmore | 2 | millard fillmore | fools-gold
 Polk | 0.4 | james k polk, james polk
 McKinley | 0.4 | william mckinley
 Taft | 0.4 | william howard taft
@@ -1248,41 +1248,41 @@ Sesamoid | 0.022 |
         prompt: "Name a gemstone",
         hint: "Precious, semi-precious or just pretty.",
         answers: `
-Diamond | 25.1 | | obvious
-Ruby | 16.7 | | obvious
-Emerald | 13.6 | | obvious
-Sapphire | 11.5 | | obvious
-Amethyst | 6.3 |
-Topaz | 4.2 |
-Opal | 3.7 |
+Diamond | 24.6 | | obvious
+Ruby | 16.4 | | obvious
+Emerald | 13.3 | | obvious
+Sapphire | 11.3 | | obvious
+Amethyst | 6.2 |
+Topaz | 4.1 |
+Opal | 3.6 |
 Pearl | 3.1 |
 Jade | 2.6 |
 Garnet | 2.1 |
-Aquamarine | 1.6 |
-Onyx | 1.3 |
-Quartz | 1.3 | rose quartz
+Aquamarine | 1.5 |
+Onyx | 1.2 |
+Quartz | 1.2 | rose quartz
 Turquoise | 1 |
-Peridot | 0.84 |
-Citrine | 0.63 |
-Tanzanite | 0.52 |
-Moonstone | 0.52 |
-Lapis Lazuli | 0.42 | lapis
-Tourmaline | 0.42 |
+Peridot | 0.82 |
+Citrine | 0.62 |
+Tanzanite | 0.51 |
+Moonstone | 0.51 |
+Lapis Lazuli | 0.41 | lapis
+Tourmaline | 0.41 |
 Jasper | 0.31 |
 Obsidian | 0.31 |
 Amber | 0.31 |
 Malachite | 0.21 |
 Agate | 0.21 |
-Alexandrite | 0.16 |
-Tiger's Eye | 0.16 | tigers eye, tiger eye
-Painite | 0.16 | | fools-gold
+Alexandrite | 0.15 |
+Tiger's Eye | 0.15 | tigers eye, tiger eye
+Painite | 2.1 | | fools-gold
 Morganite | 0.1 |
 Spinel | 0.1 |
 Zircon | 0.1 |
 Beryl | 0.1 |
-Bloodstone | 0.052 |
-Carnelian | 0.052 |
-Coral | 0.052 |
+Bloodstone | 0.051 |
+Carnelian | 0.051 |
+Coral | 0.051 |
 Kunzite | 0.031 |
 Iolite | 0.031 |
 Labradorite | 0.031 |
@@ -1406,17 +1406,17 @@ The Two Noble Kinsmen | 0.019 |
         prompt: "Name a sea creature",
         hint: "Anything that swims or crawls under the waves.",
         answers: `
-Shark | 15.5 | great white, great white shark | obvious
-Dolphin | 11.1 | | obvious
-Whale | 10 | blue whale, humpback, humpback whale, sperm whale | obvious
-Octopus | 8.9 | | obvious
+Shark | 15.3 | great white, great white shark | obvious
+Dolphin | 11 | | obvious
+Whale | 9.9 | blue whale, humpback, humpback whale, sperm whale | obvious
+Octopus | 8.8 | | obvious
 Jellyfish | 5.5 | jelly
 Starfish | 4.4 | sea star
 Crab | 4.4 |
 Seahorse | 3.3 | sea horse
 Lobster | 3.3 |
 Sea Turtle | 3.3 | turtle
-Squid | 2.8 | giant squid
+Squid | 2.7 | giant squid
 Clownfish | 2.2 | clown fish
 Stingray | 2.2 | sting ray, ray
 Orca | 2.2 | killer whale
@@ -1425,9 +1425,9 @@ Shrimp | 1.3 | prawn
 Sea Lion | 1.1 | sealion
 Eel | 1.1 | moray, moray eel
 Walrus | 1.1 |
-Narwhal | 1.1 | | fools-gold
-Sea Urchin | 0.89 | urchin
-Pufferfish | 0.89 | puffer fish, blowfish, puffer
+Narwhal | 2.2 | | fools-gold
+Sea Urchin | 0.88 | urchin
+Pufferfish | 0.88 | puffer fish, blowfish, puffer
 Coral | 0.66 |
 Clam | 0.66 |
 Oyster | 0.66 |
@@ -1449,18 +1449,18 @@ Sponge | 0.22 | sea sponge
 Krill | 0.22 |
 Plankton | 0.22 |
 Salmon | 0.22 |
-Barnacle | 0.17 |
-Nautilus | 0.17 |
-Marlin | 0.17 |
-Lionfish | 0.17 |
-Hermit Crab | 0.17 |
-Blobfish | 0.17 |
+Barnacle | 0.16 |
+Nautilus | 0.16 |
+Marlin | 0.16 |
+Lionfish | 0.16 |
+Hermit Crab | 0.16 |
+Blobfish | 0.16 |
 Sunfish | 0.11 | mola, mola mola
 Mantis Shrimp | 0.11 |
 Sardine | 0.11 |
 Cod | 0.11 |
-Nudibranch | 0.089 | sea slug
-Flounder | 0.089 |
+Nudibranch | 0.088 | sea slug
+Flounder | 0.088 |
 Dugong | 0.055 |
 Halibut | 0.055 |
 Grouper | 0.055 |
@@ -1565,17 +1565,17 @@ Suriname | 0.4 | surinam
         prompt: "Name a car brand",
         hint: "Makers, not models.",
         answers: `
-Toyota | 13.9 | | obvious
-Ford | 11.9 | | obvious
+Toyota | 13.8 | | obvious
+Ford | 11.8 | | obvious
 Honda | 7.9 | | obvious
 BMW | 6.9 |
-Chevrolet | 6 | chevy
-Tesla | 6 |
-Mercedes-Benz | 5 | mercedes, benz
-Ferrari | 4 |
-Lamborghini | 3 | lambo
-Audi | 3 |
-Nissan | 3 |
+Chevrolet | 5.9 | chevy
+Tesla | 5.9 |
+Mercedes-Benz | 4.9 | mercedes, benz
+Ferrari | 3.9 |
+Lamborghini | 2.9 | lambo
+Audi | 2.9 |
+Nissan | 2.9 |
 Porsche | 2.5 |
 Volkswagen | 2.5 | vw
 Hyundai | 2 |
@@ -1584,28 +1584,28 @@ Jeep | 1.5 |
 Dodge | 1.5 |
 Subaru | 1.5 |
 Mazda | 1.2 |
-Lexus | 0.99 |
-Volvo | 0.99 |
-Bugatti | 0.99 | | fools-gold
+Lexus | 0.98 |
+Volvo | 0.98 |
+Bugatti | 2 | | fools-gold
 Jaguar | 0.79 |
 Cadillac | 0.79 |
 Rolls-Royce | 0.79 | rolls royce, rolls
-Bentley | 0.6 |
-Maserati | 0.6 |
-GMC | 0.5 |
-Aston Martin | 0.5 |
-Land Rover | 0.5 | range rover
-Mitsubishi | 0.5 |
-Buick | 0.5 |
-Chrysler | 0.5 |
-McLaren | 0.5 |
-Lincoln | 0.4 |
-Fiat | 0.4 |
-Mini | 0.4 |
-Ram | 0.3 |
-Acura | 0.3 |
-Infiniti | 0.3 |
-Pontiac | 0.3 |
+Bentley | 0.59 |
+Maserati | 0.59 |
+GMC | 0.49 |
+Aston Martin | 0.49 |
+Land Rover | 0.49 | range rover
+Mitsubishi | 0.49 |
+Buick | 0.49 |
+Chrysler | 0.49 |
+McLaren | 0.49 |
+Lincoln | 0.39 |
+Fiat | 0.39 |
+Mini | 0.39 |
+Ram | 0.29 |
+Acura | 0.29 |
+Infiniti | 0.29 |
+Pontiac | 0.29 |
 Alfa Romeo | 0.2 | alfa
 Peugeot | 0.2 |
 Renault | 0.2 |
@@ -1615,24 +1615,24 @@ Pagani | 0.15 |
 Koenigsegg | 0.15 |
 Lotus | 0.15 |
 Rivian | 0.15 |
-Citroen | 0.099 |
-Skoda | 0.099 |
-Genesis | 0.099 |
-DeLorean | 0.099 |
+Citroen | 0.098 |
+Skoda | 0.098 |
+Genesis | 0.098 |
+DeLorean | 0.098 |
 Saturn | 0.079 |
 Oldsmobile | 0.079 |
 BYD | 0.079 |
-Lucid | 0.05 |
-Polestar | 0.05 |
-Plymouth | 0.05 |
-Isuzu | 0.05 |
-Seat | 0.05 |
-Opel | 0.05 |
-Saab | 0.05 |
-Smart | 0.05 |
-Shelby | 0.05 |
-Dacia | 0.03 |
-Vauxhall | 0.03 |
+Lucid | 0.049 |
+Polestar | 0.049 |
+Plymouth | 0.049 |
+Isuzu | 0.049 |
+Seat | 0.049 |
+Opel | 0.049 |
+Saab | 0.049 |
+Smart | 0.049 |
+Shelby | 0.049 |
+Dacia | 0.029 |
+Vauxhall | 0.029 |
 Studebaker | 0.02 |
 `,
       },
@@ -1640,77 +1640,77 @@ Studebaker | 0.02 |
         prompt: "Name a cheese",
         hint: "From any country.",
         answers: `
-Cheddar | 24.5 | | obvious
-Mozzarella | 14.5 | | obvious
-Swiss | 7.8 | emmental, emmentaler
-Parmesan | 7.8 | parmigiano, parmigiano reggiano, parm
-Brie | 5.6 |
-American | 4.5 |
-Gouda | 4.5 |
-Provolone | 3.3 |
-Feta | 3.3 |
-Pepper Jack | 2.2 | pepperjack
-Blue Cheese | 2.2 | blue, bleu
-Monterey Jack | 1.7 | jack, monterey
-Ricotta | 1.7 |
-Cream Cheese | 1.7 |
+Cheddar | 23.5 | | obvious
+Mozzarella | 13.9 | | obvious
+Swiss | 7.5 | emmental, emmentaler
+Parmesan | 7.5 | parmigiano, parmigiano reggiano, parm
+Brie | 5.3 |
+American | 4.3 |
+Gouda | 4.3 |
+Provolone | 3.2 |
+Feta | 3.2 |
+Pepper Jack | 2.1 | pepperjack
+Blue Cheese | 2.1 | blue, bleu
+Monterey Jack | 1.6 | jack, monterey
+Ricotta | 1.6 |
+Cream Cheese | 1.6 |
 Colby | 1.3 | colby jack
 Cottage Cheese | 1.3 |
 Gorgonzola | 1.1 |
 Goat Cheese | 1.1 | chevre
 Camembert | 1.1 |
-Havarti | 0.67 |
-Muenster | 0.67 | munster
-Roquefort | 0.56 |
-Gruyere | 0.56 |
-Stilton | 0.45 |
-Mascarpone | 0.45 |
-Manchego | 0.45 |
-Halloumi | 0.45 |
-Asiago | 0.45 |
-Burrata | 0.45 |
-Pecorino | 0.33 | pecorino romano, romano
-Paneer | 0.33 |
-Velveeta | 0.33 |
-String Cheese | 0.33 |
-Edam | 0.33 |
-Queso Fresco | 0.22 | queso
-Limburger | 0.22 |
-Fontina | 0.22 |
+Havarti | 0.64 |
+Muenster | 0.64 | munster
+Roquefort | 0.53 |
+Gruyere | 0.53 |
+Stilton | 0.43 |
+Mascarpone | 0.43 |
+Manchego | 0.43 |
+Halloumi | 0.43 |
+Asiago | 0.43 |
+Burrata | 0.43 |
+Pecorino | 0.32 | pecorino romano, romano
+Paneer | 0.32 |
+Velveeta | 0.32 |
+String Cheese | 0.32 |
+Edam | 0.32 |
+Queso Fresco | 0.21 | queso
+Limburger | 0.21 |
+Fontina | 0.21 |
 Jarlsberg | 0.11 |
 Wensleydale | 0.11 |
 Raclette | 0.11 |
 Cotija | 0.11 |
-Casu Marzu | 0.11 | | fools-gold
-Pule | 0.089 | | fools-gold
-Red Leicester | 0.056 |
-Double Gloucester | 0.056 |
-Comte | 0.056 |
-Taleggio | 0.056 |
-Boursin | 0.056 |
-Oaxaca | 0.056 |
-Neufchatel | 0.033 |
-Port Salut | 0.022 |
-Reblochon | 0.022 |
-Brunost | 0.022 | gjetost
-Labneh | 0.022 |
-Mimolette | 0.022 |
-Epoisses | 0.022 |
-Bocconcini | 0.022 |
+Casu Marzu | 2.1 | | fools-gold
+Pule | 2.1 | | fools-gold
+Red Leicester | 0.053 |
+Double Gloucester | 0.053 |
+Comte | 0.053 |
+Taleggio | 0.053 |
+Boursin | 0.053 |
+Oaxaca | 0.053 |
+Neufchatel | 0.032 |
+Port Salut | 0.021 |
+Reblochon | 0.021 |
+Brunost | 0.021 | gjetost
+Labneh | 0.021 |
+Mimolette | 0.021 |
+Epoisses | 0.021 |
+Bocconcini | 0.021 |
 `,
       },
       {
         prompt: "Name a language",
         hint: "Spoken today or in history.",
         answers: `
-English | 16.2 | | obvious
-Spanish | 14.2 | | obvious
-French | 12.2 | | obvious
-German | 7.1 | | obvious
-Chinese | 7.1 | mandarin, mandarin chinese
-Japanese | 5.1 |
-Italian | 5.1 |
-Russian | 4.1 |
+English | 16 | | obvious
+Spanish | 14 | | obvious
+French | 12 | | obvious
+German | 7 | | obvious
+Chinese | 7 | mandarin, mandarin chinese
+Japanese | 5 |
+Italian | 5 |
+Russian | 4 |
 Portuguese | 3 |
 Arabic | 3 |
 Latin | 2.5 |
@@ -1718,22 +1718,22 @@ Korean | 2 |
 Hindi | 2 |
 Greek | 1.5 |
 Dutch | 1 |
-Swedish | 0.81 |
-Hebrew | 0.81 |
-Esperanto | 0.81 | | fools-gold
-Polish | 0.61 |
-Turkish | 0.61 |
-Swahili | 0.61 | kiswahili
-Vietnamese | 0.51 |
-Cantonese | 0.51 |
-Norwegian | 0.41 |
-Danish | 0.41 |
-Finnish | 0.41 |
-Tagalog | 0.41 | filipino
-Thai | 0.41 |
-Urdu | 0.41 |
-Persian | 0.41 | farsi
-Sign Language | 0.41 | asl, american sign language
+Swedish | 0.8 |
+Hebrew | 0.8 |
+Esperanto | 2 | | fools-gold
+Polish | 0.6 |
+Turkish | 0.6 |
+Swahili | 0.6 | kiswahili
+Vietnamese | 0.5 |
+Cantonese | 0.5 |
+Norwegian | 0.4 |
+Danish | 0.4 |
+Finnish | 0.4 |
+Tagalog | 0.4 | filipino
+Thai | 0.4 |
+Urdu | 0.4 |
+Persian | 0.4 | farsi
+Sign Language | 0.4 | asl, american sign language
 Irish | 0.3 | gaelic, irish gaelic
 Welsh | 0.3 |
 Bengali | 0.3 | bangla
@@ -1752,22 +1752,22 @@ Icelandic | 0.1 |
 Catalan | 0.1 |
 Zulu | 0.1 |
 Afrikaans | 0.1 |
-Basque | 0.081 |
-Telugu | 0.081 |
-Gujarati | 0.081 |
-Malay | 0.081 |
-Cherokee | 0.081 |
-Maori | 0.081 |
-Haitian Creole | 0.081 | creole
-Serbian | 0.081 |
-Croatian | 0.081 |
-Marathi | 0.051 |
-Xhosa | 0.051 |
-Amharic | 0.051 |
-Yoruba | 0.051 |
-Armenian | 0.051 |
-Aramaic | 0.051 |
-Scottish Gaelic | 0.051 | scots gaelic
+Basque | 0.08 |
+Telugu | 0.08 |
+Gujarati | 0.08 |
+Malay | 0.08 |
+Cherokee | 0.08 |
+Maori | 0.08 |
+Haitian Creole | 0.08 | creole
+Serbian | 0.08 |
+Croatian | 0.08 |
+Marathi | 0.05 |
+Xhosa | 0.05 |
+Amharic | 0.05 |
+Yoruba | 0.05 |
+Armenian | 0.05 |
+Aramaic | 0.05 |
+Scottish Gaelic | 0.05 | scots gaelic
 Igbo | 0.03 |
 Hausa | 0.03 |
 Somali | 0.03 |
@@ -1909,10 +1909,10 @@ Nigella | 0.021 |
         prompt: "Name a shape",
         hint: "Flat or solid.",
         answers: `
-Circle | 18.1 | | obvious
-Square | 16.1 | | obvious
-Triangle | 15.1 | | obvious
-Rectangle | 9.1 | | obvious
+Circle | 17.9 | | obvious
+Square | 15.9 | | obvious
+Triangle | 14.9 | | obvious
+Rectangle | 8.9 | | obvious
 Star | 5 |
 Heart | 4 |
 Hexagon | 4 |
@@ -1926,10 +1926,10 @@ Rhombus | 1.5 |
 Trapezoid | 1.5 | trapezium
 Pyramid | 1.2 |
 Cylinder | 1.2 |
-Cone | 1 |
-Parallelogram | 1 |
+Cone | 0.99 |
+Parallelogram | 0.99 |
 Crescent | 0.5 |
-Dodecahedron | 0.5 | | fools-gold
+Dodecahedron | 2 | | fools-gold
 Kite | 0.4 |
 Heptagon | 0.4 | septagon
 Ellipse | 0.4 |
@@ -1941,10 +1941,10 @@ Arrow | 0.2 |
 Cross | 0.2 |
 Tetrahedron | 0.2 |
 Icosahedron | 0.15 |
-Octahedron | 0.1 |
-Torus | 0.1 | donut
-Quadrilateral | 0.1 |
-Spiral | 0.1 |
+Octahedron | 0.099 |
+Torus | 0.099 | donut
+Quadrilateral | 0.099 |
+Spiral | 0.099 |
 Dodecagon | 0.05 |
 Cuboid | 0.05 |
 Hemisphere | 0.05 |
@@ -1966,11 +1966,11 @@ Lozenge | 0.02 |
         prompt: "Name a constellation",
         hint: "All 88 official ones. The Big Dipper counts as Ursa Major.",
         answers: `
-Orion | 20.9 | orions belt | obvious
-Ursa Major | 14.6 | big dipper, great bear, the plough | obvious
-Ursa Minor | 6.3 | little dipper, little bear
+Orion | 20.6 | orions belt | obvious
+Ursa Major | 14.4 | big dipper, great bear, the plough | obvious
+Ursa Minor | 6.2 | little dipper, little bear
 Cassiopeia | 5.2 |
-Scorpius | 4.2 | scorpio
+Scorpius | 4.1 | scorpio
 Leo | 3.1 |
 Gemini | 3.1 |
 Taurus | 3.1 |
@@ -1978,29 +1978,29 @@ Andromeda | 3.1 |
 Pegasus | 2.6 |
 Draco | 2.1 |
 Sagittarius | 2.1 |
-Aries | 1.6 |
-Cancer | 1.6 |
-Virgo | 1.6 |
-Libra | 1.6 |
-Aquarius | 1.6 |
-Pisces | 1.6 |
-Capricornus | 1.6 | capricorn
-Perseus | 1.6 |
-Hercules | 1.6 |
-Cygnus | 1.3 | northern cross
+Aries | 1.5 |
+Cancer | 1.5 |
+Virgo | 1.5 |
+Libra | 1.5 |
+Aquarius | 1.5 |
+Pisces | 1.5 |
+Capricornus | 1.5 | capricorn
+Perseus | 1.5 |
+Hercules | 1.5 |
+Cygnus | 1.2 | northern cross
 Lyra | 1 |
 Crux | 1 | southern cross
-Ophiuchus | 1 | | fools-gold
+Ophiuchus | 2.1 | | fools-gold
 Canis Major | 0.83 |
 Phoenix | 0.83 |
 Hydra | 0.83 |
-Aquila | 0.63 |
-Centaurus | 0.63 |
+Aquila | 0.62 |
+Centaurus | 0.62 |
 Cepheus | 0.52 |
 Bootes | 0.52 |
-Auriga | 0.42 |
-Canis Minor | 0.42 |
-Corona Borealis | 0.42 |
+Auriga | 0.41 |
+Canis Minor | 0.41 |
+Corona Borealis | 0.41 |
 Lynx | 0.31 |
 Monoceros | 0.31 |
 Delphinus | 0.31 |
@@ -2011,11 +2011,11 @@ Eridanus | 0.21 |
 Carina | 0.21 |
 Corvus | 0.21 |
 Lepus | 0.21 |
-Vela | 0.16 |
-Puppis | 0.16 |
-Columba | 0.16 |
-Leo Minor | 0.16 |
-Triangulum | 0.16 |
+Vela | 0.15 |
+Puppis | 0.15 |
+Columba | 0.15 |
+Leo Minor | 0.15 |
+Triangulum | 0.15 |
 Sagitta | 0.1 |
 Coma Berenices | 0.1 |
 Vulpecula | 0.083 |
@@ -2060,72 +2060,72 @@ Triangulum Australe | 0.021 |
         prompt: "Name an organ of the human body",
         hint: "Inside or out. Skin counts.",
         answers: `
-Heart | 23.7 | | obvious
-Brain | 17.8 | | obvious
-Lungs | 11.8 | lung | obvious
-Liver | 8.9 | | obvious
-Kidneys | 6.9 | kidney
-Stomach | 5.9 |
-Skin | 3.5 |
-Intestines | 3 | intestine, small intestine, large intestine, gut, bowel, bowels
-Pancreas | 3 |
-Spleen | 2.5 |
-Bladder | 2 | urinary bladder
+Heart | 23.2 | | obvious
+Brain | 17.4 | | obvious
+Lungs | 11.6 | lung | obvious
+Liver | 8.7 | | obvious
+Kidneys | 6.8 | kidney
+Stomach | 5.8 |
+Skin | 3.4 |
+Intestines | 2.9 | intestine, small intestine, large intestine, gut, bowel, bowels
+Pancreas | 2.9 |
+Spleen | 2.4 |
+Bladder | 1.9 | urinary bladder
 Gallbladder | 1.5 | gall bladder
 Appendix | 1.5 |
 Eyes | 1.5 | eye
-Colon | 0.79 |
-Esophagus | 0.79 | oesophagus
-Thyroid | 0.79 |
-Uterus | 0.49 | womb
+Colon | 0.77 |
+Esophagus | 0.77 | oesophagus
+Thyroid | 0.77 |
+Uterus | 0.48 | womb
 Tongue | 0.39 |
-Ovaries | 0.3 | ovary
-Prostate | 0.3 |
-Tonsils | 0.3 | tonsil
-Ears | 0.3 | ear
-Adrenal Glands | 0.2 | adrenal gland, adrenals
-Pituitary Gland | 0.2 | pituitary
-Nose | 0.2 |
-Larynx | 0.2 | voice box
-Trachea | 0.2 | windpipe
+Ovaries | 0.29 | ovary
+Prostate | 0.29 |
+Tonsils | 0.29 | tonsil
+Ears | 0.29 | ear
+Adrenal Glands | 0.19 | adrenal gland, adrenals
+Pituitary Gland | 0.19 | pituitary
+Nose | 0.19 |
+Larynx | 0.19 | voice box
+Trachea | 0.19 | windpipe
 Thymus | 0.15 |
 Diaphragm | 0.15 |
 Spinal Cord | 0.15 |
-Rectum | 0.099 |
-Duodenum | 0.099 |
-Testes | 0.099 | testicles, testis
-Pharynx | 0.079 |
-Pineal Gland | 0.079 | pineal
-Hypothalamus | 0.079 |
-Lymph Nodes | 0.079 | lymph node
-Mesentery | 0.079 | | fools-gold
-Bone Marrow | 0.049 |
-Placenta | 0.049 |
-Cerebellum | 0.049 |
-Salivary Glands | 0.03 | salivary gland
-Parathyroid | 0.03 | parathyroid glands
-Interstitium | 0.02 |
+Rectum | 0.097 |
+Duodenum | 0.097 |
+Testes | 0.097 | testicles, testis
+Pharynx | 0.077 |
+Pineal Gland | 0.077 | pineal
+Hypothalamus | 0.077 |
+Lymph Nodes | 0.077 | lymph node
+Mesentery | 1.9 | | fools-gold
+Bone Marrow | 0.048 |
+Placenta | 0.048 |
+Cerebellum | 0.048 |
+Salivary Glands | 0.029 | salivary gland
+Parathyroid | 0.029 | parathyroid glands
+Interstitium | 0.019 |
 `,
       },
       {
         prompt: "Name a bird",
         hint: "Wild, tame or extinct.",
         answers: `
-Eagle | 11.3 | bald eagle, golden eagle | obvious
-Robin | 6.6 | | obvious
-Parrot | 5.7 | | obvious
-Penguin | 5.7 |
-Owl | 5.7 | barn owl, snowy owl
+Eagle | 11.2 | bald eagle, golden eagle | obvious
+Robin | 6.5 | | obvious
+Parrot | 5.6 | | obvious
+Penguin | 5.6 |
+Owl | 5.6 | barn owl, snowy owl
 Pigeon | 4.7 |
-Crow | 3.8 |
-Hawk | 3.8 |
-Flamingo | 3.8 |
+Crow | 3.7 |
+Hawk | 3.7 |
+Flamingo | 3.7 |
 Blue Jay | 2.8 | bluejay, jay
 Cardinal | 2.8 |
 Peacock | 2.8 | peafowl
 Sparrow | 2.8 |
-Hummingbird | 2.4 |
-Ostrich | 2.4 |
+Hummingbird | 2.3 |
+Ostrich | 2.3 |
 Duck | 1.9 |
 Swan | 1.9 |
 Seagull | 1.9 | gull
@@ -2137,27 +2137,27 @@ Dove | 1.1 |
 Pelican | 1.1 |
 Raven | 1.1 |
 Turkey | 1.1 |
-Goose | 0.95 |
-Vulture | 0.95 |
-Emu | 0.76 |
-Canary | 0.76 |
-Finch | 0.76 |
-Heron | 0.57 |
-Stork | 0.57 |
-Kiwi | 0.57 |
-Albatross | 0.57 |
-Dodo | 0.47 | | fools-gold
+Goose | 0.93 |
+Vulture | 0.93 |
+Emu | 0.75 |
+Canary | 0.75 |
+Finch | 0.75 |
+Heron | 0.56 |
+Stork | 0.56 |
+Kiwi | 0.56 |
+Albatross | 0.56 |
+Dodo | 1.9 | | fools-gold
 Macaw | 0.47 |
 Cockatoo | 0.47 |
 Parakeet | 0.47 | budgie, budgerigar
 Swallow | 0.47 |
 Magpie | 0.47 |
-Starling | 0.38 |
-Kingfisher | 0.38 |
-Crane | 0.38 |
-Puffin | 0.38 |
-Condor | 0.38 |
-Roadrunner | 0.38 |
+Starling | 0.37 |
+Kingfisher | 0.37 |
+Crane | 0.37 |
+Puffin | 0.37 |
+Condor | 0.37 |
+Roadrunner | 0.37 |
 Osprey | 0.28 |
 Mockingbird | 0.28 |
 Oriole | 0.28 |
@@ -2174,18 +2174,18 @@ Ibis | 0.14 |
 Kookaburra | 0.14 |
 Cuckoo | 0.14 |
 Chickadee | 0.14 |
-Hornbill | 0.095 |
-Loon | 0.095 |
-Grouse | 0.095 |
-Partridge | 0.095 |
-Warbler | 0.095 |
-Cockatiel | 0.095 |
-Goldfinch | 0.076 |
-Tern | 0.076 |
-Cormorant | 0.076 |
-Shoebill | 0.076 |
-Lovebird | 0.076 |
-Mallard | 0.076 |
+Hornbill | 0.093 |
+Loon | 0.093 |
+Grouse | 0.093 |
+Partridge | 0.093 |
+Warbler | 0.093 |
+Cockatiel | 0.093 |
+Goldfinch | 0.075 |
+Tern | 0.075 |
+Cormorant | 0.075 |
+Shoebill | 0.075 |
+Lovebird | 0.075 |
+Mallard | 0.075 |
 Sandpiper | 0.047 |
 Plover | 0.047 |
 Kestrel | 0.047 |
@@ -2746,46 +2746,46 @@ Dambe | 0.011 |
         prompt: "Name a flower",
         hint: "Garden, wild or bouquet.",
         answers: `
-Rose | 21.9 | | obvious
-Tulip | 9.1 | | obvious
-Sunflower | 8.2 | sun flower | obvious
-Daisy | 7.3 | | obvious
-Lily | 5.5 | stargazer
-Orchid | 4.6 |
-Daffodil | 3.7 |
+Rose | 21.6 | | obvious
+Tulip | 9 | | obvious
+Sunflower | 8.1 | sun flower | obvious
+Daisy | 7.2 | | obvious
+Lily | 5.4 | stargazer
+Orchid | 4.5 |
+Daffodil | 3.6 |
 Carnation | 2.7 |
-Lavender | 2.3 |
+Lavender | 2.2 |
 Dandelion | 1.8 |
 Poppy | 1.8 |
 Hydrangea | 1.8 |
 Peony | 1.8 |
 Marigold | 1.8 |
-Iris | 1.4 |
-Chrysanthemum | 1.4 | mum, mums
-Violet | 1.4 |
+Iris | 1.3 |
+Chrysanthemum | 1.3 | mum, mums
+Violet | 1.3 |
 Pansy | 1.1 |
 Petunia | 1.1 |
 Hibiscus | 1.1 |
-Lilac | 0.91 |
-Lotus | 0.91 |
-Jasmine | 0.91 |
-Magnolia | 0.91 |
-Cherry Blossom | 0.91 | sakura
-Gardenia | 0.73 |
-Geranium | 0.73 |
-Dahlia | 0.73 |
-Zinnia | 0.55 |
-Azalea | 0.55 |
-Begonia | 0.46 |
-Snapdragon | 0.46 |
-Bluebell | 0.46 |
-Buttercup | 0.46 |
-Forget-Me-Not | 0.46 | forget me not
-Lily of the Valley | 0.37 |
-Camellia | 0.37 |
-Morning Glory | 0.37 |
-Foxglove | 0.37 |
-Hyacinth | 0.37 |
+Lilac | 0.9 |
+Lotus | 0.9 |
+Jasmine | 0.9 |
+Magnolia | 0.9 |
+Cherry Blossom | 0.9 | sakura
+Gardenia | 0.72 |
+Geranium | 0.72 |
+Dahlia | 0.72 |
+Zinnia | 0.54 |
+Azalea | 0.54 |
+Begonia | 0.45 |
+Snapdragon | 0.45 |
+Bluebell | 0.45 |
+Buttercup | 0.45 |
+Forget-Me-Not | 0.45 | forget me not
+Lily of the Valley | 0.36 |
+Camellia | 0.36 |
+Morning Glory | 0.36 |
+Foxglove | 0.36 |
+Hyacinth | 0.36 |
 Gerbera | 0.27 | gerbera daisy
 Aster | 0.27 |
 Freesia | 0.27 |
@@ -2795,7 +2795,7 @@ Crocus | 0.27 |
 Bird of Paradise | 0.27 |
 Wisteria | 0.27 |
 Calla Lily | 0.27 | calla
-Corpse Flower | 0.27 | titan arum, rafflesia | fools-gold
+Corpse Flower | 1.8 | titan arum, rafflesia | fools-gold
 Lupine | 0.18 | lupin
 Anemone | 0.18 |
 Ranunculus | 0.18 |
@@ -2806,23 +2806,23 @@ Bougainvillea | 0.18 |
 Honeysuckle | 0.18 |
 Water Lily | 0.18 |
 Amaryllis | 0.18 |
-Protea | 0.14 |
-Clematis | 0.14 |
-Edelweiss | 0.14 |
-Thistle | 0.14 |
-Black-Eyed Susan | 0.14 | black eyed susan
-Heather | 0.091 |
-Clover | 0.091 |
-Coneflower | 0.091 | echinacea
-Plumeria | 0.091 | frangipani
-Lisianthus | 0.073 |
-Bleeding Heart | 0.046 |
-Larkspur | 0.046 | delphinium
-Alstroemeria | 0.046 |
-Periwinkle | 0.046 |
-Impatiens | 0.046 |
-Nasturtium | 0.046 |
-Hollyhock | 0.046 |
+Protea | 0.13 |
+Clematis | 0.13 |
+Edelweiss | 0.13 |
+Thistle | 0.13 |
+Black-Eyed Susan | 0.13 | black eyed susan
+Heather | 0.09 |
+Clover | 0.09 |
+Coneflower | 0.09 | echinacea
+Plumeria | 0.09 | frangipani
+Lisianthus | 0.072 |
+Bleeding Heart | 0.045 |
+Larkspur | 0.045 | delphinium
+Alstroemeria | 0.045 |
+Periwinkle | 0.045 |
+Impatiens | 0.045 |
+Nasturtium | 0.045 |
+Hollyhock | 0.045 |
 Verbena | 0.027 |
 Salvia | 0.027 |
 Yarrow | 0.027 |
@@ -2835,13 +2835,13 @@ Trillium | 0.018 |
         prompt: "Name a tree",
         hint: "Any species, any continent.",
         answers: `
-Oak | 21.9 | | obvious
-Maple | 11.9 | | obvious
-Pine | 11.9 | | obvious
-Palm | 6 |
-Birch | 5 |
-Willow | 4 | weeping willow
-Redwood | 3.5 |
+Oak | 21.7 | | obvious
+Maple | 11.8 | | obvious
+Pine | 11.8 | | obvious
+Palm | 5.9 |
+Birch | 4.9 |
+Willow | 3.9 | weeping willow
+Redwood | 3.4 |
 Apple | 3 |
 Cherry | 2.5 |
 Elm | 2.5 |
@@ -2852,23 +2852,23 @@ Aspen | 1.5 |
 Ash | 1.5 |
 Sequoia | 1.5 | giant sequoia
 Cypress | 1.2 |
-Baobab | 1 | | fools-gold
-Magnolia | 1 |
-Dogwood | 0.8 |
-Beech | 0.8 |
-Poplar | 0.8 |
-Sycamore | 0.8 |
-Eucalyptus | 0.8 |
-Hickory | 0.6 |
-Walnut | 0.6 |
-Olive | 0.5 |
-Orange | 0.5 |
-Banyan | 0.4 |
-Cottonwood | 0.4 |
-Hemlock | 0.4 |
-Mahogany | 0.4 |
-Coconut | 0.4 |
-Chestnut | 0.4 |
+Baobab | 2 | | fools-gold
+Magnolia | 0.99 |
+Dogwood | 0.79 |
+Beech | 0.79 |
+Poplar | 0.79 |
+Sycamore | 0.79 |
+Eucalyptus | 0.79 |
+Hickory | 0.59 |
+Walnut | 0.59 |
+Olive | 0.49 |
+Orange | 0.49 |
+Banyan | 0.39 |
+Cottonwood | 0.39 |
+Hemlock | 0.39 |
+Mahogany | 0.39 |
+Coconut | 0.39 |
+Chestnut | 0.39 |
 Juniper | 0.3 |
 Teak | 0.3 |
 Lemon | 0.3 |
@@ -2887,20 +2887,20 @@ Mangrove | 0.2 |
 Alder | 0.15 |
 Hawthorn | 0.15 |
 Mango | 0.15 |
-Buckeye | 0.1 | horse chestnut
-Pecan | 0.1 |
-Ebony | 0.08 |
-Balsa | 0.08 |
-Almond | 0.08 |
-Avocado | 0.08 |
-Rowan | 0.05 | mountain ash
-Hazel | 0.05 | hazelnut
-Sassafras | 0.05 |
-Locust | 0.05 |
-Plum | 0.05 |
-Myrtle | 0.05 | crepe myrtle
-Redbud | 0.05 |
-Bristlecone Pine | 0.05 | bristlecone
+Buckeye | 0.099 | horse chestnut
+Pecan | 0.099 |
+Ebony | 0.079 |
+Balsa | 0.079 |
+Almond | 0.079 |
+Avocado | 0.079 |
+Rowan | 0.049 | mountain ash
+Hazel | 0.049 | hazelnut
+Sassafras | 0.049 |
+Locust | 0.049 |
+Plum | 0.049 |
+Myrtle | 0.049 | crepe myrtle
+Redbud | 0.049 |
+Bristlecone Pine | 0.049 | bristlecone
 Tamarind | 0.03 |
 Catalpa | 0.03 |
 Rosewood | 0.03 |
@@ -2986,14 +2986,14 @@ Antlion | 0.021 |
         prompt: "Name a country in Asia",
         hint: "Russia, Turkey and the other two-continent countries count.",
         answers: `
-China | 17.3 | | obvious
-Japan | 15.4 | | obvious
-India | 11.5 | | obvious
-South Korea | 6.7 | korea, republic of korea | obvious
+China | 17 | | obvious
+Japan | 15.1 | | obvious
+India | 11.4 | | obvious
+South Korea | 6.6 | korea, republic of korea | obvious
 Thailand | 3.8 |
 Vietnam | 3.8 | viet nam
-Russia | 2.9 |
-Philippines | 2.9 | the philippines
+Russia | 2.8 |
+Philippines | 2.8 | the philippines
 Indonesia | 2.4 |
 North Korea | 2.4 | dprk, korea
 Pakistan | 1.9 |
@@ -3005,26 +3005,26 @@ Singapore | 1.9 |
 Malaysia | 1.4 |
 Afghanistan | 1.4 |
 Nepal | 1.4 |
-Mongolia | 1.2 |
-Taiwan | 1.2 |
-Bangladesh | 0.96 |
-Cambodia | 0.96 |
-Sri Lanka | 0.96 |
-Turkey | 0.96 | turkiye
-United Arab Emirates | 0.96 | uae, emirates
-Laos | 0.58 |
-Myanmar | 0.58 | burma
-Qatar | 0.58 |
-Kazakhstan | 0.58 |
-Syria | 0.58 |
-Jordan | 0.48 |
-Lebanon | 0.48 |
-Kuwait | 0.48 |
-Bhutan | 0.48 | | fools-gold
+Mongolia | 1.1 |
+Taiwan | 1.1 |
+Bangladesh | 0.95 |
+Cambodia | 0.95 |
+Sri Lanka | 0.95 |
+Turkey | 0.95 | turkiye
+United Arab Emirates | 0.95 | uae, emirates
+Laos | 0.57 |
+Myanmar | 0.57 | burma
+Qatar | 0.57 |
+Kazakhstan | 0.57 |
+Syria | 0.57 |
+Jordan | 0.47 |
+Lebanon | 0.47 |
+Kuwait | 0.47 |
+Bhutan | 1.9 | | fools-gold
 Yemen | 0.38 |
 Oman | 0.38 |
-Maldives | 0.29 |
-Uzbekistan | 0.29 |
+Maldives | 0.28 |
+Uzbekistan | 0.28 |
 Georgia | 0.19 |
 Armenia | 0.19 |
 Azerbaijan | 0.19 |
@@ -3034,8 +3034,8 @@ Palestine | 0.19 |
 Kyrgyzstan | 0.14 |
 Tajikistan | 0.14 |
 Turkmenistan | 0.14 |
-Timor-Leste | 0.096 | east timor, timor leste
-Cyprus | 0.096 |
+Timor-Leste | 0.095 | east timor, timor leste
+Cyprus | 0.095 |
 `,
       },
       {
@@ -3301,12 +3301,12 @@ Qawwali | 0.01 |
         prompt: "Name a classical composer",
         hint: "Last names work.",
         answers: `
-Mozart | 26.3 | wolfgang amadeus mozart, amadeus | obvious
-Beethoven | 22.3 | ludwig van beethoven | obvious
-Bach | 12.2 | johann sebastian bach, js bach | obvious
-Chopin | 5.1 | frederic chopin
-Tchaikovsky | 4.1 | tchaikovski, pyotr tchaikovsky
-Vivaldi | 4.1 | antonio vivaldi
+Mozart | 26 | wolfgang amadeus mozart, amadeus | obvious
+Beethoven | 22 | ludwig van beethoven | obvious
+Bach | 12 | johann sebastian bach, js bach | obvious
+Chopin | 5 | frederic chopin
+Tchaikovsky | 4 | tchaikovski, pyotr tchaikovsky
+Vivaldi | 4 | antonio vivaldi
 Handel | 2.5 | haendel, george frideric handel
 Debussy | 2 | claude debussy
 Brahms | 2 | johannes brahms
@@ -3317,16 +3317,16 @@ Strauss | 1.2 | johann strauss, richard strauss
 Liszt | 1 | franz liszt
 Verdi | 1 | giuseppe verdi
 Rachmaninoff | 1 | rachmaninov, sergei rachmaninoff
-Puccini | 0.81 | giacomo puccini
-Pachelbel | 0.81 | johann pachelbel | fools-gold
-Stravinsky | 0.61 | igor stravinsky
-Mendelssohn | 0.51 | felix mendelssohn
-Dvorak | 0.41 | antonin dvorak
-Mahler | 0.41 | gustav mahler
-Grieg | 0.41 | edvard grieg
-Ravel | 0.41 | maurice ravel
-Gershwin | 0.41 | george gershwin
-John Williams | 0.41 | williams
+Puccini | 0.8 | giacomo puccini
+Pachelbel | 2 | johann pachelbel | fools-gold
+Stravinsky | 0.6 | igor stravinsky
+Mendelssohn | 0.5 | felix mendelssohn
+Dvorak | 0.4 | antonin dvorak
+Mahler | 0.4 | gustav mahler
+Grieg | 0.4 | edvard grieg
+Ravel | 0.4 | maurice ravel
+Gershwin | 0.4 | george gershwin
+John Williams | 0.4 | williams
 Satie | 0.3 | erik satie
 Holst | 0.3 | gustav holst
 Elgar | 0.3 | edward elgar
@@ -3349,22 +3349,22 @@ Joplin | 0.1 | scott joplin
 Sousa | 0.1 | john philip sousa
 Morricone | 0.1 | ennio morricone
 Salieri | 0.1 | antonio salieri
-Purcell | 0.081 | henry purcell
-Berlioz | 0.081 | hector berlioz
-Monteverdi | 0.051 | claudio monteverdi
-Telemann | 0.051 |
-Scarlatti | 0.051 |
-Bruckner | 0.051 | anton bruckner
-Faure | 0.051 | gabriel faure
-Offenbach | 0.051 | jacques offenbach
-Barber | 0.051 | samuel barber
-Orff | 0.051 | carl orff
-Hildegard of Bingen | 0.051 | hildegard
-Vaughan Williams | 0.051 | ralph vaughan williams
-Britten | 0.051 | benjamin britten
-Bartok | 0.051 | bela bartok
-Schoenberg | 0.051 | arnold schoenberg
-Cage | 0.051 | john cage
+Purcell | 0.08 | henry purcell
+Berlioz | 0.08 | hector berlioz
+Monteverdi | 0.05 | claudio monteverdi
+Telemann | 0.05 |
+Scarlatti | 0.05 |
+Bruckner | 0.05 | anton bruckner
+Faure | 0.05 | gabriel faure
+Offenbach | 0.05 | jacques offenbach
+Barber | 0.05 | samuel barber
+Orff | 0.05 | carl orff
+Hildegard of Bingen | 0.05 | hildegard
+Vaughan Williams | 0.05 | ralph vaughan williams
+Britten | 0.05 | benjamin britten
+Bartok | 0.05 | bela bartok
+Schoenberg | 0.05 | arnold schoenberg
+Cage | 0.05 | john cage
 Arvo Part | 0.03 |
 Palestrina | 0.02 |
 Gluck | 0.02 |
@@ -3468,48 +3468,48 @@ Zouk | 0.022 |
         prompt: "Name an Egyptian god or goddess",
         hint: "The gods of ancient Egypt.",
         answers: `
-Ra | 20.9 | re | obvious
-Anubis | 17.1 | | obvious
-Osiris | 11.4 | | obvious
-Isis | 9.5 | | obvious
-Horus | 8.6 |
-Set | 5.7 | seth
-Thoth | 3.8 |
-Bastet | 3.8 | bast
+Ra | 20.6 | re | obvious
+Anubis | 16.9 | | obvious
+Osiris | 11.2 | | obvious
+Isis | 9.4 | | obvious
+Horus | 8.4 |
+Set | 5.6 | seth
+Thoth | 3.7 |
+Bastet | 3.7 | bast
 Sobek | 1.9 |
 Hathor | 1.9 |
 Amun | 1.9 | amon, amun ra, amen
 Sekhmet | 1.4 |
-Ptah | 0.95 |
-Nut | 0.95 |
-Geb | 0.76 |
-Nephthys | 0.76 |
-Maat | 0.76 | ma'at
-Khonsu | 0.76 |
-Aten | 0.76 |
-Apep | 0.76 | apophis
-Shu | 0.57 |
-Khepri | 0.57 |
-Tefnut | 0.48 |
-Atum | 0.48 |
-Imhotep | 0.48 | | fools-gold
-Bes | 0.38 |
-Taweret | 0.38 |
-Hapi | 0.29 | hapy
-Khnum | 0.29 |
-Ammit | 0.29 | ammut
+Ptah | 0.94 |
+Nut | 0.94 |
+Geb | 0.75 |
+Nephthys | 0.75 |
+Maat | 0.75 | ma'at
+Khonsu | 0.75 |
+Aten | 0.75 |
+Apep | 0.75 | apophis
+Shu | 0.56 |
+Khepri | 0.56 |
+Tefnut | 0.47 |
+Atum | 0.47 |
+Imhotep | 1.9 | | fools-gold
+Bes | 0.37 |
+Taweret | 0.37 |
+Hapi | 0.28 | hapy
+Khnum | 0.28 |
+Ammit | 0.28 | ammut
 Neith | 0.19 |
 Wadjet | 0.19 |
 Mut | 0.19 |
-Nekhbet | 0.095 |
-Min | 0.095 |
-Montu | 0.095 |
-Serket | 0.095 | selket
-Nun | 0.095 |
-Heka | 0.048 |
-Seshat | 0.048 |
-Wepwawet | 0.048 |
-Heqet | 0.029 |
+Nekhbet | 0.094 |
+Min | 0.094 |
+Montu | 0.094 |
+Serket | 0.094 | selket
+Nun | 0.094 |
+Heka | 0.047 |
+Seshat | 0.047 |
+Wepwawet | 0.047 |
+Heqet | 0.028 |
 Meretseger | 0.019 |
 Renenutet | 0.019 |
 Hu | 0.019 |
@@ -3683,32 +3683,32 @@ Hodag | 0.009 |
         prompt: "Name a currency",
         hint: "Money from anywhere, past or present.",
         answers: `
-Dollar | 24.2 | us dollar, usd, american dollar, canadian dollar, australian dollar, buck | obvious
-Euro | 17.6 | eur | obvious
-Pound | 11 | pound sterling, british pound, gbp, sterling, quid | obvious
-Yen | 9.9 | japanese yen, jpy | obvious
-Peso | 6.6 | mexican peso
-Rupee | 4.4 | indian rupee
-Yuan | 3.3 | renminbi, rmb, chinese yuan
-Bitcoin | 3.3 | btc
+Dollar | 23.8 | us dollar, usd, american dollar, canadian dollar, australian dollar, buck | obvious
+Euro | 17.3 | eur | obvious
+Pound | 10.8 | pound sterling, british pound, gbp, sterling, quid | obvious
+Yen | 9.7 | japanese yen, jpy | obvious
+Peso | 6.5 | mexican peso
+Rupee | 4.3 | indian rupee
+Yuan | 3.2 | renminbi, rmb, chinese yuan
+Bitcoin | 3.2 | btc
 Franc | 2.7 | swiss franc
 Ruble | 2.2 | rouble
 Won | 1.6 | korean won
 Real | 1.1 | brazilian real
 Lira | 1.1 | turkish lira, italian lira
-Krona | 0.88 | swedish krona, kronor
-Rand | 0.88 | south african rand
-Krone | 0.66 | danish krone, norwegian krone
-Shekel | 0.66 | new shekel
-Dinar | 0.66 |
-Drachma | 0.66 | | fools-gold
-Dirham | 0.55 |
-Riyal | 0.55 | rial
-Baht | 0.55 | thai baht
-Mark | 0.55 | deutsche mark, deutschmark
-Shilling | 0.44 |
-Dong | 0.33 | vietnamese dong
-Doubloon | 0.33 |
+Krona | 0.87 | swedish krona, kronor
+Rand | 0.87 | south african rand
+Krone | 0.65 | danish krone, norwegian krone
+Shekel | 0.65 | new shekel
+Dinar | 0.65 |
+Drachma | 2.2 | | fools-gold
+Dirham | 0.54 |
+Riyal | 0.54 | rial
+Baht | 0.54 | thai baht
+Mark | 0.54 | deutsche mark, deutschmark
+Shilling | 0.43 |
+Dong | 0.32 | vietnamese dong
+Doubloon | 0.32 |
 Rupiah | 0.22 |
 Zloty | 0.22 |
 Ethereum | 0.22 | ether, eth
@@ -3720,30 +3720,30 @@ Naira | 0.11 |
 Guilder | 0.11 | gulden
 Dogecoin | 0.11 | doge
 Guinea | 0.11 |
-Koruna | 0.088 | czech koruna
-Denarius | 0.088 |
-Lev | 0.055 |
-Leu | 0.055 |
-Kuna | 0.055 |
-Hryvnia | 0.055 |
-Taka | 0.055 |
-Cedi | 0.055 |
-Kwacha | 0.055 |
-Escudo | 0.055 |
-Florin | 0.055 |
-Sol | 0.055 | peruvian sol
-Bolivar | 0.055 |
-Quetzal | 0.055 |
-Sestertius | 0.055 | sesterce
-Farthing | 0.055 |
-Crown | 0.055 |
-Tenge | 0.033 |
-Afghani | 0.033 |
-Kyat | 0.033 |
-Birr | 0.033 |
-Boliviano | 0.033 |
-Colon | 0.033 |
-Sovereign | 0.033 |
+Koruna | 0.087 | czech koruna
+Denarius | 0.087 |
+Lev | 0.054 |
+Leu | 0.054 |
+Kuna | 0.054 |
+Hryvnia | 0.054 |
+Taka | 0.054 |
+Cedi | 0.054 |
+Kwacha | 0.054 |
+Escudo | 0.054 |
+Florin | 0.054 |
+Sol | 0.054 | peruvian sol
+Bolivar | 0.054 |
+Quetzal | 0.054 |
+Sestertius | 0.054 | sesterce
+Farthing | 0.054 |
+Crown | 0.054 |
+Tenge | 0.032 |
+Afghani | 0.032 |
+Kyat | 0.032 |
+Birr | 0.032 |
+Boliviano | 0.032 |
+Colon | 0.032 |
+Sovereign | 0.032 |
 Lari | 0.022 |
 Dram | 0.022 |
 Som | 0.022 |
@@ -4791,15 +4791,15 @@ Authors | 0.01 |
         prompt: "Name a programming language",
         hint: "Code that runs somewhere. HTML and CSS are welcome too.",
         answers: `
-Python | 21.8 | | obvious
-JavaScript | 15.9 | js | obvious
-Java | 11.9 | | obvious
-C++ | 7.9 | cpp, c plus plus
-HTML | 4 |
-C | 5 |
-C# | 5 | c sharp, csharp
-SQL | 2.5 | sequel
-Ruby | 2.5 |
+Python | 21.5 | | obvious
+JavaScript | 15.6 | js | obvious
+Java | 11.7 | | obvious
+C++ | 7.8 | cpp, c plus plus
+HTML | 3.9 |
+C | 4.9 |
+C# | 4.9 | c sharp, csharp
+SQL | 2.4 | sequel
+Ruby | 2.4 |
 Swift | 2 |
 Rust | 2 |
 PHP | 2 |
@@ -4808,43 +4808,43 @@ Go | 1.5 | golang
 TypeScript | 1.5 | ts
 Scratch | 1.5 |
 Kotlin | 1.2 |
-R | 0.99 |
-Perl | 0.79 |
-Lua | 0.79 |
-Assembly | 0.79 | asm, assembly language
-MATLAB | 0.6 |
-Fortran | 0.6 |
-COBOL | 0.6 |
-BASIC | 0.6 | visual basic, vb
-Haskell | 0.5 |
-Pascal | 0.4 |
-Lisp | 0.4 |
-Objective-C | 0.4 | objective c
-Bash | 0.4 | shell
-Scala | 0.3 |
-Dart | 0.3 |
+R | 0.98 |
+Perl | 0.78 |
+Lua | 0.78 |
+Assembly | 0.78 | asm, assembly language
+MATLAB | 0.59 |
+Fortran | 0.59 |
+COBOL | 0.59 |
+BASIC | 0.59 | visual basic, vb
+Haskell | 0.49 |
+Pascal | 0.39 |
+Lisp | 0.39 |
+Objective-C | 0.39 | objective c
+Bash | 0.39 | shell
+Scala | 0.29 |
+Dart | 0.29 |
 Julia | 0.2 |
 Elixir | 0.2 |
 Erlang | 0.15 |
 Prolog | 0.15 |
-Brainfuck | 0.15 | brainf | fools-gold
-Clojure | 0.099 |
-PowerShell | 0.099 |
-Logo | 0.099 |
-Scheme | 0.079 |
-Groovy | 0.05 |
-F# | 0.05 | f sharp
-OCaml | 0.05 |
-Zig | 0.05 |
-Delphi | 0.05 |
-Ada | 0.05 |
-Smalltalk | 0.05 |
-Solidity | 0.05 |
-Racket | 0.03 |
-Verilog | 0.03 |
-VHDL | 0.03 |
-ALGOL | 0.03 |
-SAS | 0.03 |
+Brainfuck | 2 | brainf | fools-gold
+Clojure | 0.098 |
+PowerShell | 0.098 |
+Logo | 0.098 |
+Scheme | 0.078 |
+Groovy | 0.049 |
+F# | 0.049 | f sharp
+OCaml | 0.049 |
+Zig | 0.049 |
+Delphi | 0.049 |
+Ada | 0.049 |
+Smalltalk | 0.049 |
+Solidity | 0.049 |
+Racket | 0.029 |
+Verilog | 0.029 |
+VHDL | 0.029 |
+ALGOL | 0.029 |
+SAS | 0.029 |
 Elm | 0.02 |
 Nim | 0.02 |
 Crystal | 0.02 |
@@ -5759,49 +5759,49 @@ Jird | 0.01 |
         prompt: "Name a part of the body",
         hint: "Anything on the outside you could point to.",
         answers: `
-Hand | 9 | hands | obvious
-Head | 8.1 | | obvious
-Arm | 8.1 | arms | obvious
-Leg | 7.2 | legs | obvious
-Nose | 6.3 |
-Foot | 5.4 | feet
-Eye | 5.4 | eyes
-Ear | 4.5 | ears
-Mouth | 3.6 |
-Finger | 3.6 | fingers
+Hand | 8.9 | hands | obvious
+Head | 8 | | obvious
+Arm | 8 | arms | obvious
+Leg | 7.1 | legs | obvious
+Nose | 6.2 |
+Foot | 5.3 | feet
+Eye | 5.3 | eyes
+Ear | 4.4 | ears
+Mouth | 3.5 |
+Finger | 3.5 | fingers
 Toe | 2.7 | toes
 Knee | 2.7 | knees
 Elbow | 2.7 | elbows
-Shoulder | 2.3 | shoulders
-Neck | 2.3 |
+Shoulder | 2.2 | shoulders
+Neck | 2.2 |
 Hair | 1.8 |
-Chin | 1.4 |
-Lips | 1.4 | lip
-Thumb | 1.4 |
-Stomach | 1.4 | belly, tummy, abdomen
-Back | 1.4 |
+Chin | 1.3 |
+Lips | 1.3 | lip
+Thumb | 1.3 |
+Stomach | 1.3 | belly, tummy, abdomen
+Back | 1.3 |
 Chest | 1.1 |
 Ankle | 1.1 |
 Wrist | 1.1 |
-Hip | 0.9 | hips
-Cheek | 0.9 | cheeks
-Forehead | 0.9 |
-Eyebrow | 0.9 | eyebrows, brow
-Belly Button | 0.72 | navel
-Eyelash | 0.54 | eyelashes, lashes
-Heel | 0.54 |
-Thigh | 0.54 |
-Teeth | 0.54 | tooth
-Tongue | 0.54 |
-Butt | 0.54 | buttocks, bottom, behind, rear
-Fingernail | 0.45 | nail, nails, toenail
-Armpit | 0.45 | underarm
-Eyelid | 0.36 |
-Calf | 0.36 | calves
-Shin | 0.36 |
-Palm | 0.36 |
-Knuckle | 0.36 | knuckles
-Skin | 0.36 |
+Hip | 0.89 | hips
+Cheek | 0.89 | cheeks
+Forehead | 0.89 |
+Eyebrow | 0.89 | eyebrows, brow
+Belly Button | 0.71 | navel
+Eyelash | 0.53 | eyelashes, lashes
+Heel | 0.53 |
+Thigh | 0.53 |
+Teeth | 0.53 | tooth
+Tongue | 0.53 |
+Butt | 0.53 | buttocks, bottom, behind, rear
+Fingernail | 0.44 | nail, nails, toenail
+Armpit | 0.44 | underarm
+Eyelid | 0.35 |
+Calf | 0.35 | calves
+Shin | 0.35 |
+Palm | 0.35 |
+Knuckle | 0.35 | knuckles
+Skin | 0.35 |
 Waist | 0.27 |
 Jaw | 0.27 |
 Nostril | 0.27 | nostrils
@@ -5813,22 +5813,22 @@ Scalp | 0.18 |
 Sole | 0.18 |
 Torso | 0.18 |
 Bicep | 0.18 | biceps
-Uvula | 0.09 |
-Gums | 0.09 |
-Big Toe | 0.09 |
-Index Finger | 0.09 | pointer finger
-Abs | 0.09 | six pack
-Adam's Apple | 0.09 | adams apple
-Instep | 0.045 |
-Groin | 0.045 |
-Nape | 0.045 |
-Philtrum | 0.045 | | fools-gold
-Dimple | 0.045 |
-Cuticle | 0.045 |
-Arch | 0.045 |
-Ring Finger | 0.045 |
-Middle Finger | 0.045 |
-Beard | 0.045 |
+Uvula | 0.089 |
+Gums | 0.089 |
+Big Toe | 0.089 |
+Index Finger | 0.089 | pointer finger
+Abs | 0.089 | six pack
+Adam's Apple | 0.089 | adams apple
+Instep | 0.044 |
+Groin | 0.044 |
+Nape | 0.044 |
+Philtrum | 1.8 | | fools-gold
+Dimple | 0.044 |
+Cuticle | 0.044 |
+Arch | 0.044 |
+Ring Finger | 0.044 |
+Middle Finger | 0.044 |
+Beard | 0.044 |
 Crown | 0.027 |
 Sideburns | 0.018 |
 Glabella | 0.018 |
@@ -5846,34 +5846,34 @@ Lunula | 0.009 |
         prompt: "Name a US national park",
         hint: "All 63 of them. Leave off \"National Park\".",
         answers: `
-Yellowstone | 23.6 | | obvious
-Yosemite | 14.5 | | obvious
-Grand Canyon | 12.7 | | obvious
+Yellowstone | 23.3 | | obvious
+Yosemite | 14.3 | | obvious
+Grand Canyon | 12.5 | | obvious
 Zion | 4.5 |
 Glacier | 3.6 |
 Everglades | 3.6 |
 Grand Teton | 2.7 | tetons, teton
 Great Smoky Mountains | 2.7 | smoky mountains, smokies, great smokies
-Arches | 2.3 |
-Joshua Tree | 2.3 |
+Arches | 2.2 |
+Joshua Tree | 2.2 |
 Rocky Mountain | 1.8 | rocky mountains, rockies
 Acadia | 1.8 |
 Bryce Canyon | 1.8 | bryce
 Death Valley | 1.8 |
-Sequoia | 1.4 |
-Redwood | 1.4 | redwoods
-Denali | 1.4 |
-Olympic | 0.91 |
-Mount Rainier | 0.91 | rainier, mt rainier
-Badlands | 0.91 |
-Shenandoah | 0.91 |
-Big Bend | 0.91 |
-Crater Lake | 0.91 |
-Mammoth Cave | 0.91 |
-Hot Springs | 0.55 |
-Mesa Verde | 0.55 |
-Canyonlands | 0.55 |
-Carlsbad Caverns | 0.55 | carlsbad
+Sequoia | 1.3 |
+Redwood | 1.3 | redwoods
+Denali | 1.3 |
+Olympic | 0.9 |
+Mount Rainier | 0.9 | rainier, mt rainier
+Badlands | 0.9 |
+Shenandoah | 0.9 |
+Big Bend | 0.9 |
+Crater Lake | 0.9 |
+Mammoth Cave | 0.9 |
+Hot Springs | 0.54 |
+Mesa Verde | 0.54 |
+Canyonlands | 0.54 |
+Carlsbad Caverns | 0.54 | carlsbad
 Saguaro | 0.45 |
 Petrified Forest | 0.45 |
 Capitol Reef | 0.36 |
@@ -5881,7 +5881,7 @@ White Sands | 0.36 |
 Glacier Bay | 0.36 |
 Hawaii Volcanoes | 0.36 | volcanoes, hawaii volcanoes
 Kings Canyon | 0.36 |
-Gateway Arch | 0.36 | | fools-gold
+Gateway Arch | 1.8 | | fools-gold
 Haleakala | 0.27 |
 Great Sand Dunes | 0.27 | sand dunes
 Biscayne | 0.27 |
@@ -5893,19 +5893,19 @@ Lassen Volcanic | 0.18 | lassen
 Wind Cave | 0.18 |
 Cuyahoga Valley | 0.18 | cuyahoga
 North Cascades | 0.18 |
-Isle Royale | 0.14 |
-Voyageurs | 0.14 |
-Great Basin | 0.14 |
-Pinnacles | 0.14 |
-Black Canyon of the Gunnison | 0.14 | black canyon, gunnison
-Dry Tortugas | 0.14 | tortugas
-Kenai Fjords | 0.14 | kenai
-Katmai | 0.14 |
-Congaree | 0.091 |
-Guadalupe Mountains | 0.091 | guadalupe
-Wrangell-St. Elias | 0.073 | wrangell st elias, wrangell
-Gates of the Arctic | 0.073 |
-Virgin Islands | 0.073 |
+Isle Royale | 0.13 |
+Voyageurs | 0.13 |
+Great Basin | 0.13 |
+Pinnacles | 0.13 |
+Black Canyon of the Gunnison | 0.13 | black canyon, gunnison
+Dry Tortugas | 0.13 | tortugas
+Kenai Fjords | 0.13 | kenai
+Katmai | 0.13 |
+Congaree | 0.09 |
+Guadalupe Mountains | 0.09 | guadalupe
+Wrangell-St. Elias | 0.072 | wrangell st elias, wrangell
+Gates of the Arctic | 0.072 |
+Virgin Islands | 0.072 |
 Lake Clark | 0.045 |
 American Samoa | 0.045 |
 Kobuk Valley | 0.027 | kobuk
@@ -5915,48 +5915,48 @@ Kobuk Valley | 0.027 | kobuk
         prompt: "Name a berry",
         hint: "Real berries, or anything sold as one.",
         answers: `
-Strawberry | 22.6 | | obvious
-Blueberry | 20.6 | | obvious
-Raspberry | 16.5 | | obvious
-Blackberry | 12.3 | | obvious
-Cranberry | 7.2 |
-Gooseberry | 3.1 |
-Elderberry | 2.6 |
-Boysenberry | 2.1 |
-Huckleberry | 2.1 |
+Strawberry | 22.1 | | obvious
+Blueberry | 20.1 | | obvious
+Raspberry | 16.1 | | obvious
+Blackberry | 12.1 | | obvious
+Cranberry | 7 |
+Gooseberry | 3 |
+Elderberry | 2.5 |
+Boysenberry | 2 |
+Huckleberry | 2 |
 Goji Berry | 1.5 | goji, wolfberry
 Acai | 1.5 | acai berry
 Mulberry | 1.5 |
 Currant | 1 | blackcurrant, redcurrant, black currant, red currant
-Grape | 1 | | fools-gold
-Banana | 0.82 | | fools-gold
-Lingonberry | 0.62 | cowberry
-Loganberry | 0.41 |
-Cloudberry | 0.31 |
-Juniper Berry | 0.31 | juniper
-Bilberry | 0.31 |
-Tomato | 0.31 |
+Grape | 2 | | fools-gold
+Banana | 2 | | fools-gold
+Lingonberry | 0.6 | cowberry
+Loganberry | 0.4 |
+Cloudberry | 0.3 |
+Juniper Berry | 0.3 | juniper
+Bilberry | 0.3 |
+Tomato | 0.3 |
 Salmonberry | 0.15 |
 Dewberry | 0.15 |
 Marionberry | 0.15 |
 Chokeberry | 0.1 | aronia
 Serviceberry | 0.1 | saskatoon, juneberry
-Barberry | 0.051 |
-Thimbleberry | 0.051 |
-Tayberry | 0.051 |
-Sea Buckthorn | 0.051 |
-Sloe | 0.051 |
-Cape Gooseberry | 0.051 | golden berry, goldenberry, physalis
-Miracle Berry | 0.051 | miracle fruit
-Bearberry | 0.031 |
-Wineberry | 0.031 |
-Olallieberry | 0.021 |
-Rowanberry | 0.021 |
-Hackberry | 0.021 |
-Snowberry | 0.021 |
-Crowberry | 0.021 |
-Honeyberry | 0.021 | haskap
-Coffee Berry | 0.021 | coffee cherry
+Barberry | 0.05 |
+Thimbleberry | 0.05 |
+Tayberry | 0.05 |
+Sea Buckthorn | 0.05 |
+Sloe | 0.05 |
+Cape Gooseberry | 0.05 | golden berry, goldenberry, physalis
+Miracle Berry | 0.05 | miracle fruit
+Bearberry | 0.03 |
+Wineberry | 0.03 |
+Olallieberry | 0.02 |
+Rowanberry | 0.02 |
+Hackberry | 0.02 |
+Snowberry | 0.02 |
+Crowberry | 0.02 |
+Honeyberry | 0.02 | haskap
+Coffee Berry | 0.02 | coffee cherry
 Buffaloberry | 0.01 |
 Partridgeberry | 0.01 |
 Jostaberry | 0.01 |
@@ -6605,41 +6605,41 @@ Northwest Territories | 1.5 | nwt, nt
         prompt: "Name an emotion",
         hint: "Anything you can feel.",
         answers: `
-Happy | 17 | happiness | obvious
-Sad | 14.9 | sadness | obvious
-Angry | 12.8 | anger, mad | obvious
-Love | 6.4 |
-Fear | 5.3 | scared, afraid
-Joy | 4.3 |
-Excited | 3.2 | excitement
-Anxious | 3.2 | anxiety
-Jealous | 2.7 | jealousy
-Surprise | 2.7 | surprised
-Disgust | 2.7 | disgusted
+Happy | 16.7 | happiness | obvious
+Sad | 14.6 | sadness | obvious
+Angry | 12.5 | anger, mad | obvious
+Love | 6.3 |
+Fear | 5.2 | scared, afraid
+Joy | 4.2 |
+Excited | 3.1 | excitement
+Anxious | 3.1 | anxiety
+Jealous | 2.6 | jealousy
+Surprise | 2.6 | surprised
+Disgust | 2.6 | disgusted
 Bored | 2.1 | boredom
 Lonely | 1.6 | loneliness
 Embarrassed | 1.6 | embarrassment
 Nervous | 1.6 | nervousness
 Confused | 1.3 | confusion
 Proud | 1.3 | pride
-Guilt | 1.1 | guilty
-Hate | 1.1 | hatred
-Shame | 0.85 | ashamed
-Frustrated | 0.85 | frustration
-Envy | 0.64 | envious
-Hope | 0.64 | hopeful
-Calm | 0.64 |
-Grief | 0.64 |
-Stress | 0.64 | stressed
-Content | 0.43 | contentment
-Grateful | 0.43 | gratitude
-Nostalgia | 0.43 | nostalgic
-Regret | 0.43 |
-Awe | 0.32 |
-Curiosity | 0.32 | curious
-Relief | 0.32 | relieved
-Rage | 0.32 |
-Schadenfreude | 0.32 | | fools-gold
+Guilt | 1 | guilty
+Hate | 1 | hatred
+Shame | 0.83 | ashamed
+Frustrated | 0.83 | frustration
+Envy | 0.63 | envious
+Hope | 0.63 | hopeful
+Calm | 0.63 |
+Grief | 0.63 |
+Stress | 0.63 | stressed
+Content | 0.42 | contentment
+Grateful | 0.42 | gratitude
+Nostalgia | 0.42 | nostalgic
+Regret | 0.42 |
+Awe | 0.31 |
+Curiosity | 0.31 | curious
+Relief | 0.31 | relieved
+Rage | 0.31 |
+Schadenfreude | 2.1 | | fools-gold
 Contempt | 0.21 |
 Despair | 0.21 |
 Euphoria | 0.21 |
@@ -6652,47 +6652,47 @@ Empathy | 0.21 |
 Worry | 0.21 | worried
 Disappointment | 0.21 | disappointed
 Ennui | 0.16 |
-Serenity | 0.11 |
-Sympathy | 0.11 |
-Compassion | 0.11 |
-Pity | 0.11 |
-Remorse | 0.11 |
-Resentment | 0.11 |
-Ecstasy | 0.11 |
-Apathy | 0.11 |
-Amusement | 0.11 | amused
-Desire | 0.11 |
-Lust | 0.11 |
-Insecure | 0.11 | insecurity
-Overwhelmed | 0.11 |
-Hangry | 0.11 |
-Anticipation | 0.11 |
-Confident | 0.11 | confidence
-Shy | 0.11 | shyness
-Sorrow | 0.11 |
-Elation | 0.053 |
-Admiration | 0.053 |
-Longing | 0.053 | yearning
-Saudade | 0.053 |
-Trust | 0.053 |
-Misery | 0.053 |
-Horror | 0.053 |
-Terror | 0.053 |
-Satisfaction | 0.053 | satisfied
-Optimism | 0.053 |
-Grumpy | 0.053 |
-Cheerful | 0.053 |
-Gloom | 0.032 |
-Wanderlust | 0.032 |
-Hygge | 0.032 |
-Pessimism | 0.032 |
-Giddy | 0.032 |
-Smug | 0.032 |
+Serenity | 0.1 |
+Sympathy | 0.1 |
+Compassion | 0.1 |
+Pity | 0.1 |
+Remorse | 0.1 |
+Resentment | 0.1 |
+Ecstasy | 0.1 |
+Apathy | 0.1 |
+Amusement | 0.1 | amused
+Desire | 0.1 |
+Lust | 0.1 |
+Insecure | 0.1 | insecurity
+Overwhelmed | 0.1 |
+Hangry | 0.1 |
+Anticipation | 0.1 |
+Confident | 0.1 | confidence
+Shy | 0.1 | shyness
+Sorrow | 0.1 |
+Elation | 0.052 |
+Admiration | 0.052 |
+Longing | 0.052 | yearning
+Saudade | 0.052 |
+Trust | 0.052 |
+Misery | 0.052 |
+Horror | 0.052 |
+Terror | 0.052 |
+Satisfaction | 0.052 | satisfied
+Optimism | 0.052 |
+Grumpy | 0.052 |
+Cheerful | 0.052 |
+Gloom | 0.031 |
+Wanderlust | 0.031 |
+Hygge | 0.031 |
+Pessimism | 0.031 |
+Giddy | 0.031 |
+Smug | 0.031 |
 Sheepish | 0.021 |
 Wistful | 0.021 |
 Exasperated | 0.021 |
-Fernweh | 0.011 |
-Indignant | 0.011 |
+Fernweh | 0.01 |
+Indignant | 0.01 |
 `,
       },
     ],
@@ -6782,15 +6782,15 @@ Weywot | 0.011 |
         prompt: "Name an airline",
         hint: "Any carrier, past or present.",
         answers: `
-Delta | 16.3 | delta air lines | obvious
-American Airlines | 12.2 | american, aa | obvious
-United | 12.2 | united airlines | obvious
-Southwest | 10.2 | | obvious
-JetBlue | 5.1 | jet blue
-Spirit | 4.1 |
-Alaska Airlines | 3.1 | alaska
-Emirates | 3.1 |
-British Airways | 3.1 | ba
+Delta | 16.2 | delta air lines | obvious
+American Airlines | 12.1 | american, aa | obvious
+United | 12.1 | united airlines | obvious
+Southwest | 10.1 | | obvious
+JetBlue | 5 | jet blue
+Spirit | 4 |
+Alaska Airlines | 3 | alaska
+Emirates | 3 |
+British Airways | 3 | ba
 Frontier | 2 |
 Lufthansa | 2 |
 Air Canada | 2 |
@@ -6803,24 +6803,24 @@ Singapore Airlines | 1.2 | singapore
 easyJet | 1 | easy jet
 Qatar Airways | 1 | qatar
 Virgin Atlantic | 1 | virgin
-Pan Am | 1 | pan american | fools-gold
-Allegiant | 0.82 |
+Pan Am | 2 | pan american | fools-gold
+Allegiant | 0.81 |
 Cathay Pacific | 0.61 | cathay
 Turkish Airlines | 0.61 | turkish
 Etihad | 0.61 |
-Japan Airlines | 0.51 | jal
-ANA | 0.41 | all nippon airways
-Korean Air | 0.41 |
-Aer Lingus | 0.41 |
-Air India | 0.41 |
-WestJet | 0.41 | west jet
-TWA | 0.41 | trans world airlines
-Iberia | 0.31 |
-Alitalia | 0.31 |
-Swiss | 0.31 | swiss air, swissair
-Aeromexico | 0.31 |
-Continental | 0.31 |
-Air New Zealand | 0.31 |
+Japan Airlines | 0.5 | jal
+ANA | 0.4 | all nippon airways
+Korean Air | 0.4 |
+Aer Lingus | 0.4 |
+Air India | 0.4 |
+WestJet | 0.4 | west jet
+TWA | 0.4 | trans world airlines
+Iberia | 0.3 |
+Alitalia | 0.3 |
+Swiss | 0.3 | swiss air, swissair
+Aeromexico | 0.3 |
+Continental | 0.3 |
+Air New Zealand | 0.3 |
 LATAM | 0.2 |
 Avianca | 0.2 |
 Sun Country | 0.2 |
@@ -6843,30 +6843,30 @@ SAS | 0.1 | scandinavian airlines
 Finnair | 0.1 |
 Wizz Air | 0.1 | wizz
 AirAsia | 0.1 | air asia
-Avelo | 0.051 |
-ITA Airways | 0.051 |
-Virgin America | 0.051 |
-Garuda Indonesia | 0.051 | garuda
-China Airlines | 0.051 |
-China Southern | 0.051 |
-China Eastern | 0.051 |
-Vueling | 0.051 |
-TAP Air Portugal | 0.051 | tap
-Ethiopian Airlines | 0.051 | ethiopian
-South African Airways | 0.051 |
-EgyptAir | 0.051 |
-IndiGo | 0.051 |
-Volaris | 0.051 |
-Eastern | 0.051 |
-Brussels Airlines | 0.031 |
-Austrian Airlines | 0.031 | austrian
-LOT | 0.031 |
-Kenya Airways | 0.031 |
-Saudia | 0.031 |
-flydubai | 0.031 | fly dubai
-Azul | 0.031 |
-SkyWest | 0.031 |
-Braniff | 0.031 |
+Avelo | 0.05 |
+ITA Airways | 0.05 |
+Virgin America | 0.05 |
+Garuda Indonesia | 0.05 | garuda
+China Airlines | 0.05 |
+China Southern | 0.05 |
+China Eastern | 0.05 |
+Vueling | 0.05 |
+TAP Air Portugal | 0.05 | tap
+Ethiopian Airlines | 0.05 | ethiopian
+South African Airways | 0.05 |
+EgyptAir | 0.05 |
+IndiGo | 0.05 |
+Volaris | 0.05 |
+Eastern | 0.05 |
+Brussels Airlines | 0.03 |
+Austrian Airlines | 0.03 | austrian
+LOT | 0.03 |
+Kenya Airways | 0.03 |
+Saudia | 0.03 |
+flydubai | 0.03 | fly dubai
+Azul | 0.03 |
+SkyWest | 0.03 |
+Braniff | 0.03 |
 Royal Jordanian | 0.02 |
 Gulf Air | 0.02 |
 Cebu Pacific | 0.02 |

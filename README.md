@@ -21,13 +21,12 @@ Requires Node 18.18+ (tested on Node 26).
 | --- | --- |
 | **3 locks** | One vault per day, three prompts. Open all three to crack the vault; otherwise you're busted. |
 | **Rarity** | Every answer has a rarity %: the share of players who give it. Gold = `25 × log₂(100 ÷ rarity)` (50% → 25, 1% → 166, 0.01% → 332). Starts from estimates, then follows what real players answer (see *Real rarity*). |
-| **Jackpot** | The rarest answer real players actually gave on a lock (1% or less, never an obvious one) pays 400 gold before the dial. |
 | **Fool's Gold** | Answers that sound rare but lots of people say (Pluto, Durian, Curling…). They pay what they're really worth. |
 | **Risk dial** | Set before you answer. **Safe ×1**: any answer on the board. **Bold ×2**: must be 15% or rarer. **All-in ×3**: must be 5% or rarer. Miss the target and the alarm trips: the lock pays 0 gold. |
 | **Burned letters** | Banking an answer burns its first letter for the rest of the vault. Trying a burned letter is refused and costs nothing. |
 | **3 picks per lock** | Answers that aren't on the board cost a pick. Lose all three and the lock jams (0 gold). |
 | **Forgiving input** | Case, accents, punctuation, spaces, "the/a/an" and plurals are ignored. Aliases count, and so do other forms of the same word ("swim" or "swimmer" for Swimming). Shorthand and common misspellings are aliases (GSD, doxie, chiwawa). Extra words and word order are ignored ("German shepherd dog", "Shepherd German"). One typo is forgiven on words of 4+ letters. Near misses, sound-alikes and partial names ("Retriever") get a free "Did you mean…?" — press Enter again to take the top one. Misses can be flagged *Should count?* for review. |
-| **Rarity tiers** | Crown Jewel ≤0.1% · Diamond ≤1% · Gold Bar ≤3% · Silver ≤8% · Cash ≤15% · Pocket Change, plus Jackpot and Fool's Gold. |
+| **Rarity tiers** | Crown Jewel ≤0.1% · Diamond ≤1% · Gold Bar ≤3% · Silver ≤8% · Cash ≤15% · Pocket Change, plus Fool's Gold. |
 | **Ranking** | Your gold total is ranked against a simulated field of 2,000 crews for that day (deterministic per day), shown as a percentile and histogram. |
 
 ## Project layout
@@ -37,7 +36,7 @@ src/
   app/                 layout, page, global styles + animations
   data/dailyVaults.ts  33 vaults × 3 prompts; answer lines are "Name | rarity % | aliases | tags"
   lib/match.ts         normalization, aliases, word forms, word order, 1-typo tolerance, suggestions, burn-letter rule
-  lib/rarity.ts        blends real answer counts into the estimates (guardrails, Fool's Gold, Jackpot)
+  lib/rarity.ts        blends real answer counts into the estimates (guardrails, Fool's Gold)
   lib/remote.ts        Supabase REST calls: fetch counts, save answers, send reports
   lib/game.ts          stages, rarity tiers, dials, scoring, daily seed (LAUNCH_DATE), simulated field + percentile, stats, share text
   lib/audio.ts         Web Audio sound effects

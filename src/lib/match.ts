@@ -27,7 +27,7 @@
 export type AnswerTag = "obvious" | "fools-gold";
 
 /** Shown instead of the normal rarity tier. Set from tags, then from real player data. */
-export type AnswerLabel = "fools-gold" | "jackpot";
+export type AnswerLabel = "fools-gold";
 
 export interface Answer {
   name: string;

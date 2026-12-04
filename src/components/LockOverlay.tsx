@@ -1,6 +1,6 @@
 "use client";
 
-import { basePointsFor, formatRarity, getDial, tierForAnswer, type DialId } from "@/lib/game";
+import { basePoints, formatRarity, getDial, tierForAnswer, type DialId } from "@/lib/game";
 import type { AnswerLabel } from "@/lib/match";
 import { LockKeyhole, LockKeyholeOpen, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -87,7 +87,7 @@ function Open({ fx }: { fx: Extract<LockFx, { kind: "open" }> }) {
         </p>
         {dial.multiplier > 1 && (
           <p className="lockfx-open-line2 mt-1 font-mono text-sm text-amber-200/70">
-            {basePointsFor(fx.rarity, fx.label)} × {dial.multiplier} · {dial.label}
+            {basePoints(fx.rarity)} × {dial.multiplier} · {dial.label}
           </p>
         )}
       </div>

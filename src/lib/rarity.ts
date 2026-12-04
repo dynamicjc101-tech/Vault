@@ -17,14 +17,11 @@ import type { Answer } from "@/lib/match";
  * - "fools-gold" answers keep that label unless real data shows them under 1%.
  *   Any answer estimated at 2% or less that real players give 3× as often as
  *   expected becomes Fool's Gold too.
- * - Jackpot: the rarest answer actually given on the lock (at most JACKPOT_MAX_SHARE %
- *   of players, never an obvious one). It pays JACKPOT_BASE.
  */
 
 export const MIN_PLAYS = 25;
 export const FULL_PLAYS = 200;
 export const MAX_RARER = 10;
-export const JACKPOT_MAX_SHARE = 1;
 
 function round3(n: number): number {
   return Math.round(n * 1000) / 1000;
@@ -49,22 +46,7 @@ export function applyStats(daily: DailyVault, stats: StageStats[] | null | undef
       return { ...a, rarity: r, label: fools ? "fools-gold" : undefined };
     });
 
-    let jackpot: Answer | null = null;
-    let jackpotShare = Infinity;
-    for (const a of answers) {
-      const plays = counts[a.name] ?? 0;
-      if (plays < 1 || a.tags.includes("obvious")) continue;
-      const share = (plays / total) * 100;
-      if (share <= JACKPOT_MAX_SHARE && share < jackpotShare) {
-        jackpot = a;
-        jackpotShare = share;
-      }
-    }
-    const withJackpot = jackpot
-      ? answers.map((a) => (a === jackpot ? { ...a, label: "jackpot" as const } : a))
-      : answers;
-
-    return { ...stage, answers: withJackpot };
+    return { ...stage, answers };
   });
   return { ...daily, stages };
 }

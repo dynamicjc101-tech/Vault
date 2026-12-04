@@ -1,7 +1,7 @@
 "use client";
 
 import Modal from "@/components/Modal";
-import { DIALS, FOOLS_GOLD_TIER, JACKPOT_BASE, JACKPOT_TIER, MAX_PICKS, TIERS, formatRarity } from "@/lib/game";
+import { DIALS, FOOLS_GOLD_TIER, MAX_PICKS, TIERS, formatRarity } from "@/lib/game";
 import { Coins, Flame, KeyRound, LockKeyholeOpen, Siren, Trophy } from "lucide-react";
 
 interface HowToPlayModalProps {
@@ -24,12 +24,8 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
           worth 25 gold and a 1% answer is worth 166.
         </Rule>
 
-        <Rule icon={<Coins className="size-4 text-gold" />} title="Jackpot and Fool’s Gold">
+        <Rule icon={<Coins className="size-4 text-gold" />} title="Watch for Fool’s Gold">
           <p>
-            <b className="text-white">Jackpot</b> — the rarest answer real players actually gave on a lock. It pays{" "}
-            {JACKPOT_BASE} gold before the dial.
-          </p>
-          <p className="mt-1">
             <b className="text-white">Fool’s Gold</b> — sounds rare, but lots of people say it (think <i>Pluto</i>).
             It pays what it’s really worth.
           </p>
@@ -70,11 +66,9 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
               {t.name} {i === TIERS.length - 1 ? `>${formatRarity(TIERS[i - 1].max)}` : `≤${formatRarity(t.max).replace("<", "")}`}
             </span>
           ))}
-          {[JACKPOT_TIER, FOOLS_GOLD_TIER].map((t) => (
-            <span key={t.name} className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${t.className}`}>
-              {t.name}
-            </span>
-          ))}
+          <span className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${FOOLS_GOLD_TIER.className}`}>
+            {FOOLS_GOLD_TIER.name}
+          </span>
         </div>
       </div>
     </Modal>

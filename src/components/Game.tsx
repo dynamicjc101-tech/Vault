@@ -241,7 +241,7 @@ export default function Game() {
         const dial = game.dials[stageIdx];
         const ok = meetsDial(m.answer.rarity, dial);
         const label = m.answer.label;
-        const points = stagePoints(m.answer.rarity, dial, label);
+        const points = stagePoints(m.answer.rarity, dial);
         sendAnswer({
           day,
           vaultId: daily.vault.id,

@@ -4,7 +4,7 @@ import VaultDial from "@/components/VaultDial";
 import {
   MAX_PICKS,
   STAGE_COUNT,
-  basePointsFor,
+  basePoints,
   formatRarity,
   getDial,
   tierForAnswer,
@@ -299,7 +299,7 @@ function Reveal({
               <span className="ml-1 text-sm font-semibold">gold</span>
             </p>
             <p className="font-mono text-xs text-zinc-400">
-              {basePointsFor(result.rarity ?? 100, result.label)} × {dial.multiplier}
+              {basePoints(result.rarity ?? 100)} × {dial.multiplier}
             </p>
           </div>
         </div>
