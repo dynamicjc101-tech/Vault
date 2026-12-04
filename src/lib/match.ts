@@ -73,6 +73,62 @@ const FILLER = new Set([
   "zodiac",
   "sign",
   "element",
+  "team",
+  "city",
+  "capital",
+  "river",
+  "national",
+  "park",
+  "movie",
+  "film",
+  "god",
+  "goddess",
+  "bone",
+  "language",
+  "color",
+  "colour",
+  "game",
+  "flavor",
+  "flavour",
+  "province",
+  "territory",
+  "cheese",
+  "tree",
+  "flower",
+  "insect",
+  "bug",
+  "dance",
+  "genre",
+  "music",
+  "fish",
+  "bird",
+  "snake",
+  "shape",
+  "moon",
+  "constellation",
+  "pasta",
+  "soup",
+  "sauce",
+  "bread",
+  "cat",
+  "kitten",
+  "boat",
+  "ship",
+  "car",
+  "brand",
+  "tool",
+  "console",
+  "airline",
+  "airlines",
+  "chain",
+  "restaurant",
+  "desert",
+  "ocean",
+  "island",
+  "islands",
+  "isle",
+  "nut",
+  "nuts",
 ]);
 
 /** Lowercased words with accents, punctuation and articles removed. */
@@ -82,6 +138,8 @@ export function normalizeWords(input: string): string[] {
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/&/g, " and ")
+    .replace(/\+/g, " plus ")
+    .replace(/#/g, " sharp ")
     .replace(/[^a-z0-9 ]+/g, " ")
     .split(/\s+/)
     .filter((w) => w && !ARTICLES.has(w));
@@ -247,10 +305,12 @@ export function matchAnswer(
   const n = words.join("");
   if (!n) return { kind: "empty" };
 
-  // 1. Exact (including aliases and forgiven plurals).
+  // 1. Exact (including aliases and forgiven plurals). A spelling shared by
+  // several answers ("bush", "congo") offers all of them.
   for (const v of variants(n)) {
-    const hit = answers.find((a) => a.keys.includes(v));
-    if (hit) return resolve(hit, burned, false);
+    const hits = answers.filter((a) => a.keys.includes(v));
+    if (hits.length === 1) return resolve(hits[0], burned, false);
+    if (hits.length > 1) return suggest(hits);
   }
 
   // 2. Same words once category filler is dropped, in any order ("husky dog", "shepherd german").

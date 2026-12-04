@@ -35,7 +35,7 @@ Requires Node 18.18+ (tested on Node 26).
 ```
 src/
   app/                 layout, page, global styles + animations
-  data/dailyVaults.ts  3 vaults × 3 prompts; answer lines are "Name | rarity % | aliases | tags"
+  data/dailyVaults.ts  33 vaults × 3 prompts; answer lines are "Name | rarity % | aliases | tags"
   lib/match.ts         normalization, aliases, word forms, word order, 1-typo tolerance, suggestions, burn-letter rule
   lib/rarity.ts        blends real answer counts into the estimates (guardrails, Fool's Gold, Jackpot)
   lib/remote.ts        Supabase REST calls: fetch counts, save answers, send reports
@@ -67,7 +67,7 @@ Durian | 1.5 | | fools-gold
 - Tags are optional: `obvious` (top answers; real data can never make them rarer) and `fools-gold` (sounds rare, isn't; give it a realistic estimate).
 - Keep lists complete for closed categories — a real answer that isn't listed costs the player a pick.
 
-The day number counts from `LAUNCH_DATE` in `src/lib/game.ts` (local midnight), and the game rotates through the vaults in order. Add more vaults to the array to lengthen the rotation.
+The day number counts from `LAUNCH_DATE` in `src/lib/game.ts` (local midnight), and the game rotates through the 33 vaults in order (a little over a month before a repeat). Add more vaults to the end of the array to lengthen the rotation; adding to the end keeps every earlier day the same. When two answers share an alias (like "roosevelt" or "los angeles"), typing it offers both instead of guessing. "+" and "#" are read as "plus" and "sharp", so C++ and C# match.
 
 ## Saved data
 
