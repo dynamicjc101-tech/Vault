@@ -288,7 +288,7 @@ function Reveal({
               <span>{formatRarity(result.rarity ?? 0)} of players</span>
               {tier && (
                 <span className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${tier.className}`}>
-                  {tier.emoji} {tier.name}
+                  {tier.name}
                 </span>
               )}
             </div>

@@ -77,11 +77,16 @@ function Win({ score }: { score: number }) {
             left: `${c.left}%`,
             animationDelay: `${c.delay}s`,
             animationDuration: `${c.duration}s`,
-            fontSize: c.size,
+            width: c.size,
+            height: c.size,
           }}
           aria-hidden
         >
-          {c.gem ? "💎" : "🪙"}
+          {c.gem ? (
+            <span className="block size-full bg-linear-to-br from-cyan-100 via-cyan-300 to-sky-600 [clip-path:polygon(50%_0,100%_38%,50%_100%,0_38%)]" />
+          ) : (
+            <span className="block size-full rounded-full bg-[radial-gradient(circle_at_35%_30%,_#fff3b0,_#f5c542_45%,_#b07d12)] shadow-[inset_0_0_0_2px_rgba(120,80,0,0.55)]" />
+          )}
         </span>
       ))}
     </>

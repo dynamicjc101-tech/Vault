@@ -26,11 +26,11 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
 
         <Rule icon={<Coins className="size-4 text-gold" />} title="Jackpot and Fool’s Gold">
           <p>
-            <b className="text-white">💰 Jackpot</b> — the rarest answer real players actually gave on a lock. It pays{" "}
+            <b className="text-white">Jackpot</b> — the rarest answer real players actually gave on a lock. It pays{" "}
             {JACKPOT_BASE} gold before the dial.
           </p>
           <p className="mt-1">
-            <b className="text-white">🎭 Fool’s Gold</b> — sounds rare, but lots of people say it (think <i>Pluto</i>).
+            <b className="text-white">Fool’s Gold</b> — sounds rare, but lots of people say it (think <i>Pluto</i>).
             It pays what it’s really worth.
           </p>
         </Rule>
@@ -67,12 +67,12 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
         <div className="flex flex-wrap gap-1.5 pt-1">
           {TIERS.map((t, i) => (
             <span key={t.name} className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${t.className}`}>
-              {t.emoji} {t.name} {i === TIERS.length - 1 ? `>${formatRarity(TIERS[i - 1].max)}` : `≤${formatRarity(t.max).replace("<", "")}`}
+              {t.name} {i === TIERS.length - 1 ? `>${formatRarity(TIERS[i - 1].max)}` : `≤${formatRarity(t.max).replace("<", "")}`}
             </span>
           ))}
           {[JACKPOT_TIER, FOOLS_GOLD_TIER].map((t) => (
             <span key={t.name} className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${t.className}`}>
-              {t.emoji} {t.name}
+              {t.name}
             </span>
           ))}
         </div>

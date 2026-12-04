@@ -109,18 +109,17 @@ export interface Tier {
   name: string;
   /** Inclusive upper bound on rarity %. */
   max: number;
-  emoji: string;
   /** Tailwind classes for the badge. */
   className: string;
 }
 
 export const TIERS: Tier[] = [
-  { name: "Mythic", max: 0.1, emoji: "💎", className: "bg-fuchsia-500/20 text-fuchsia-200 ring-fuchsia-400/60" },
-  { name: "Legendary", max: 1, emoji: "🟨", className: "bg-amber-400/20 text-amber-200 ring-amber-300/60" },
-  { name: "Epic", max: 3, emoji: "🟪", className: "bg-violet-500/20 text-violet-200 ring-violet-400/60" },
-  { name: "Rare", max: 8, emoji: "🟦", className: "bg-sky-500/20 text-sky-200 ring-sky-400/60" },
-  { name: "Uncommon", max: 15, emoji: "🟩", className: "bg-emerald-500/20 text-emerald-200 ring-emerald-400/60" },
-  { name: "Common", max: 100, emoji: "⬜", className: "bg-zinc-500/20 text-zinc-200 ring-zinc-400/60" },
+  { name: "Crown Jewel", max: 0.1, className: "bg-rose-500/20 text-rose-200 ring-rose-400/60" },
+  { name: "Diamond", max: 1, className: "bg-cyan-400/15 text-cyan-100 ring-cyan-300/70" },
+  { name: "Gold Bar", max: 3, className: "bg-amber-400/20 text-amber-200 ring-amber-300/60" },
+  { name: "Silver", max: 8, className: "bg-slate-300/15 text-slate-100 ring-slate-300/60" },
+  { name: "Cash", max: 15, className: "bg-emerald-500/20 text-emerald-200 ring-emerald-400/60" },
+  { name: "Pocket Change", max: 100, className: "bg-zinc-500/20 text-zinc-300 ring-zinc-500/50" },
 ];
 
 export function tierFor(rarity: number): Tier {
@@ -131,16 +130,14 @@ export function tierFor(rarity: number): Tier {
 export const JACKPOT_TIER: Tier = {
   name: "Jackpot",
   max: 0,
-  emoji: "💰",
-  className: "bg-yellow-400/25 text-yellow-100 ring-yellow-300/70",
+  className: "bg-yellow-400 text-black ring-yellow-200",
 };
 
 /** Sounds rare, but lots of people say it. */
 export const FOOLS_GOLD_TIER: Tier = {
   name: "Fool’s Gold",
   max: 100,
-  emoji: "🎭",
-  className: "bg-orange-500/15 text-orange-200 ring-orange-400/50",
+  className: "bg-yellow-900/40 text-yellow-600 ring-yellow-700/60",
 };
 
 export function tierForAnswer(rarity: number, label?: AnswerLabel): Tier {
@@ -361,18 +358,16 @@ export function recordResult(stats: Stats, day: number, cracked: boolean, score:
 
 export function shareText(g: GameState, daily: DailyVault, percentile: number): string {
   const cracked = isCracked(g);
-  const row = g.results
-    .map((r) => {
-      if (!r || r.status === "jammed") return "🔒";
-      if (r.status === "alarm") return "🚨";
-      return tierForAnswer(r.rarity ?? 100, r.label).emoji;
-    })
-    .join(" ");
-  const dials = g.results.map((r) => (r ? `×${getDial(r.dial).multiplier}` : "–")).join(" ");
+  const locks = g.results.map((r, i) => {
+    const lock = `Lock ${i + 1}: `;
+    if (!r || r.status === "jammed") return `${lock}Jammed`;
+    const dial = `×${getDial(r.dial).multiplier}`;
+    if (r.status === "alarm") return `${lock}Alarm tripped ${dial}`;
+    return `${lock}${tierForAnswer(r.rarity ?? 100, r.label).name} ${dial}`;
+  });
   return [
     `THE VAULT #${daily.day} · ${daily.vault.name}`,
-    cracked ? "🔓 CRACKED" : "🚔 BUSTED",
-    `${row}   ${dials}`,
-    `🪙 ${totalScore(g)} gold · ${topLabel(percentile)}`,
+    `${cracked ? "CRACKED" : "BUSTED"} · ${totalScore(g)} gold · ${topLabel(percentile)}`,
+    ...locks,
   ].join("\n");
 }

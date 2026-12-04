@@ -79,7 +79,7 @@ function Open({ fx }: { fx: Extract<LockFx, { kind: "open" }> }) {
         <p className="lockfx-open-line1 mt-4 flex flex-wrap items-center justify-center gap-2 text-lg font-semibold text-white/90">
           {fx.answer} · {formatRarity(fx.rarity)}
           <span className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${tier.className}`}>
-            {tier.emoji} {tier.name}
+            {tier.name}
           </span>
         </p>
         <p className="lockfx-open-gold mt-3 font-mono text-3xl font-bold text-amber-300 sm:text-4xl">

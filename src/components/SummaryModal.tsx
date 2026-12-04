@@ -76,7 +76,7 @@ export default function SummaryModal({
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-black/30 p-3 text-center ring-1 ring-white/5">
             <p className="font-mono text-[11px] tracking-[0.2em] text-zinc-500 uppercase">Gold stolen</p>
-            <p className="font-mono text-3xl font-bold text-gold">🪙 {score}</p>
+            <p className="font-mono text-3xl font-bold text-gold">{score}</p>
           </div>
           <div className="rounded-xl bg-black/30 p-3 text-center ring-1 ring-white/5">
             <p className="font-mono text-[11px] tracking-[0.2em] text-zinc-500 uppercase">Rank</p>
@@ -128,7 +128,7 @@ export default function SummaryModal({
                     {r?.answer ?? "Jammed"}
                     {r?.rarity !== undefined && (
                       <span className="ml-2 text-xs font-normal text-zinc-400">
-                        {formatRarity(r.rarity)} · {tierForAnswer(r.rarity, r.label).emoji} {tierForAnswer(r.rarity, r.label).name}
+                        {formatRarity(r.rarity)} · {tierForAnswer(r.rarity, r.label).name}
                       </span>
                     )}
                   </p>
