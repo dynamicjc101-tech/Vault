@@ -206,7 +206,7 @@ export function stagePoints(rarity: number, dial: DialId): number {
 
 export function formatRarity(rarity: number): string {
   if (rarity < 0.1) return "<0.1%";
-  if (rarity < 1) return `${rarity.toFixed(rarity < 0.95 ? 2 : 1).replace(/0$/, "")}%`;
+  if (rarity < 1) return `${rarity.toFixed(rarity < 0.95 ? 2 : 1).replace(/\.?0+$/, "")}%`;
   return `${Number.isInteger(rarity) ? rarity : rarity.toFixed(1)}%`;
 }
 

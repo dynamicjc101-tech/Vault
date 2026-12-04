@@ -14,7 +14,7 @@ import {
   type Stage,
   type Stats,
 } from "@/lib/game";
-import { Check, Clock, Copy, LockKeyhole, LockKeyholeOpen, Siren } from "lucide-react";
+import { Check, ChevronDown, Clock, Copy, LockKeyhole, LockKeyholeOpen, Siren } from "lucide-react";
 import { useMemo, useState } from "react";
 
 interface SummaryModalProps {
@@ -41,6 +41,7 @@ export default function SummaryModal({
   countdown,
 }: SummaryModalProps) {
   const [copied, setCopied] = useState(false);
+  const [openLock, setOpenLock] = useState<number | null>(null);
   const cracked = isCracked(game);
   const score = totalScore(game);
 
@@ -109,13 +110,20 @@ export default function SummaryModal({
           </div>
         </div>
 
+        <p className="-mb-1 font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase">Tap a lock to see every answer</p>
         <ul className="space-y-2">
           {game.results.map((r, i) => {
             const stage = daily.stages[i];
             const dial = r ? getDial(r.dial) : null;
+            const open = openLock === i;
             return (
               <li key={i} className="rounded-xl bg-black/25 p-3 ring-1 ring-white/5">
-                <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setOpenLock(open ? null : i)}
+                  aria-expanded={open}
+                  className="flex w-full items-center gap-3 text-left"
+                >
                   {r?.status === "open" ? (
                     <LockKeyholeOpen className="size-5 shrink-0 text-emerald-300" />
                   ) : r?.status === "alarm" ? (
@@ -138,8 +146,12 @@ export default function SummaryModal({
                     <p className={`font-bold ${r && r.points > 0 ? "text-gold" : "text-zinc-500"}`}>+{r?.points ?? 0}</p>
                     {dial && <p className="text-[10px] text-zinc-500 uppercase">{dial.label}</p>}
                   </div>
-                </div>
-                <AnswerBoard stage={stage} />
+                  <ChevronDown
+                    className={`size-4 shrink-0 text-zinc-500 transition-transform ${open ? "rotate-180" : ""}`}
+                    aria-hidden
+                  />
+                </button>
+                {open && <AnswerList stage={stage} picked={r?.answer} />}
               </li>
             );
           })}
@@ -177,26 +189,33 @@ export default function SummaryModal({
   );
 }
 
-/** The other answers on a lock, only shown once the whole vault is over. */
-function AnswerBoard({ stage }: { stage: Stage }) {
-  const byRarity = [...stage.answers].sort((a, b) => b.rarity - a.rarity);
-  const columns: [string, typeof byRarity][] = [
-    ["Most common", byRarity.slice(0, 3)],
-    ["Deepest cuts", byRarity.slice(-3).reverse()],
-  ];
+/** Every answer on a lock, most common first, with the player's pick highlighted. */
+function AnswerList({ stage, picked }: { stage: Stage; picked?: string }) {
+  const answers = [...stage.answers].sort((a, b) => b.rarity - a.rarity);
   return (
-    <div className="mt-3 grid grid-cols-2 gap-3 border-t border-white/5 pt-2.5 text-xs">
-      {columns.map(([title, answers]) => (
-        <div key={title}>
-          <p className="mb-1 font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase">{title}</p>
-          {answers.map((a) => (
-            <p key={a.name} className="flex justify-between gap-2 text-zinc-300">
-              <span className="truncate">{a.name}</span>
-              <span className="font-mono text-zinc-500">{formatRarity(a.rarity)}</span>
-            </p>
-          ))}
-        </div>
-      ))}
+    <div className="mt-3 border-t border-white/5 pt-2.5">
+      <p className="mb-1.5 flex justify-between font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase">
+        <span>{answers.length} answers</span>
+        <span>Most common first</span>
+      </p>
+      <ol className="max-h-72 space-y-0.5 overflow-y-auto pr-1 text-sm">
+        {answers.map((a) => {
+          const tier = tierForAnswer(a.rarity, a.label);
+          const mine = a.name === picked;
+          return (
+            <li
+              key={a.name}
+              className={`flex items-center justify-between gap-2 rounded-md px-2 py-1 ${mine ? "bg-gold/15 ring-1 ring-gold/50" : ""}`}
+            >
+              <span className={`truncate ${mine ? "font-semibold text-white" : "text-zinc-300"}`}>{a.name}</span>
+              <span className="flex shrink-0 items-center gap-2">
+                <span className={`rounded px-1.5 text-[10px] font-bold ring-1 ${tier.className}`}>{tier.name}</span>
+                <span className="w-12 text-right font-mono text-xs text-zinc-500">{formatRarity(a.rarity)}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
