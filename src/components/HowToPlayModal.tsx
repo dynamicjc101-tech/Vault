@@ -47,7 +47,8 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
 
         <Rule icon={<Flame className="size-4 text-orange-400" />} title="Burned letters">
           Once you bank an answer, its first letter is burned for the rest of the vault. Bank <i>Mars</i> and{" "}
-          <i>Mercury</i> is off-limits. Trying a burned letter doesn’t cost a pick.
+          <i>Mercury</i> is off-limits. Trying a burned letter doesn’t cost a pick. When a lock asks for a letter
+          (“a country that starts with S”), it’s always the first lock of the day.
         </Rule>
 
         <Rule icon={<KeyRound className="size-4 text-gold" />} title={`${MAX_PICKS} picks per lock`}>

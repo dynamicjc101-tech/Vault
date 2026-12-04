@@ -33,7 +33,7 @@ import {
 } from "@/lib/game";
 import { matchAnswer, type MatchResult } from "@/lib/match";
 import { applyStats } from "@/lib/rarity";
-import { fetchStats, remoteEnabled, sendAnswer, sendReport } from "@/lib/remote";
+import { fetchStats, remoteEnabled, sendAnswer, sendMiss, sendReport } from "@/lib/remote";
 import {
   CircleHelp,
   Clock,
@@ -224,6 +224,7 @@ export default function Game() {
         setFeedback({ kind: "suggest", text: text.trim(), suggestions: m.suggestions });
         return m.kind;
       case "miss": {
+        sendMiss({ day, promptId: daily.stages[stageIdx].id, guess: text });
         const picksUsed = [...game.picksUsed];
         picksUsed[stageIdx] += 1;
         const misses = game.misses.map((list, i) => (i === stageIdx ? [...list, text.trim()] : list));

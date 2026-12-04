@@ -1,11 +1,13 @@
 /**
- * THE VAULT — daily puzzle data.
+ * THE VAULT — the prompt pool.
  *
- * The prompt pool: 99 prompts, grouped in threes only to keep them easy to edit.
- * Each day the game deals 3 random prompts from the whole pool, the same for
- * everyone, with no repeats until every prompt has been played (see
- * promptIdsForDay in src/lib/game.ts). A prompt's id is "<group id>-<1|2|3>",
- * and real answer stats are keyed by it, so don't rename ids or reorder prompts.
+ * Each day the game deals 3 prompts from this pool, the same for everyone, with
+ * no repeats until every prompt has been played (see promptIdsForDay in
+ * src/lib/game.ts). Prompts with `startsWith` are always dealt as lock 1 and at
+ * most one a day, because banked answers burn their first letter.
+ *
+ * `id` keys the real answer stats in Supabase: never rename or reuse an id.
+ * Retire a prompt by deleting it; add one with a new id.
  *
  * Every answer line is:
  *
@@ -14,7 +16,7 @@
  * - Name     the canonical answer shown to players.
  * - rarity % the share of players who give that answer (lower = rarer = more gold).
  * - aliases  optional, comma-separated extra spellings, shorthand and common
- *            misspellings that also count.
+ *            misspellings that also count. Plurals are forgiven automatically.
  * - tags     optional, comma-separated:
  *              obvious     what most people say first. Real player data can
  *                          never make it rarer than its estimate.
@@ -24,130 +26,23 @@
  * Blank lines and lines starting with # are ignored.
  */
 
-export interface VaultPromptData {
+export interface PromptData {
+  /** Stable id. Real answer stats are keyed by it. */
+  id: string;
   prompt: string;
   /** Short hint shown under the prompt. */
   hint: string;
+  /** Every answer starts with this letter (dealt as lock 1, at most one a day). */
+  startsWith?: string;
   answers: string;
 }
 
-export interface VaultData {
-  id: string;
-  name: string;
-  tagline: string;
-  prompts: [VaultPromptData, VaultPromptData, VaultPromptData];
-}
-
-export const DAILY_VAULTS: VaultData[] = [
+export const PROMPTS: PromptData[] = [
   {
-    id: "diamond-district",
-    name: "The Diamond District",
-    tagline: "Three locks between you and a tray of flawless stones.",
-    prompts: [
-      {
-        prompt: "Name a planet in our solar system",
-        hint: "Dwarf planets count too.",
-        answers: `
-Mars | 24 | | obvious
-Jupiter | 18 | | obvious
-Earth | 14 | the earth, terra | obvious
-Saturn | 13 |
-Venus | 9 |
-Mercury | 8 |
-Neptune | 6 |
-Uranus | 4.5 |
-Pluto | 3.5 | | fools-gold
-Ceres | 0.3 |
-Eris | 0.15 |
-Makemake | 0.03 |
-Haumea | 0.02 |
-`,
-      },
-      {
-        prompt: "Name a US state",
-        hint: "All 50 are on the board. Postal codes work.",
-        answers: `
-California | 14 | ca, cali | obvious
-Texas | 11 | tx | obvious
-Florida | 9 | fl | obvious
-New York | 8 | ny, new york state | obvious
-Alaska | 4.5 | ak | fools-gold
-Hawaii | 4 | hi | fools-gold
-Ohio | 3.5 | oh
-Washington | 3 | wa, washington state
-Colorado | 2.6 | co
-Georgia | 2.4 | ga
-Arizona | 2.2 | az
-Nevada | 2 | nv
-Michigan | 1.9 | mi
-Oregon | 1.8 | or
-Illinois | 1.7 | il
-Montana | 1.5 | mt
-Utah | 1.4 | ut
-Kentucky | 1.3 | ky
-Tennessee | 1.3 | tn
-Louisiana | 1.2 | la
-Virginia | 1.2 | va
-Maine | 1.1 | me
-North Carolina | 1 | nc
-Pennsylvania | 1 | pa, penn
-New Jersey | 0.9 | nj, jersey
-Idaho | 0.9 | id
-Kansas | 0.9 | ks
-Alabama | 0.8 | al
-Wyoming | 0.8 | wy
-Massachusetts | 0.8 | ma, mass
-Minnesota | 0.7 | mn
-Wisconsin | 0.7 | wi
-Oklahoma | 0.7 | ok
-Iowa | 0.6 | ia
-Mississippi | 0.6 | ms
-Missouri | 0.6 | mo
-Arkansas | 0.6 | ar
-Nebraska | 0.5 | ne
-Vermont | 0.5 | vt
-Connecticut | 0.5 | ct, conn
-South Carolina | 0.5 | sc
-Indiana | 0.5 | in
-Maryland | 0.4 | md
-New Mexico | 0.4 | nm
-West Virginia | 0.4 | wv
-South Dakota | 0.3 | sd
-North Dakota | 0.3 | nd
-New Hampshire | 0.3 | nh
-Rhode Island | 0.3 | ri
-Delaware | 0.2 | de
-`,
-      },
-      {
-        prompt: "Name a sign of the zodiac",
-        hint: "The twelve Western star signs.",
-        answers: `
-Leo | 14 | lion | obvious
-Scorpio | 13 | scorpion | obvious
-Aries | 11 | ram
-Gemini | 10 | twins
-Cancer | 9 | crab
-Virgo | 8 | virgin, maiden
-Sagittarius | 7 | archer, sag
-Capricorn | 7 | goat, cap
-Taurus | 6 | bull
-Libra | 6 | scales
-Pisces | 5 | fish
-Aquarius | 4 | water bearer, waterbearer
-`,
-      },
-    ],
-  },
-  {
-    id: "midnight-museum",
-    name: "The Midnight Museum",
-    tagline: "The guards change shifts at midnight. You have three locks to beat.",
-    prompts: [
-      {
-        prompt: "Name a fruit",
-        hint: "Botanical technicalities welcome.",
-        answers: `
+    id: "midnight-museum-1",
+    prompt: "Name a fruit",
+    hint: "Botanical technicalities welcome.",
+    answers: `
 Apple | 22 | apples | obvious
 Banana | 16 | bananas | obvious
 Orange | 10 | oranges | obvious
@@ -210,11 +105,12 @@ Yuzu | 0.02 |
 Feijoa | 0.01 |
 Cherimoya | 0.01 | custard apple
 `,
-      },
-      {
-        prompt: "Name a country in Europe",
-        hint: "England, Scotland and Wales count on their own.",
-        answers: `
+  },
+  {
+    id: "midnight-museum-2",
+    prompt: "Name a country in Europe",
+    hint: "England, Scotland and Wales count on their own.",
+    answers: `
 France | 15 | | obvious
 Germany | 13 | deutschland | obvious
 Italy | 11 | italia | obvious
@@ -271,11 +167,12 @@ Armenia | 0.06 |
 Azerbaijan | 0.05 |
 Kazakhstan | 0.03 |
 `,
-      },
-      {
-        prompt: "Name a musical instrument",
-        hint: "Orchestra, garage band or street corner.",
-        answers: `
+  },
+  {
+    id: "midnight-museum-3",
+    prompt: "Name a musical instrument",
+    hint: "Orchestra, garage band or street corner.",
+    answers: `
 Guitar | 24 | electric guitar, acoustic guitar, classical guitar | obvious
 Piano | 20 | grand piano, upright piano | obvious
 Drums | 10 | drum, drum kit, drum set, snare drum, snare, bass drum | obvious
@@ -354,18 +251,12 @@ Shakuhachi | 0.01 |
 Celesta | 0.01 |
 Washboard | 0.01 |
 `,
-      },
-    ],
   },
   {
-    id: "high-roller-casino",
-    name: "The High Roller Casino",
-    tagline: "The house always wins. Unless you crack the counting room.",
-    prompts: [
-      {
-        prompt: "Name a dog breed",
-        hint: "Purebreds only. Mutts can wait in the van.",
-        answers: `
+    id: "high-roller-casino-1",
+    prompt: "Name a dog breed",
+    hint: "Purebreds only. Mutts can wait in the van.",
+    answers: `
 Labrador Retriever | 16 | labrador, lab, labs | obvious
 Golden Retriever | 12 | golden, goldie | obvious
 German Shepherd | 10 | alsatian, gsd, german shepard, german shepherd dog | obvious
@@ -451,11 +342,12 @@ Leonberger | 0.01 |
 Pharaoh Hound | 0.01 |
 Norwegian Elkhound | 0.01 | elkhound
 `,
-      },
-      {
-        prompt: "Name an Olympic sport",
-        hint: "Summer or Winter Games, past or present.",
-        answers: `
+  },
+  {
+    id: "high-roller-casino-2",
+    prompt: "Name an Olympic sport",
+    hint: "Summer or Winter Games, past or present.",
+    answers: `
 Swimming | 15 | | obvious
 Gymnastics | 12 | | obvious
 Track and Field | 10 | athletics, track, running, sprinting, sprint, marathon, hurdles, high jump, long jump, triple jump, pole vault, javelin, shot put, discus, hammer throw, decathlon, heptathlon, relay | obvious
@@ -522,142 +414,12 @@ Tug of War | 0.05 | tug-of-war
 Polo | 0.03 |
 Croquet | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a chemical element",
-        hint: "All 118 are on the board. Full names only.",
-        answers: `
-Oxygen | 18 | | obvious
-Hydrogen | 14 | | obvious
-Carbon | 10 | | obvious
-Gold | 8 | | obvious
-Iron | 6 |
-Helium | 6 |
-Nitrogen | 5 |
-Silver | 4 |
-Sodium | 3 |
-Copper | 3 |
-Calcium | 2.5 |
-Uranium | 2 |
-Neon | 1.8 |
-Lead | 1.5 |
-Aluminum | 1.5 | aluminium
-Chlorine | 1.2 |
-Potassium | 1.2 |
-Lithium | 1.2 |
-Mercury | 1 |
-Platinum | 1 |
-Zinc | 0.9 |
-Sulfur | 0.8 | sulphur
-Plutonium | 0.8 |
-Magnesium | 0.7 |
-Titanium | 0.7 |
-Silicon | 0.6 |
-Phosphorus | 0.5 |
-Tin | 0.5 |
-Nickel | 0.4 |
-Argon | 0.4 |
-Fluorine | 0.4 |
-Radium | 0.3 |
-Iodine | 0.3 |
-Cobalt | 0.3 |
-Krypton | 0.3 |
-Boron | 0.2 |
-Arsenic | 0.2 |
-Tungsten | 1.5 | wolfram | fools-gold
-Beryllium | 0.15 |
-Chromium | 0.15 |
-Xenon | 0.15 |
-Radon | 0.15 |
-Cesium | 0.1 | caesium
-Manganese | 0.1 |
-Bromine | 0.1 |
-Barium | 0.1 |
-Bismuth | 0.08 |
-Cadmium | 0.06 |
-Strontium | 0.06 |
-Palladium | 0.06 |
-Einsteinium | 1 | | fools-gold
-Thorium | 0.04 |
-Polonium | 0.04 |
-Gallium | 0.04 |
-Selenium | 0.04 |
-Americium | 0.03 |
-Francium | 0.03 |
-Germanium | 0.03 |
-Vanadium | 0.03 |
-Rubidium | 0.02 |
-Scandium | 0.02 |
-Zirconium | 0.02 |
-Molybdenum | 0.02 |
-Rhodium | 0.02 |
-Indium | 0.02 |
-Antimony | 0.02 |
-Neodymium | 0.02 |
-Osmium | 0.02 |
-Iridium | 0.02 |
-Yttrium | 0.01 |
-Niobium | 0.01 |
-Technetium | 0.01 |
-Ruthenium | 0.01 |
-Tellurium | 0.01 |
-Lanthanum | 0.01 |
-Cerium | 0.01 |
-Europium | 0.01 |
-Tantalum | 0.01 |
-Thallium | 0.01 |
-Astatine | 0.01 |
-Neptunium | 0.01 |
-Curium | 0.01 |
-Californium | 0.01 |
-Praseodymium | 0.005 |
-Promethium | 0.005 |
-Samarium | 0.005 |
-Gadolinium | 0.005 |
-Terbium | 0.005 |
-Dysprosium | 0.005 |
-Holmium | 0.005 |
-Erbium | 0.005 |
-Thulium | 0.005 |
-Ytterbium | 0.005 |
-Lutetium | 0.005 |
-Hafnium | 0.005 |
-Rhenium | 0.005 |
-Actinium | 0.005 |
-Protactinium | 0.005 |
-Berkelium | 0.005 |
-Fermium | 0.005 |
-Mendelevium | 0.005 |
-Nobelium | 0.005 |
-Lawrencium | 0.005 |
-Rutherfordium | 0.005 |
-Dubnium | 0.005 |
-Seaborgium | 0.005 |
-Bohrium | 0.005 |
-Hassium | 0.005 |
-Meitnerium | 0.005 |
-Darmstadtium | 0.005 |
-Roentgenium | 0.005 |
-Copernicium | 0.005 |
-Nihonium | 0.005 |
-Flerovium | 0.005 |
-Moscovium | 0.005 |
-Livermorium | 0.005 |
-Tennessine | 0.005 |
-Oganesson | 1 | | fools-gold
-`,
-      },
-    ],
   },
   {
-    id: "gold-reserve",
-    name: "The Gold Reserve",
-    tagline: "Forty tons of bullion and one very nervous night guard.",
-    prompts: [
-      {
-        prompt: "Name a country in Africa",
-        hint: "All 54 are on the board.",
-        answers: `
+    id: "gold-reserve-1",
+    prompt: "Name a country in Africa",
+    hint: "All 54 are on the board.",
+    answers: `
 Egypt | 13.9 | | obvious
 South Africa | 8.9 | rsa | obvious
 Nigeria | 7.9 | | obvious
@@ -713,11 +475,12 @@ Central African Republic | 0.3 | car
 Comoros | 0.15 |
 Sao Tome and Principe | 0.099 | sao tome
 `,
-      },
-      {
-        prompt: "Name a vegetable",
-        hint: "Kitchen rules: if it goes in a salad or a stir-fry, it counts.",
-        answers: `
+  },
+  {
+    id: "gold-reserve-2",
+    prompt: "Name a vegetable",
+    hint: "Kitchen rules: if it goes in a salad or a stir-fry, it counts.",
+    answers: `
 Carrot | 15.7 | | obvious
 Broccoli | 11.8 | | obvious
 Potato | 7.8 | | obvious
@@ -775,11 +538,12 @@ Taro | 0.029 |
 Jerusalem Artichoke | 0.02 | sunchoke
 Romanesco | 0.02 |
 `,
-      },
-      {
-        prompt: "Name a Greek god or goddess",
-        hint: "Olympians, Titans and the rest of the family.",
-        answers: `
+  },
+  {
+    id: "gold-reserve-3",
+    prompt: "Name a Greek god or goddess",
+    hint: "Olympians, Titans and the rest of the family.",
+    answers: `
 Zeus | 23.8 | | obvious
 Poseidon | 11 | | obvious
 Hades | 9.1 | | obvious
@@ -840,18 +604,12 @@ Nereus | 0.027 |
 Deimos | 0.027 |
 Harmonia | 0.018 |
 `,
-      },
-    ],
   },
   {
-    id: "forgers-loft",
-    name: "The Forger's Loft",
-    tagline: "Swap the masterpiece before the paint dries.",
-    prompts: [
-      {
-        prompt: "Name a famous painter",
-        hint: "Any era, any style. Last names work.",
-        answers: `
+    id: "forgers-loft-1",
+    prompt: "Name a famous painter",
+    hint: "Any era, any style. Last names work.",
+    answers: `
 Da Vinci | 18.2 | leonardo, leonardo da vinci, davinci | obvious
 Van Gogh | 16.2 | vincent van gogh, vincent, vangogh | obvious
 Picasso | 15.2 | pablo picasso | obvious
@@ -921,11 +679,12 @@ Pissarro | 0.051 | camille pissarro
 Friedrich | 0.051 | caspar david friedrich
 Gentileschi | 0.051 | artemisia gentileschi, artemisia
 `,
-      },
-      {
-        prompt: "Name a color",
-        hint: "Any shade with a name of its own.",
-        answers: `
+  },
+  {
+    id: "forgers-loft-2",
+    prompt: "Name a color",
+    hint: "Any shade with a name of its own.",
+    answers: `
 Blue | 18.9 | | obvious
 Red | 15.1 | | obvious
 Green | 9.5 | | obvious
@@ -1004,11 +763,12 @@ Cerise | 0.019 |
 Carmine | 0.019 |
 Gunmetal | 0.019 |
 `,
-      },
-      {
-        prompt: "Name a dinosaur",
-        hint: "Flying and swimming reptiles of the age count too.",
-        answers: `
+  },
+  {
+    id: "forgers-loft-3",
+    prompt: "Name a dinosaur",
+    hint: "Flying and swimming reptiles of the age count too.",
+    answers: `
 Tyrannosaurus Rex | 25.4 | t rex, trex, tyrannosaurus | obvious
 Triceratops | 14.8 | | obvious
 Velociraptor | 10.6 | raptor | obvious
@@ -1061,69 +821,12 @@ Amargasaurus | 0.032 |
 Herrerasaurus | 0.032 |
 Eoraptor | 0.032 |
 `,
-      },
-    ],
   },
   {
-    id: "midnight-express",
-    name: "The Midnight Express",
-    tagline: "A sealed freight car and four minutes between stations.",
-    prompts: [
-      {
-        prompt: "Name a US president",
-        hint: "All 45 of them. Last names work.",
-        answers: `
-Lincoln | 17.9 | abraham lincoln, abe lincoln, honest abe | obvious
-Washington | 15.9 | george washington | obvious
-Obama | 9 | barack obama | obvious
-Trump | 6 | donald trump
-Kennedy | 5 | jfk, john f kennedy, john kennedy
-Jefferson | 4.5 | thomas jefferson
-Biden | 4 | joe biden
-Reagan | 3.5 | ronald reagan
-Roosevelt (Franklin D.) | 3 | fdr, franklin roosevelt, franklin d roosevelt, franklin delano roosevelt, roosevelt
-Roosevelt (Theodore) | 3 | teddy roosevelt, theodore roosevelt, teddy, roosevelt
-Clinton | 3 | bill clinton
-Nixon | 2.5 | richard nixon
-Bush (George W.) | 2.5 | george w bush, dubya, bush jr, gw bush, george bush, bush
-Bush (George H. W.) | 1.2 | george h w bush, bush sr, ghw bush, george bush, bush
-Carter | 1.5 | jimmy carter
-Adams (John) | 1.5 | john adams, adams
-Grant | 1.2 | ulysses s grant, ulysses grant
-Jackson | 1.2 | andrew jackson
-Eisenhower | 1.2 | ike, dwight eisenhower
-Truman | 1 | harry truman, harry s truman
-Madison | 1 | james madison
-Monroe | 0.8 | james monroe
-Ford | 0.8 | gerald ford
-Johnson (Lyndon B.) | 0.8 | lbj, lyndon johnson, lyndon b johnson, johnson
-Hoover | 0.6 | herbert hoover
-Wilson | 0.6 | woodrow wilson
-Fillmore | 2 | millard fillmore | fools-gold
-Polk | 0.4 | james k polk, james polk
-McKinley | 0.4 | william mckinley
-Taft | 0.4 | william howard taft
-Adams (John Quincy) | 0.4 | john quincy adams, jqa, adams
-Coolidge | 0.4 | calvin coolidge
-Johnson (Andrew) | 0.4 | andrew johnson, johnson
-Cleveland | 0.3 | grover cleveland
-Garfield | 0.3 | james garfield
-Arthur | 0.3 | chester arthur, chester a arthur
-Harding | 0.25 | warren harding, warren g harding
-Van Buren | 0.25 | martin van buren
-Harrison (William Henry) | 0.25 | william henry harrison, harrison
-Buchanan | 0.2 | james buchanan
-Harrison (Benjamin) | 0.15 | benjamin harrison, harrison
-Hayes | 0.15 | rutherford b hayes, rutherford hayes
-Tyler | 0.15 | john tyler
-Pierce | 0.15 | franklin pierce
-Taylor | 0.15 | zachary taylor
-`,
-      },
-      {
-        prompt: "Name a pizza topping",
-        hint: "Anything you'd put on a pie.",
-        answers: `
+    id: "midnight-express-2",
+    prompt: "Name a pizza topping",
+    hint: "Anything you'd put on a pie.",
+    answers: `
 Pepperoni | 33.4 | peperoni | obvious
 Mushrooms | 10 | mushroom | obvious
 Cheese | 6.7 | extra cheese
@@ -1178,11 +881,12 @@ Kimchi | 0.022 |
 Squid | 0.022 | calamari
 Mussels | 0.022 |
 `,
-      },
-      {
-        prompt: "Name a bone in the human body",
-        hint: "Scientific or everyday names.",
-        answers: `
+  },
+  {
+    id: "midnight-express-3",
+    prompt: "Name a bone in the human body",
+    hint: "Scientific or everyday names.",
+    answers: `
 Femur | 20.2 | thigh bone, thighbone | obvious
 Skull | 11.2 | cranium | obvious
 Ribs | 10.1 | rib, rib cage, ribcage | obvious
@@ -1239,18 +943,12 @@ Pisiform | 0.022 |
 Trapezium | 0.022 |
 Sesamoid | 0.022 |
 `,
-      },
-    ],
   },
   {
-    id: "crown-jewels",
-    name: "The Crown Jewels",
-    tagline: "Velvet ropes, laser grids and a very old crown.",
-    prompts: [
-      {
-        prompt: "Name a gemstone",
-        hint: "Precious, semi-precious or just pretty.",
-        answers: `
+    id: "crown-jewels-1",
+    prompt: "Name a gemstone",
+    hint: "Precious, semi-precious or just pretty.",
+    answers: `
 Diamond | 24.6 | | obvious
 Ruby | 16.4 | | obvious
 Emerald | 13.3 | | obvious
@@ -1297,118 +995,12 @@ Jet | 0.021 |
 Taaffeite | 0.021 |
 Benitoite | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a capital city in Europe",
-        hint: "One per country. Edinburgh, Cardiff and Belfast count too.",
-        answers: `
-London | 18.6 | | obvious
-Paris | 18.6 | | obvious
-Rome | 10.3 | roma | obvious
-Berlin | 8.3 | | obvious
-Madrid | 7.2 |
-Amsterdam | 4.1 |
-Athens | 4.1 |
-Vienna | 2.6 | wien
-Dublin | 2.6 |
-Moscow | 2.6 |
-Lisbon | 2.1 |
-Prague | 2.1 | praha
-Brussels | 1.5 |
-Stockholm | 1.5 |
-Oslo | 1.2 |
-Copenhagen | 1.2 |
-Budapest | 1.2 |
-Warsaw | 1 |
-Edinburgh | 1 |
-Helsinki | 0.83 |
-Kyiv | 0.83 | kiev
-Reykjavik | 0.62 |
-Cardiff | 0.41 |
-Belfast | 0.41 |
-Bern | 0.41 | berne
-Bucharest | 0.41 |
-Belgrade | 0.31 |
-Sofia | 0.31 |
-Zagreb | 0.31 |
-Bratislava | 0.31 |
-Vatican City | 0.31 | vatican
-Ankara | 0.31 |
-Ljubljana | 0.21 |
-Minsk | 0.21 |
-Luxembourg | 0.21 | luxembourg city
-Monaco | 0.21 |
-Tallinn | 0.15 |
-Riga | 0.15 |
-Vilnius | 0.15 |
-Sarajevo | 0.15 |
-San Marino | 0.1 |
-Valletta | 0.1 |
-Tirana | 0.083 |
-Nicosia | 0.083 |
-Andorra la Vella | 0.052 | andorra
-Vaduz | 0.052 |
-Skopje | 0.052 |
-Podgorica | 0.052 |
-Tbilisi | 0.052 |
-Baku | 0.052 |
-Chisinau | 0.031 |
-Pristina | 0.031 |
-Yerevan | 0.031 |
-`,
-      },
-      {
-        prompt: "Name a Shakespeare play",
-        hint: "Comedies, tragedies and histories.",
-        answers: `
-Romeo and Juliet | 32.8 | romeo & juliet, romeo | obvious
-Hamlet | 21.2 | | obvious
-Macbeth | 14.5 | | obvious
-A Midsummer Night's Dream | 5.8 | midsummer nights dream, midsummer
-Othello | 4.8 |
-King Lear | 3.9 | lear
-Julius Caesar | 3.9 | caesar
-The Tempest | 1.9 |
-Much Ado About Nothing | 1.9 | much ado
-Twelfth Night | 1.4 |
-The Merchant of Venice | 1.4 |
-The Taming of the Shrew | 1.4 |
-As You Like It | 0.77 |
-Richard III | 0.77 | richard the third, richard 3
-Antony and Cleopatra | 0.58 | antony & cleopatra
-Henry V | 0.58 | henry the fifth, henry 5
-The Comedy of Errors | 0.29 |
-The Winter's Tale | 0.24 | winters tale
-Henry IV | 0.24 | henry the fourth, henry 4, henry iv part 1, henry iv part 2
-The Merry Wives of Windsor | 0.19 | merry wives
-Titus Andronicus | 0.19 |
-Richard II | 0.14 | richard the second, richard 2
-Henry VIII | 0.14 | henry the eighth, henry 8
-All's Well That Ends Well | 0.14 | alls well that ends well
-Measure for Measure | 0.14 |
-Love's Labour's Lost | 0.096 | loves labours lost, loves labors lost
-Coriolanus | 0.096 |
-Henry VI | 0.077 | henry the sixth, henry 6
-The Two Gentlemen of Verona | 0.077 | two gentlemen
-King John | 0.048 |
-Timon of Athens | 0.048 |
-Troilus and Cressida | 0.048 |
-Cymbeline | 0.048 |
-Pericles | 0.048 |
-The Two Noble Kinsmen | 0.019 |
-`,
-      },
-    ],
   },
   {
-    id: "harbor-heist",
-    name: "The Harbor Heist",
-    tagline: "Container 4471, three padlocks and a fishing boat waiting.",
-    prompts: [
-      {
-        prompt: "Name a sea creature",
-        hint: "Anything that swims or crawls under the waves.",
-        answers: `
+    id: "harbor-heist-1",
+    prompt: "Name a sea creature",
+    hint: "Anything that swims or crawls under the waves.",
+    answers: `
 Shark | 15.3 | great white, great white shark | obvious
 Dolphin | 11 | | obvious
 Whale | 9.9 | blue whale, humpback, humpback whale, sperm whale | obvious
@@ -1475,11 +1067,12 @@ Viperfish | 0.033 |
 Leafy Sea Dragon | 0.033 | sea dragon
 Remora | 0.022 |
 `,
-      },
-      {
-        prompt: "Name a type of boat",
-        hint: "Anything that floats with a job to do.",
-        answers: `
+  },
+  {
+    id: "harbor-heist-2",
+    prompt: "Name a type of boat",
+    hint: "Anything that floats with a job to do.",
+    answers: `
 Canoe | 12.3 | | obvious
 Kayak | 9.8 | | obvious
 Sailboat | 9.8 | sail boat | obvious
@@ -1538,36 +1131,12 @@ Outrigger | 0.037 |
 Trimaran | 0.037 |
 Whaler | 0.037 |
 `,
-      },
-      {
-        prompt: "Name a country in South America",
-        hint: "All 12 independent countries.",
-        answers: `
-Brazil | 30.3 | brasil | obvious
-Argentina | 18.2 | | obvious
-Peru | 10.1 |
-Colombia | 10.1 | columbia
-Chile | 9.1 |
-Venezuela | 7.1 |
-Ecuador | 5 |
-Bolivia | 4 |
-Uruguay | 2.5 |
-Paraguay | 2.5 |
-Guyana | 0.71 |
-Suriname | 0.4 | surinam
-`,
-      },
-    ],
   },
   {
-    id: "penthouse",
-    name: "The Penthouse",
-    tagline: "Forty floors up, one safe, and the owner is at the opera.",
-    prompts: [
-      {
-        prompt: "Name a car brand",
-        hint: "Makers, not models.",
-        answers: `
+    id: "penthouse-1",
+    prompt: "Name a car brand",
+    hint: "Makers, not models.",
+    answers: `
 Toyota | 13.8 | | obvious
 Ford | 11.8 | | obvious
 Honda | 7.9 | | obvious
@@ -1638,11 +1207,12 @@ Dacia | 0.029 |
 Vauxhall | 0.029 |
 Studebaker | 0.02 |
 `,
-      },
-      {
-        prompt: "Name a cheese",
-        hint: "From any country.",
-        answers: `
+  },
+  {
+    id: "penthouse-2",
+    prompt: "Name a cheese",
+    hint: "From any country.",
+    answers: `
 Cheddar | 23.5 | | obvious
 Mozzarella | 13.9 | | obvious
 Swiss | 7.5 | emmental, emmentaler
@@ -1701,11 +1271,12 @@ Mimolette | 0.021 |
 Epoisses | 0.021 |
 Bocconcini | 0.021 |
 `,
-      },
-      {
-        prompt: "Name a language",
-        hint: "Spoken today or in history.",
-        answers: `
+  },
+  {
+    id: "penthouse-3",
+    prompt: "Name a language",
+    hint: "Spoken today or in history.",
+    answers: `
 English | 16 | | obvious
 Spanish | 14 | | obvious
 French | 12 | | obvious
@@ -1799,54 +1370,12 @@ Luxembourgish | 0.01 |
 Javanese | 0.01 |
 Cebuano | 0.01 |
 `,
-      },
-    ],
   },
   {
-    id: "bullion-truck",
-    name: "The Bullion Truck",
-    tagline: "Armored, on schedule, and stuck at a red light for three minutes.",
-    prompts: [
-      {
-        prompt: "Name an NBA team",
-        hint: "All 30 current teams. City or nickname works.",
-        answers: `
-Lakers | 21 | los angeles lakers, la lakers, los angeles | obvious
-Warriors | 10.5 | golden state warriors, golden state, gsw | obvious
-Celtics | 10.5 | boston celtics, boston | obvious
-Bulls | 9.5 | chicago bulls, chicago | obvious
-Heat | 6.3 | miami heat, miami
-Knicks | 5.3 | new york knicks, new york
-Cavaliers | 3.2 | cleveland cavaliers, cavs, cleveland
-Spurs | 3.2 | san antonio spurs, san antonio
-Mavericks | 3.2 | dallas mavericks, mavs, dallas
-Rockets | 2.6 | houston rockets, houston
-Nets | 2.6 | brooklyn nets, brooklyn
-Bucks | 2.1 | milwaukee bucks, milwaukee
-Suns | 2.1 | phoenix suns, phoenix
-76ers | 2.1 | philadelphia 76ers, sixers, philadelphia, philly
-Thunder | 1.6 | oklahoma city thunder, okc, oklahoma city
-Nuggets | 1.6 | denver nuggets, denver
-Raptors | 1.6 | toronto raptors, toronto
-Clippers | 1.6 | los angeles clippers, la clippers, los angeles
-Trail Blazers | 1.1 | blazers, portland trail blazers, portland
-Jazz | 1.1 | utah jazz, utah
-Magic | 1.1 | orlando magic, orlando
-Hawks | 1.1 | atlanta hawks, atlanta
-Pistons | 1.1 | detroit pistons, detroit
-Timberwolves | 0.84 | wolves, minnesota timberwolves, minnesota, t wolves
-Grizzlies | 0.63 | memphis grizzlies, memphis
-Pelicans | 0.63 | new orleans pelicans, new orleans
-Kings | 0.63 | sacramento kings, sacramento
-Pacers | 0.63 | indiana pacers, indiana
-Hornets | 0.53 | charlotte hornets, charlotte
-Wizards | 0.53 | washington wizards, washington
-`,
-      },
-      {
-        prompt: "Name a herb or spice",
-        hint: "From the rack or the garden. Salt doesn't count.",
-        answers: `
+    id: "bullion-truck-2",
+    prompt: "Name a herb or spice",
+    hint: "From the rack or the garden. Salt doesn't count.",
+    answers: `
 Basil | 10.4 | | obvious
 Oregano | 8.3 | | obvious
 Cinnamon | 8.3 | | obvious
@@ -1907,11 +1436,12 @@ Galangal | 0.031 |
 Epazote | 0.021 |
 Nigella | 0.021 |
 `,
-      },
-      {
-        prompt: "Name a shape",
-        hint: "Flat or solid.",
-        answers: `
+  },
+  {
+    id: "bullion-truck-3",
+    prompt: "Name a shape",
+    hint: "Flat or solid.",
+    answers: `
 Circle | 17.9 | | obvious
 Square | 15.9 | | obvious
 Triangle | 14.9 | | obvious
@@ -1957,112 +1487,12 @@ Annulus | 0.02 |
 Trefoil | 0.02 |
 Lozenge | 0.02 |
 `,
-      },
-    ],
   },
   {
-    id: "observatory",
-    name: "The Observatory",
-    tagline: "The dome opens at midnight. So does the safe.",
-    prompts: [
-      {
-        prompt: "Name a constellation",
-        hint: "All 88 official ones. The Big Dipper counts as Ursa Major.",
-        answers: `
-Orion | 20.6 | orions belt | obvious
-Ursa Major | 14.4 | big dipper, great bear, the plough | obvious
-Ursa Minor | 6.2 | little dipper, little bear
-Cassiopeia | 5.2 |
-Scorpius | 4.1 | scorpio
-Leo | 3.1 |
-Gemini | 3.1 |
-Taurus | 3.1 |
-Andromeda | 3.1 |
-Pegasus | 2.6 |
-Draco | 2.1 |
-Sagittarius | 2.1 |
-Aries | 1.5 |
-Cancer | 1.5 |
-Virgo | 1.5 |
-Libra | 1.5 |
-Aquarius | 1.5 |
-Pisces | 1.5 |
-Capricornus | 1.5 | capricorn
-Perseus | 1.5 |
-Hercules | 1.5 |
-Cygnus | 1.2 | northern cross
-Lyra | 1 |
-Crux | 1 | southern cross
-Ophiuchus | 2.1 | | fools-gold
-Canis Major | 0.83 |
-Phoenix | 0.83 |
-Hydra | 0.83 |
-Aquila | 0.62 |
-Centaurus | 0.62 |
-Cepheus | 0.52 |
-Bootes | 0.52 |
-Auriga | 0.41 |
-Canis Minor | 0.41 |
-Corona Borealis | 0.41 |
-Lynx | 0.31 |
-Monoceros | 0.31 |
-Delphinus | 0.31 |
-Cetus | 0.31 |
-Lupus | 0.31 |
-Serpens | 0.31 |
-Eridanus | 0.21 |
-Carina | 0.21 |
-Corvus | 0.21 |
-Lepus | 0.21 |
-Vela | 0.15 |
-Puppis | 0.15 |
-Columba | 0.15 |
-Leo Minor | 0.15 |
-Triangulum | 0.15 |
-Sagitta | 0.1 |
-Coma Berenices | 0.1 |
-Vulpecula | 0.083 |
-Lacerta | 0.083 |
-Canes Venatici | 0.083 |
-Crater | 0.083 |
-Corona Australis | 0.052 |
-Piscis Austrinus | 0.052 |
-Scutum | 0.052 |
-Camelopardalis | 0.052 |
-Chamaeleon | 0.052 |
-Dorado | 0.052 |
-Tucana | 0.052 |
-Pavo | 0.052 |
-Grus | 0.052 |
-Sculptor | 0.052 |
-Musca | 0.031 |
-Indus | 0.031 |
-Fornax | 0.031 |
-Hydrus | 0.031 |
-Apus | 0.031 |
-Ara | 0.031 |
-Norma | 0.031 |
-Volans | 0.031 |
-Pictor | 0.021 |
-Octans | 0.021 |
-Mensa | 0.021 |
-Microscopium | 0.021 |
-Telescopium | 0.021 |
-Horologium | 0.021 |
-Reticulum | 0.021 |
-Caelum | 0.021 |
-Circinus | 0.021 |
-Antlia | 0.021 |
-Pyxis | 0.021 |
-Sextans | 0.021 |
-Equuleus | 0.021 |
-Triangulum Australe | 0.021 |
-`,
-      },
-      {
-        prompt: "Name an organ of the human body",
-        hint: "Inside or out. Skin counts.",
-        answers: `
+    id: "observatory-2",
+    prompt: "Name an organ of the human body",
+    hint: "Inside or out. Skin counts.",
+    answers: `
 Heart | 23.2 | | obvious
 Brain | 17.4 | | obvious
 Lungs | 11.6 | lung | obvious
@@ -2109,11 +1539,12 @@ Salivary Glands | 0.029 | salivary gland
 Parathyroid | 0.029 | parathyroid glands
 Interstitium | 0.019 |
 `,
-      },
-      {
-        prompt: "Name a bird",
-        hint: "Wild, tame or extinct.",
-        answers: `
+  },
+  {
+    id: "observatory-3",
+    prompt: "Name a bird",
+    hint: "Wild, tame or extinct.",
+    answers: `
 Eagle | 11.2 | bald eagle, golden eagle | obvious
 Robin | 6.5 | | obvious
 Parrot | 5.6 | | obvious
@@ -2206,18 +1637,12 @@ Rhea | 0.019 |
 Frigatebird | 0.019 |
 Secretary Bird | 0.019 |
 `,
-      },
-    ],
   },
   {
-    id: "toy-factory",
-    name: "The Toy Factory",
-    tagline: "The competition keeps its prototypes in a very good safe.",
-    prompts: [
-      {
-        prompt: "Name a board game",
-        hint: "Classic or modern, played on a table.",
-        answers: `
+    id: "toy-factory-1",
+    prompt: "Name a board game",
+    hint: "Classic or modern, played on a table.",
+    answers: `
 Monopoly | 25.6 | | obvious
 Chess | 11.8 | | obvious
 Scrabble | 7.9 | | obvious
@@ -2282,48 +1707,12 @@ Xiangqi | 0.03 | chinese chess
 Senet | 0.03 |
 Nine Men's Morris | 0.03 | nine mens morris
 `,
-      },
-      {
-        prompt: "Name a Pixar movie",
-        hint: "Feature films from the studio with the lamp.",
-        answers: `
-Toy Story | 21 | | obvious
-Finding Nemo | 13.3 | nemo | obvious
-Cars | 7.6 |
-Up | 6.7 |
-The Incredibles | 6.7 |
-Monsters, Inc. | 6.7 | monsters inc
-Inside Out | 5.7 |
-Coco | 4.8 |
-WALL-E | 3.8 | walle, wall e
-Ratatouille | 3.8 |
-Toy Story 3 | 1.9 |
-Brave | 1.9 |
-Finding Dory | 1.9 | dory
-A Bug's Life | 1.9 | bugs life
-Toy Story 2 | 1.4 |
-Toy Story 4 | 1.4 |
-Monsters University | 0.95 |
-Incredibles 2 | 0.95 | the incredibles 2
-Soul | 0.95 |
-Luca | 0.95 |
-Turning Red | 0.95 |
-Inside Out 2 | 0.95 |
-Cars 2 | 0.57 |
-Elemental | 0.57 |
-Onward | 0.48 |
-The Good Dinosaur | 0.48 |
-Lightyear | 0.48 |
-Cars 3 | 0.38 |
-Toy Story 5 | 0.38 |
-Elio | 0.29 |
-Hoppers | 0.19 |
-`,
-      },
-      {
-        prompt: "Name a farm animal",
-        hint: "Barnyard residents.",
-        answers: `
+  },
+  {
+    id: "toy-factory-3",
+    prompt: "Name a farm animal",
+    hint: "Barnyard residents.",
+    answers: `
 Cow | 25.8 | cattle, bull, calf | obvious
 Pig | 17.8 | hog, piglet, swine | obvious
 Chicken | 13.9 | hen, rooster, chick | obvious
@@ -2360,18 +1749,12 @@ Rat | 0.03 |
 Silkworm | 0.02 |
 Zebu | 0.02 |
 `,
-      },
-    ],
   },
   {
-    id: "bakery",
-    name: "The Bakery Back Room",
-    tagline: "The ovens are cold. The safe is not.",
-    prompts: [
-      {
-        prompt: "Name a dessert",
-        hint: "Something sweet after dinner.",
-        answers: `
+    id: "bakery-1",
+    prompt: "Name a dessert",
+    hint: "Something sweet after dinner.",
+    answers: `
 Cake | 13.3 | chocolate cake, birthday cake | obvious
 Ice Cream | 13.3 | icecream | obvious
 Cookies | 7.8 | cookie
@@ -2448,11 +1831,12 @@ Zeppole | 0.022 |
 Semifreddo | 0.022 |
 Clafoutis | 0.022 |
 `,
-      },
-      {
-        prompt: "Name a type of bread",
-        hint: "Loaves, flatbreads and rolls.",
-        answers: `
+  },
+  {
+    id: "bakery-2",
+    prompt: "Name a type of bread",
+    hint: "Loaves, flatbreads and rolls.",
+    answers: `
 Sourdough | 13.2 | | obvious
 Baguette | 9.9 | | obvious
 White Bread | 7.7 | white
@@ -2513,11 +1897,12 @@ Lefse | 0.022 |
 Johnnycake | 0.022 |
 Simit | 0.022 |
 `,
-      },
-      {
-        prompt: "Name a kitchen utensil",
-        hint: "Things in the drawer, not the appliances.",
-        answers: `
+  },
+  {
+    id: "bakery-3",
+    prompt: "Name a kitchen utensil",
+    hint: "Things in the drawer, not the appliances.",
+    answers: `
 Spoon | 14.6 | | obvious
 Fork | 10.4 | | obvious
 Knife | 10.4 | | obvious
@@ -2580,56 +1965,12 @@ Spider | 0.031 | spider strainer
 Fish Slice | 0.021 |
 Splatter Screen | 0.021 |
 `,
-      },
-    ],
   },
   {
-    id: "stadium",
-    name: "The Stadium Vault",
-    tagline: "Sixty thousand fans and nobody watching the box office.",
-    prompts: [
-      {
-        prompt: "Name an NFL team",
-        hint: "All 32. City or nickname works.",
-        answers: `
-Cowboys | 15.6 | dallas cowboys, dallas | obvious
-Patriots | 8.8 | new england patriots, pats, new england | obvious
-Packers | 7.8 | green bay packers, green bay | obvious
-Steelers | 5.8 | pittsburgh steelers, pittsburgh
-Chiefs | 5.8 | kansas city chiefs, kansas city, kc
-Eagles | 4.9 | philadelphia eagles, philadelphia, philly
-49ers | 4.9 | san francisco 49ers, niners, san francisco, sf
-Bears | 3.9 | chicago bears, chicago
-Giants | 3.4 | new york giants, new york
-Broncos | 2.9 | denver broncos, denver
-Seahawks | 2.9 | seattle seahawks, seattle
-Raiders | 2.9 | las vegas raiders, oakland raiders, las vegas
-Dolphins | 2.4 | miami dolphins, miami
-Ravens | 2.4 | baltimore ravens, baltimore
-Bills | 2.4 | buffalo bills, buffalo
-Lions | 2.4 | detroit lions, detroit
-Vikings | 1.9 | minnesota vikings, minnesota
-Saints | 1.9 | new orleans saints, new orleans
-Rams | 1.9 | los angeles rams, la rams, los angeles
-Jets | 1.9 | new york jets, new york
-Falcons | 1.5 | atlanta falcons, atlanta
-Browns | 1.5 | cleveland browns, cleveland
-Buccaneers | 1.5 | tampa bay buccaneers, bucs, tampa bay
-Commanders | 1.2 | washington commanders, washington
-Bengals | 1.2 | cincinnati bengals, cincinnati
-Colts | 1.2 | indianapolis colts, indianapolis
-Chargers | 0.97 | los angeles chargers, la chargers, san diego chargers, los angeles
-Cardinals | 0.97 | arizona cardinals, arizona
-Panthers | 0.78 | carolina panthers, carolina
-Titans | 0.78 | tennessee titans, tennessee
-Texans | 0.78 | houston texans, houston
-Jaguars | 0.78 | jacksonville jaguars, jags, jacksonville
-`,
-      },
-      {
-        prompt: "Name a sport played with a ball",
-        hint: "Any size of ball, any surface.",
-        answers: `
+    id: "stadium-2",
+    prompt: "Name a sport played with a ball",
+    hint: "Any size of ball, any surface.",
+    answers: `
 Soccer | 16 | football, association football | obvious
 Basketball | 16 | | obvious
 Baseball | 12 | | obvious
@@ -2683,11 +2024,12 @@ Pesapallo | 0.01 |
 Footvolley | 0.01 |
 Kemari | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a martial art",
-        hint: "Fighting styles from anywhere in the world.",
-        answers: `
+  },
+  {
+    id: "stadium-3",
+    prompt: "Name a martial art",
+    hint: "Fighting styles from anywhere in the world.",
+    answers: `
 Karate | 27.9 | | obvious
 Kung Fu | 12.9 | kungfu | obvious
 Taekwondo | 10.7 | tae kwon do | obvious
@@ -2737,18 +2079,12 @@ Glima | 0.011 |
 Bokator | 0.011 |
 Dambe | 0.011 |
 `,
-      },
-    ],
   },
   {
-    id: "greenhouse",
-    name: "The Greenhouse",
-    tagline: "Orchids worth more than cars, and a lock behind the ferns.",
-    prompts: [
-      {
-        prompt: "Name a flower",
-        hint: "Garden, wild or bouquet.",
-        answers: `
+    id: "greenhouse-1",
+    prompt: "Name a flower",
+    hint: "Garden, wild or bouquet.",
+    answers: `
 Rose | 21.6 | | obvious
 Tulip | 9 | | obvious
 Sunflower | 8.1 | sun flower | obvious
@@ -2833,11 +2169,12 @@ Goldenrod | 0.027 |
 Statice | 0.018 |
 Trillium | 0.018 |
 `,
-      },
-      {
-        prompt: "Name a tree",
-        hint: "Any species, any continent.",
-        answers: `
+  },
+  {
+    id: "greenhouse-2",
+    prompt: "Name a tree",
+    hint: "Any species, any continent.",
+    answers: `
 Oak | 21.7 | | obvious
 Maple | 11.8 | | obvious
 Pine | 11.8 | | obvious
@@ -2916,11 +2253,12 @@ Tulip Tree | 0.03 | tulip poplar
 Kapok | 0.02 |
 Ironwood | 0.02 |
 `,
-      },
-      {
-        prompt: "Name an insect",
-        hint: "Six legs only. Spiders and ticks can wait outside.",
-        answers: `
+  },
+  {
+    id: "greenhouse-3",
+    prompt: "Name an insect",
+    hint: "Six legs only. Spiders and ticks can wait outside.",
+    answers: `
 Ant | 14.5 | | obvious
 Bee | 12.4 | honeybee, honey bee | obvious
 Butterfly | 10.4 | | obvious
@@ -2977,18 +2315,12 @@ Sawfly | 0.021 |
 Caddisfly | 0.021 |
 Antlion | 0.021 |
 `,
-      },
-    ],
   },
   {
-    id: "ski-lodge",
-    name: "The Ski Lodge",
-    tagline: "Fresh powder outside, fresh banknotes in the cellar.",
-    prompts: [
-      {
-        prompt: "Name a country in Asia",
-        hint: "Russia, Turkey and the other two-continent countries count.",
-        answers: `
+    id: "ski-lodge-1",
+    prompt: "Name a country in Asia",
+    hint: "Russia, Turkey and the other two-continent countries count.",
+    answers: `
 China | 17 | | obvious
 Japan | 15.1 | | obvious
 India | 11.4 | | obvious
@@ -3040,11 +2372,12 @@ Turkmenistan | 0.14 |
 Timor-Leste | 0.095 | east timor, timor leste
 Cyprus | 0.095 |
 `,
-      },
-      {
-        prompt: "Name an item of clothing",
-        hint: "Anything you'd wear. Shoes and hats count.",
-        answers: `
+  },
+  {
+    id: "ski-lodge-2",
+    prompt: "Name an item of clothing",
+    hint: "Anything you'd wear. Shoes and hats count.",
+    answers: `
 Shirt | 11.5 | | obvious
 Pants | 8.6 | trousers, slacks | obvious
 T-Shirt | 5.7 | t shirt, tee, tshirt
@@ -3138,11 +2471,12 @@ Espadrilles | 0.01 |
 Gaiters | 0.01 |
 Spats | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a kind of weather",
-        hint: "Earthquakes and tsunamis aren't weather.",
-        answers: `
+  },
+  {
+    id: "ski-lodge-3",
+    prompt: "Name a kind of weather",
+    hint: "Earthquakes and tsunamis aren't weather.",
+    answers: `
 Rain | 15.2 | rainy, raining | obvious
 Snow | 13 | snowy, snowing | obvious
 Tornado | 13 | twister | obvious
@@ -3202,18 +2536,12 @@ Fire Whirl | 0.032 | firenado, fire tornado
 Mistral | 0.022 |
 Virga | 0.022 |
 `,
-      },
-    ],
   },
   {
-    id: "concert-hall",
-    name: "The Concert Hall",
-    tagline: "The cannons in the overture cover the sound of the drill.",
-    prompts: [
-      {
-        prompt: "Name a music genre",
-        hint: "Anything with its own section in the record store.",
-        answers: `
+    id: "concert-hall-1",
+    prompt: "Name a music genre",
+    hint: "Anything with its own section in the record store.",
+    answers: `
 Rock | 15.8 | rock and roll, rock n roll | obvious
 Pop | 13.8 | | obvious
 Hip Hop | 9.9 | hip-hop, hiphop | obvious
@@ -3299,11 +2627,12 @@ Fado | 0.02 |
 Klezmer | 0.02 |
 Qawwali | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a classical composer",
-        hint: "Last names work.",
-        answers: `
+  },
+  {
+    id: "concert-hall-2",
+    prompt: "Name a classical composer",
+    hint: "Last names work.",
+    answers: `
 Mozart | 26 | wolfgang amadeus mozart, amadeus | obvious
 Beethoven | 22 | ludwig van beethoven | obvious
 Bach | 12 | johann sebastian bach, js bach | obvious
@@ -3380,11 +2709,12 @@ Albinoni | 0.02 |
 Janacek | 0.01 |
 Lully | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a dance",
-        hint: "Ballroom, street or party floor.",
-        answers: `
+  },
+  {
+    id: "concert-hall-3",
+    prompt: "Name a dance",
+    hint: "Ballroom, street or party floor.",
+    answers: `
 Ballet | 13.3 | | obvious
 Salsa | 10 | | obvious
 Tango | 8.8 | | obvious
@@ -3459,78 +2789,12 @@ Gavotte | 0.022 |
 Polonaise | 0.022 |
 Zouk | 0.022 |
 `,
-      },
-    ],
   },
   {
-    id: "pharaohs-tomb",
-    name: "The Pharaoh's Tomb",
-    tagline: "Booby traps, a sarcophagus and a very modern lock.",
-    prompts: [
-      {
-        prompt: "Name an Egyptian god or goddess",
-        hint: "The gods of ancient Egypt.",
-        answers: `
-Ra | 20.6 | re | obvious
-Anubis | 16.9 | | obvious
-Osiris | 11.2 | | obvious
-Isis | 9.4 | | obvious
-Horus | 8.4 |
-Set | 5.6 | seth
-Thoth | 3.7 |
-Bastet | 3.7 | bast
-Sobek | 1.9 |
-Hathor | 1.9 |
-Amun | 1.9 | amon, amun ra, amen
-Sekhmet | 1.4 |
-Ptah | 0.94 |
-Nut | 0.94 |
-Geb | 0.75 |
-Nephthys | 0.75 |
-Maat | 0.75 | ma'at
-Khonsu | 0.75 |
-Aten | 0.75 |
-Apep | 0.75 | apophis
-Shu | 0.56 |
-Khepri | 0.56 |
-Tefnut | 0.47 |
-Atum | 0.47 |
-Imhotep | 1.9 | | fools-gold
-Bes | 0.37 |
-Taweret | 0.37 |
-Hapi | 0.28 | hapy
-Khnum | 0.28 |
-Ammit | 0.28 | ammut
-Neith | 0.19 |
-Wadjet | 0.19 |
-Mut | 0.19 |
-Nekhbet | 0.094 |
-Min | 0.094 |
-Montu | 0.094 |
-Serket | 0.094 | selket
-Nun | 0.094 |
-Heka | 0.047 |
-Seshat | 0.047 |
-Wepwawet | 0.047 |
-Heqet | 0.028 |
-Meretseger | 0.019 |
-Renenutet | 0.019 |
-Hu | 0.019 |
-Sia | 0.019 |
-Aker | 0.019 |
-Babi | 0.019 |
-Anhur | 0.019 | onuris
-Kek | 0.019 |
-Satis | 0.019 |
-Anuket | 0.019 |
-Sopdet | 0.019 |
-Mafdet | 0.019 |
-`,
-      },
-      {
-        prompt: "Name a desert",
-        hint: "Hot or cold, on any continent.",
-        answers: `
+    id: "pharaohs-tomb-2",
+    prompt: "Name a desert",
+    hint: "Hot or cold, on any continent.",
+    answers: `
 Sahara | 35.2 | | obvious
 Gobi | 11.7 | | obvious
 Mojave | 9.4 | mohave, death valley | obvious
@@ -3582,11 +2846,12 @@ Owyhee | 0.023 |
 Chalbi | 0.012 |
 Ferlo | 0.012 |
 `,
-      },
-      {
-        prompt: "Name a mythical creature",
-        hint: "Legends and folklore from anywhere.",
-        answers: `
+  },
+  {
+    id: "pharaohs-tomb-3",
+    prompt: "Name a mythical creature",
+    hint: "Legends and folklore from anywhere.",
+    answers: `
 Dragon | 18.6 | | obvious
 Unicorn | 14.9 | | obvious
 Phoenix | 7.5 | | obvious
@@ -3674,18 +2939,12 @@ Pooka | 0.019 | puca
 Nue | 0.009 |
 Hodag | 0.009 |
 `,
-      },
-    ],
   },
   {
-    id: "the-mint",
-    name: "The Mint",
-    tagline: "They print it here. You're only borrowing some.",
-    prompts: [
-      {
-        prompt: "Name a currency",
-        hint: "Money from anywhere, past or present.",
-        answers: `
+    id: "the-mint-1",
+    prompt: "Name a currency",
+    hint: "Money from anywhere, past or present.",
+    answers: `
 Dollar | 23.8 | us dollar, usd, american dollar, canadian dollar, australian dollar, buck | obvious
 Euro | 17.3 | eur | obvious
 Pound | 10.8 | pound sterling, british pound, gbp, sterling, quid | obvious
@@ -3770,11 +3029,12 @@ Pa'anga | 0.011 | paanga
 Vatu | 0.011 |
 Kina | 0.011 |
 `,
-      },
-      {
-        prompt: "Name a unit of measurement",
-        hint: "Length, weight, time, energy, anything.",
-        answers: `
+  },
+  {
+    id: "the-mint-2",
+    prompt: "Name a unit of measurement",
+    hint: "Length, weight, time, energy, anything.",
+    answers: `
 Inch | 9.9 | inches | obvious
 Meter | 9.9 | metre, meters, metres | obvious
 Foot | 7.9 | feet | obvious
@@ -3878,48 +3138,12 @@ Cord | 0.02 |
 Torr | 0.02 |
 Microsecond | 0.02 |
 `,
-      },
-      {
-        prompt: "Name a Greek letter",
-        hint: "All 24, alpha to omega.",
-        answers: `
-Alpha | 21.6 | | obvious
-Beta | 9.8 | | obvious
-Omega | 9.8 | | obvious
-Pi | 7.9 | | obvious
-Delta | 6.9 |
-Gamma | 5.9 |
-Sigma | 5.9 |
-Theta | 3.9 |
-Lambda | 3.9 |
-Epsilon | 2.9 |
-Zeta | 2.5 |
-Mu | 2 |
-Omicron | 2 |
-Kappa | 2 |
-Tau | 2 |
-Phi | 2 |
-Psi | 1.5 |
-Rho | 1.5 |
-Chi | 1.5 |
-Eta | 1.2 |
-Iota | 1.2 |
-Nu | 0.79 |
-Xi | 0.79 |
-Upsilon | 0.79 |
-`,
-      },
-    ],
   },
   {
-    id: "the-garage",
-    name: "The Garage",
-    tagline: "A chop shop with a safe under the hydraulic lift.",
-    prompts: [
-      {
-        prompt: "Name a part of a car",
-        hint: "Under the hood or anywhere else.",
-        answers: `
+    id: "the-garage-1",
+    prompt: "Name a part of a car",
+    hint: "Under the hood or anywhere else.",
+    answers: `
 Engine | 14.2 | motor | obvious
 Tires | 10.2 | tire, tyre, tyres | obvious
 Wheel | 8.1 | wheels | obvious
@@ -4008,11 +3232,12 @@ Control Arm | 0.03 |
 Sway Bar | 0.03 |
 Cigarette Lighter | 0.03 |
 `,
-      },
-      {
-        prompt: "Name a hand tool",
-        hint: "Things in the toolbox that don't plug in.",
-        answers: `
+  },
+  {
+    id: "the-garage-2",
+    prompt: "Name a hand tool",
+    hint: "Things in the toolbox that don't plug in.",
+    answers: `
 Hammer | 22.9 | | obvious
 Screwdriver | 18.7 | | obvious
 Wrench | 12.5 | spanner | obvious
@@ -4082,11 +3307,12 @@ Spokeshave | 0.021 |
 Drawknife | 0.021 |
 Feeler Gauge | 0.021 |
 `,
-      },
-      {
-        prompt: "Name a way to get around",
-        hint: "Anything that gets you from A to B.",
-        answers: `
+  },
+  {
+    id: "the-garage-3",
+    prompt: "Name a way to get around",
+    hint: "Anything that gets you from A to B.",
+    answers: `
 Car | 16.8 | automobile | obvious
 Bus | 10.5 | | obvious
 Train | 10.5 | | obvious
@@ -4156,18 +3382,12 @@ Moving Walkway | 0.031 | travelator
 Ox Cart | 0.031 | oxcart
 Paraglider | 0.031 | paragliding
 `,
-      },
-    ],
   },
   {
-    id: "jungle-outpost",
-    name: "The Jungle Outpost",
-    tagline: "A smuggler's airstrip, a rusty hangar and one stubborn lock.",
-    prompts: [
-      {
-        prompt: "Name a snake",
-        hint: "Venomous or harmless.",
-        answers: `
+    id: "jungle-outpost-1",
+    prompt: "Name a snake",
+    hint: "Venomous or harmless.",
+    answers: `
 Python | 16.2 | | obvious
 Cobra | 16.2 | | obvious
 Rattlesnake | 13.9 | rattler | obvious
@@ -4229,11 +3449,12 @@ Habu | 0.023 |
 Sunbeam Snake | 0.012 |
 Wolf Snake | 0.012 |
 `,
-      },
-      {
-        prompt: "Name a primate",
-        hint: "Apes, monkeys and their relatives. Name the kind, not just \"monkey\".",
-        answers: `
+  },
+  {
+    id: "jungle-outpost-2",
+    prompt: "Name a primate",
+    hint: "Apes, monkeys and their relatives. Name the kind, not just \"monkey\".",
+    answers: `
 Gorilla | 21.6 | | obvious
 Chimpanzee | 19.2 | chimp | obvious
 Orangutan | 12 | orang utan, orangutang | obvious
@@ -4276,11 +3497,12 @@ Barbary Macaque | 0.036 | barbary ape
 Guenon | 0.024 |
 Patas Monkey | 0.012 |
 `,
-      },
-      {
-        prompt: "Name a river",
-        hint: "Any river on Earth.",
-        answers: `
+  },
+  {
+    id: "jungle-outpost-3",
+    prompt: "Name a river",
+    hint: "Any river on Earth.",
+    answers: `
 Nile | 18.4 | | obvious
 Amazon | 16.4 | | obvious
 Mississippi | 12.3 | | obvious
@@ -4386,18 +3608,12 @@ Gila | 0.02 |
 Salween | 0.01 |
 Kanawha | 0.01 |
 `,
-      },
-    ],
   },
   {
-    id: "all-night-diner",
-    name: "The All-Night Diner",
-    tagline: "Bottomless coffee and a cash box nobody counts until morning.",
-    prompts: [
-      {
-        prompt: "Name a breakfast food",
-        hint: "Morning plates from anywhere. Drinks don't count.",
-        answers: `
+    id: "all-night-diner-1",
+    prompt: "Name a breakfast food",
+    hint: "Morning plates from anywhere. Drinks don't count.",
+    answers: `
 Pancakes | 14.2 | pancake, hotcakes, flapjacks | obvious
 Eggs | 12.2 | egg, scrambled eggs, fried eggs, boiled eggs | obvious
 Bacon | 10.1 | | obvious
@@ -4472,11 +3688,12 @@ Poha | 0.02 |
 Upma | 0.02 |
 Johnnycake | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a sauce or condiment",
-        hint: "Squeeze it, dip it or pour it.",
-        answers: `
+  },
+  {
+    id: "all-night-diner-2",
+    prompt: "Name a sauce or condiment",
+    hint: "Squeeze it, dip it or pour it.",
+    answers: `
 Ketchup | 23.2 | catsup | obvious
 Mustard | 12.7 | | obvious
 Mayonnaise | 10.5 | mayo | obvious
@@ -4558,11 +3775,12 @@ Zhug | 0.011 | schug
 Comeback Sauce | 0.011 |
 Mumbo Sauce | 0.011 |
 `,
-      },
-      {
-        prompt: "Name a soup",
-        hint: "Any bowl, hot or cold. Stews count.",
-        answers: `
+  },
+  {
+    id: "all-night-diner-3",
+    prompt: "Name a soup",
+    hint: "Any bowl, hot or cold. Stews count.",
+    answers: `
 Chicken Noodle | 23.9 | chicken noodle soup, chicken soup | obvious
 Tomato | 15.2 | tomato soup | obvious
 Minestrone | 5.4 |
@@ -4631,18 +3849,12 @@ Bun Bo Hue | 0.022 |
 Tinola | 0.011 |
 Ajiaco | 0.011 |
 `,
-      },
-    ],
   },
   {
-    id: "arcade",
-    name: "The Arcade",
-    tagline: "Tokens, high scores and a change machine full of quarters.",
-    prompts: [
-      {
-        prompt: "Name a video game console",
-        hint: "Home or handheld, any generation.",
-        answers: `
+    id: "arcade-1",
+    prompt: "Name a video game console",
+    hint: "Home or handheld, any generation.",
+    answers: `
 PlayStation | 14.6 | ps1, playstation 1, psx, ps one | obvious
 Nintendo Switch | 11 | switch | obvious
 Xbox | 11 | original xbox | obvious
@@ -4703,11 +3915,12 @@ Pippin | 0.009 |
 Evercade | 0.009 |
 WonderSwan | 0.009 |
 `,
-      },
-      {
-        prompt: "Name a card game",
-        hint: "Played with a deck, any deck.",
-        answers: `
+  },
+  {
+    id: "arcade-2",
+    prompt: "Name a card game",
+    hint: "Played with a deck, any deck.",
+    answers: `
 Poker | 15.9 | texas holdem, hold em | obvious
 Uno | 13.9 | | obvious
 Solitaire | 9.9 | patience, klondike | obvious
@@ -4789,11 +4002,12 @@ Koi-Koi | 0.01 | koi koi
 Flinch | 0.01 |
 Authors | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a programming language",
-        hint: "Code that runs somewhere. HTML and CSS are welcome too.",
-        answers: `
+  },
+  {
+    id: "arcade-3",
+    prompt: "Name a programming language",
+    hint: "Code that runs somewhere. HTML and CSS are welcome too.",
+    answers: `
 Python | 21.5 | | obvious
 JavaScript | 15.6 | js | obvious
 Java | 11.7 | | obvious
@@ -4862,18 +4076,12 @@ Whitespace | 0.01 |
 Befunge | 0.01 |
 Carbon | 0.01 |
 `,
-      },
-    ],
   },
   {
-    id: "lighthouse",
-    name: "The Lighthouse",
-    tagline: "The keeper sleeps at noon. The lens hides a lockbox.",
-    prompts: [
-      {
-        prompt: "Name an ocean or sea",
-        hint: "Oceans, seas, gulfs and bays.",
-        answers: `
+    id: "lighthouse-1",
+    prompt: "Name an ocean or sea",
+    hint: "Oceans, seas, gulfs and bays.",
+    answers: `
 Pacific | 21.3 | | obvious
 Atlantic | 17.4 | | obvious
 Indian | 9.7 | | obvious
@@ -4953,11 +4161,12 @@ Great Australian Bight | 0.019 |
 Molucca Sea | 0.01 |
 Alboran Sea | 0.01 |
 `,
-      },
-      {
-        prompt: "Name an island",
-        hint: "Any island on Earth. Continents don't count.",
-        answers: `
+  },
+  {
+    id: "lighthouse-2",
+    prompt: "Name an island",
+    hint: "Any island on Earth. Continents don't count.",
+    answers: `
 Hawaii | 15.4 | big island | obvious
 Greenland | 7.7 | | obvious
 Iceland | 5.8 | | obvious
@@ -5087,11 +4296,12 @@ Lord Howe | 0.019 |
 Rottnest | 0.019 |
 Wrangel Island | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a fish",
-        hint: "Fresh water, salt water or dinner plate.",
-        answers: `
+  },
+  {
+    id: "lighthouse-3",
+    prompt: "Name a fish",
+    hint: "Fresh water, salt water or dinner plate.",
+    answers: `
 Salmon | 13.5 | | obvious
 Tuna | 9.6 | | obvious
 Goldfish | 7.7 | gold fish | obvious
@@ -5202,18 +4412,12 @@ Zander | 0.01 |
 Bowfin | 0.01 |
 Gulper Eel | 0.01 |
 `,
-      },
-    ],
   },
   {
-    id: "royal-library",
-    name: "The Royal Library",
-    tagline: "First editions, silent reading rooms and a safe behind the encyclopedias.",
-    prompts: [
-      {
-        prompt: "Name a fairy tale",
-        hint: "Classic stories from any teller.",
-        answers: `
+    id: "royal-library-1",
+    prompt: "Name a fairy tale",
+    hint: "Classic stories from any teller.",
+    answers: `
 Cinderella | 16.4 | | obvious
 Snow White | 11 | | obvious
 Little Red Riding Hood | 9.1 | red riding hood | obvious
@@ -5277,76 +4481,12 @@ Diamonds and Toads | 0.009 |
 Tom Tit Tot | 0.009 |
 Molly Whuppie | 0.009 |
 `,
-      },
-      {
-        prompt: "Name a Norse god or giant",
-        hint: "Gods, goddesses and giants of Norse myth.",
-        answers: `
-Thor | 30.4 | | obvious
-Odin | 22.3 | woden, wotan | obvious
-Loki | 20.3 | | obvious
-Freya | 5.1 | freyja
-Frigg | 4.1 | frigga
-Baldur | 3 | balder, baldr
-Heimdall | 3 | heimdallr
-Tyr | 2 |
-Hel | 2 | hela
-Freyr | 1 | frey
-Njord | 0.61 | njordr
-Sif | 0.61 |
-Ymir | 0.61 |
-Bragi | 0.41 |
-Idun | 0.41 | idunn
-Mimir | 0.41 |
-Hodr | 0.3 | hod, hoder
-Vidar | 0.3 |
-Skadi | 0.3 |
-Surtr | 0.3 | surt
-Vali | 0.2 |
-Ullr | 0.2 | ull
-Aegir | 0.2 |
-Forseti | 0.15 |
-Ran | 0.15 |
-Angrboda | 0.1 |
-Jord | 0.1 | jorth
-Sol | 0.1 | sunna
-Mani | 0.1 |
-Magni | 0.1 |
-Sigyn | 0.1 |
-Nott | 0.051 |
-Dagr | 0.051 |
-Eir | 0.051 |
-Gefjon | 0.051 | gefion
-Hermod | 0.051 | hermodr
-Modi | 0.051 |
-Kvasir | 0.051 |
-Vili | 0.051 |
-Laufey | 0.051 |
-Nanna | 0.051 |
-Thrud | 0.03 |
-Hoenir | 0.03 |
-Ve | 0.03 |
-Gerd | 0.03 | gerdr
-Thrym | 0.03 |
-Saga | 0.03 |
-Lodur | 0.02 |
-Buri | 0.02 |
-Bor | 0.02 |
-Utgarda-Loki | 0.02 | utgarda loki, utgard loki
-Thiazi | 0.02 |
-Fulla | 0.02 |
-Urd | 0.02 |
-Bestla | 0.01 |
-Hrungnir | 0.01 |
-Verdandi | 0.01 |
-Skuld | 0.01 |
-Snotra | 0.01 |
-`,
-      },
-      {
-        prompt: "Name a famous scientist",
-        hint: "Any field, any century. Last names work.",
-        answers: `
+  },
+  {
+    id: "royal-library-3",
+    prompt: "Name a famous scientist",
+    hint: "Any field, any century. Last names work.",
+    answers: `
 Einstein | 25.3 | albert einstein | obvious
 Newton | 15.6 | isaac newton | obvious
 Darwin | 5.8 | charles darwin
@@ -5447,18 +4587,12 @@ Lyell | 0.019 |
 Yukawa | 0.01 |
 Tu Youyou | 0.01 |
 `,
-      },
-    ],
   },
   {
-    id: "pasta-house",
-    name: "The Pasta House",
-    tagline: "The chef's secret recipe is in the safe. So is the cash.",
-    prompts: [
-      {
-        prompt: "Name a pasta shape",
-        hint: "Long, short, stuffed or tiny.",
-        answers: `
+    id: "pasta-house-1",
+    prompt: "Name a pasta shape",
+    hint: "Long, short, stuffed or tiny.",
+    answers: `
 Spaghetti | 21.6 | | obvious
 Penne | 11.8 | | obvious
 Macaroni | 9.8 | mac, elbow, elbows, elbow macaroni | obvious
@@ -5520,11 +4654,12 @@ Sacchettini | 0.01 |
 Calamarata | 0.01 |
 Bavette | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a nut",
-        hint: "If it's sold as a nut, it counts.",
-        answers: `
+  },
+  {
+    id: "pasta-house-2",
+    prompt: "Name a nut",
+    hint: "If it's sold as a nut, it counts.",
+    answers: `
 Peanut | 21.9 | peanuts, groundnut, monkey nut | obvious
 Almond | 17.5 | | obvious
 Cashew | 13.1 | | obvious
@@ -5552,11 +4687,12 @@ Baru | 0.011 |
 Mongongo | 0.011 |
 Bunya Nut | 0.011 | bunya
 `,
-      },
-      {
-        prompt: "Name an ice cream flavor",
-        hint: "Any scoop in any shop.",
-        answers: `
+  },
+  {
+    id: "pasta-house-3",
+    prompt: "Name an ice cream flavor",
+    hint: "Any scoop in any shop.",
+    answers: `
 Chocolate | 20.4 | | obvious
 Vanilla | 18.4 | | obvious
 Strawberry | 12.2 | | obvious
@@ -5630,18 +4766,12 @@ Grape-Nuts | 0.02 | grape nuts
 Tiger Tail | 0.02 |
 Saffron | 0.02 |
 `,
-      },
-    ],
   },
   {
-    id: "ranch",
-    name: "The Ranch",
-    tagline: "Cattle barons don't trust banks. Lucky you.",
-    prompts: [
-      {
-        prompt: "Name a cat breed",
-        hint: "Pedigree cats only. Tabby is a coat pattern.",
-        answers: `
+    id: "ranch-1",
+    prompt: "Name a cat breed",
+    hint: "Pedigree cats only. Tabby is a coat pattern.",
+    answers: `
 Siamese | 19.2 | | obvious
 Persian | 15 | | obvious
 Maine Coon | 10.7 | | obvious
@@ -5706,11 +4836,12 @@ Serengeti | 0.011 |
 Highlander | 0.011 |
 York Chocolate | 0.011 |
 `,
-      },
-      {
-        prompt: "Name a rodent",
-        hint: "Gnawers great and small. Rabbits aren't rodents.",
-        answers: `
+  },
+  {
+    id: "ranch-2",
+    prompt: "Name a rodent",
+    hint: "Gnawers great and small. Rabbits aren't rodents.",
+    answers: `
 Mouse | 17.9 | mice | obvious
 Rat | 15.9 | | obvious
 Squirrel | 11.9 | grey squirrel, gray squirrel | obvious
@@ -5757,11 +4888,12 @@ Gundi | 0.01 |
 Dassie Rat | 0.01 |
 Jird | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a part of the body",
-        hint: "Anything on the outside you could point to.",
-        answers: `
+  },
+  {
+    id: "ranch-3",
+    prompt: "Name a part of the body",
+    hint: "Anything on the outside you could point to.",
+    answers: `
 Hand | 8.9 | hands | obvious
 Head | 8 | | obvious
 Arm | 8 | arms | obvious
@@ -5837,87 +4969,12 @@ Sideburns | 0.018 |
 Glabella | 0.018 |
 Lunula | 0.009 |
 `,
-      },
-    ],
   },
   {
-    id: "ranger-station",
-    name: "The Ranger Station",
-    tagline: "Park fees, lost-and-found and a strongbox under the map table.",
-    prompts: [
-      {
-        prompt: "Name a US national park",
-        hint: "All 63 of them. Leave off \"National Park\".",
-        answers: `
-Yellowstone | 23.3 | | obvious
-Yosemite | 14.3 | | obvious
-Grand Canyon | 12.5 | | obvious
-Zion | 4.5 |
-Glacier | 3.6 |
-Everglades | 3.6 |
-Grand Teton | 2.7 | tetons, teton
-Great Smoky Mountains | 2.7 | smoky mountains, smokies, great smokies
-Arches | 2.2 |
-Joshua Tree | 2.2 |
-Rocky Mountain | 1.8 | rocky mountains, rockies
-Acadia | 1.8 |
-Bryce Canyon | 1.8 | bryce
-Death Valley | 1.8 |
-Sequoia | 1.3 |
-Redwood | 1.3 | redwoods
-Denali | 1.3 |
-Olympic | 0.9 |
-Mount Rainier | 0.9 | rainier, mt rainier
-Badlands | 0.9 |
-Shenandoah | 0.9 |
-Big Bend | 0.9 |
-Crater Lake | 0.9 |
-Mammoth Cave | 0.9 |
-Hot Springs | 0.54 |
-Mesa Verde | 0.54 |
-Canyonlands | 0.54 |
-Carlsbad Caverns | 0.54 | carlsbad
-Saguaro | 0.45 |
-Petrified Forest | 0.45 |
-Capitol Reef | 0.36 |
-White Sands | 0.36 |
-Glacier Bay | 0.36 |
-Hawaii Volcanoes | 0.36 | volcanoes, hawaii volcanoes
-Kings Canyon | 0.36 |
-Gateway Arch | 1.8 | | fools-gold
-Haleakala | 0.27 |
-Great Sand Dunes | 0.27 | sand dunes
-Biscayne | 0.27 |
-Channel Islands | 0.27 |
-Indiana Dunes | 0.27 |
-New River Gorge | 0.27 | new river
-Theodore Roosevelt | 0.27 | teddy roosevelt
-Lassen Volcanic | 0.18 | lassen
-Wind Cave | 0.18 |
-Cuyahoga Valley | 0.18 | cuyahoga
-North Cascades | 0.18 |
-Isle Royale | 0.13 |
-Voyageurs | 0.13 |
-Great Basin | 0.13 |
-Pinnacles | 0.13 |
-Black Canyon of the Gunnison | 0.13 | black canyon, gunnison
-Dry Tortugas | 0.13 | tortugas
-Kenai Fjords | 0.13 | kenai
-Katmai | 0.13 |
-Congaree | 0.09 |
-Guadalupe Mountains | 0.09 | guadalupe
-Wrangell-St. Elias | 0.072 | wrangell st elias, wrangell
-Gates of the Arctic | 0.072 |
-Virgin Islands | 0.072 |
-Lake Clark | 0.045 |
-American Samoa | 0.045 |
-Kobuk Valley | 0.027 | kobuk
-`,
-      },
-      {
-        prompt: "Name a berry",
-        hint: "Real berries, or anything sold as one.",
-        answers: `
+    id: "ranger-station-2",
+    prompt: "Name a berry",
+    hint: "Real berries, or anything sold as one.",
+    answers: `
 Strawberry | 22.1 | | obvious
 Blueberry | 20.1 | | obvious
 Raspberry | 16.1 | | obvious
@@ -5967,11 +5024,12 @@ Maqui | 0.01 |
 Jabuticaba | 0.01 |
 Salal | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a fabric",
-        hint: "Woven, knitted or synthetic.",
-        answers: `
+  },
+  {
+    id: "ranger-station-3",
+    prompt: "Name a fabric",
+    hint: "Woven, knitted or synthetic.",
+    answers: `
 Cotton | 22.6 | | obvious
 Silk | 12.2 | | obvious
 Wool | 8.7 | | obvious
@@ -6061,18 +5119,12 @@ Buckram | 0.009 |
 Ikat | 0.009 |
 Raffia | 0.009 |
 `,
-      },
-    ],
   },
   {
-    id: "fashion-house",
-    name: "The Fashion House",
-    tagline: "Runway week. Nobody's watching the vault on the fourth floor.",
-    prompts: [
-      {
-        prompt: "Name a kind of hat",
-        hint: "Anything you wear on your head.",
-        answers: `
+    id: "fashion-house-1",
+    prompt: "Name a kind of hat",
+    hint: "Anything you wear on your head.",
+    answers: `
 Baseball Cap | 18.2 | cap, ball cap | obvious
 Beanie | 13.7 | tuque, toque, toboggan | obvious
 Cowboy Hat | 11.4 | stetson | obvious
@@ -6140,11 +5192,12 @@ Glengarry | 0.011 |
 Zucchetto | 0.011 |
 Gat | 0.011 |
 `,
-      },
-      {
-        prompt: "Name a piece of furniture",
-        hint: "Anything in a furnished room.",
-        answers: `
+  },
+  {
+    id: "fashion-house-2",
+    prompt: "Name a piece of furniture",
+    hint: "Anything in a furnished room.",
+    answers: `
 Chair | 16.2 | | obvious
 Table | 14.2 | | obvious
 Couch | 10.1 | sofa | obvious
@@ -6217,11 +5270,12 @@ Etagere | 0.02 |
 Kotatsu | 0.02 |
 Tansu | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a holiday",
-        hint: "Days people celebrate, anywhere in the world.",
-        answers: `
+  },
+  {
+    id: "fashion-house-3",
+    prompt: "Name a holiday",
+    hint: "Days people celebrate, anywhere in the world.",
+    answers: `
 Christmas | 23.5 | xmas | obvious
 Halloween | 11.7 | | obvious
 Thanksgiving | 9.8 | | obvious
@@ -6306,18 +5360,12 @@ Lohri | 0.01 |
 Hina Matsuri | 0.01 |
 Waitangi Day | 0.01 |
 `,
-      },
-    ],
   },
   {
-    id: "coffee-shop",
-    name: "The Coffee Shop",
-    tagline: "The barista is in on it. The espresso machine is not.",
-    prompts: [
-      {
-        prompt: "Name a coffee drink",
-        hint: "Hot or iced, from any café.",
-        answers: `
+    id: "coffee-shop-1",
+    prompt: "Name a coffee drink",
+    hint: "Hot or iced, from any café.",
+    answers: `
 Latte | 18.4 | caffe latte, vanilla latte, caramel latte, iced latte | obvious
 Cappuccino | 16.4 | | obvious
 Espresso | 14.3 | | obvious
@@ -6366,11 +5414,12 @@ Eiskaffee | 0.02 |
 Yuanyang | 0.02 |
 Mazagran | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a fast food chain",
-        hint: "Burgers, chicken, tacos, subs or pizza.",
-        answers: `
+  },
+  {
+    id: "coffee-shop-2",
+    prompt: "Name a fast food chain",
+    hint: "Burgers, chicken, tacos, subs or pizza.",
+    answers: `
 McDonald's | 23.3 | mcdonalds, mcd, maccas, mickey ds | obvious
 Burger King | 9 | bk | obvious
 Wendy's | 6.3 | wendys
@@ -6451,11 +5500,12 @@ Taco Cabana | 0.018 |
 Torchy's | 0.018 | torchys
 Lotteria | 0.009 |
 `,
-      },
-      {
-        prompt: "Name a candy bar",
-        hint: "Chocolate bars and candy bars, any brand.",
-        answers: `
+  },
+  {
+    id: "coffee-shop-3",
+    prompt: "Name a candy bar",
+    hint: "Chocolate bars and candy bars, any brand.",
+    answers: `
 Snickers | 24.9 | | obvious
 Kit Kat | 15.9 | kitkat | obvious
 Hershey's | 9.1 | hersheys, hershey bar, hershey
@@ -6526,88 +5576,12 @@ Idaho Spud | 0.011 |
 Sky Bar | 0.011 |
 Mallo Cup | 0.011 |
 `,
-      },
-    ],
   },
   {
-    id: "olympic-village",
-    name: "The Olympic Village",
-    tagline: "Every athlete is at the closing ceremony. The safe stayed home.",
-    prompts: [
-      {
-        prompt: "Name a city that has hosted the Olympics",
-        hint: "Summer or Winter Games, past or already chosen.",
-        answers: `
-London | 13.8 | | obvious
-Paris | 11.8 | | obvious
-Tokyo | 9.8 | | obvious
-Beijing | 8.8 | | obvious
-Los Angeles | 7.9 | la
-Athens | 6.9 |
-Rio de Janeiro | 5.9 | rio
-Sydney | 4.9 |
-Atlanta | 3.9 |
-Barcelona | 2.9 |
-Moscow | 2 |
-Berlin | 2 |
-Rome | 1.5 |
-Seoul | 1.5 |
-Munich | 1.5 |
-Salt Lake City | 1.5 | salt lake
-Vancouver | 1.5 |
-Sochi | 1.5 |
-Mexico City | 1.2 |
-Montreal | 1.2 |
-Pyeongchang | 0.98 |
-Lake Placid | 0.79 |
-Calgary | 0.59 |
-Milan | 0.59 | milano, milan cortina
-Nagano | 0.49 |
-Turin | 0.49 | torino
-Brisbane | 0.49 |
-Lillehammer | 0.39 |
-Sarajevo | 0.39 |
-Amsterdam | 0.39 |
-Melbourne | 0.39 |
-Innsbruck | 0.29 |
-Stockholm | 0.29 |
-Sapporo | 0.2 |
-Oslo | 0.2 |
-Helsinki | 0.2 |
-St. Louis | 0.2 | saint louis, st louis
-Grenoble | 0.15 |
-Cortina d'Ampezzo | 0.15 | cortina
-St. Moritz | 0.15 | st moritz, saint moritz
-Albertville | 0.098 |
-Squaw Valley | 0.098 | palisades tahoe
-Chamonix | 0.098 |
-Antwerp | 0.098 |
-Garmisch-Partenkirchen | 0.049 | garmisch
-`,
-      },
-      {
-        prompt: "Name a Canadian province or territory",
-        hint: "All 13. Postal abbreviations work.",
-        answers: `
-Ontario | 22.1 | on | obvious
-Quebec | 18.1 | qc | obvious
-British Columbia | 14.1 | bc | obvious
-Alberta | 12.1 | ab | obvious
-Nova Scotia | 7 | ns
-Manitoba | 6 | mb
-Saskatchewan | 5 | sk
-Newfoundland and Labrador | 4 | newfoundland, labrador, nl
-New Brunswick | 3 | nb
-Prince Edward Island | 3 | pei, pe
-Yukon | 2.5 | yt
-Nunavut | 1.5 | nu
-Northwest Territories | 1.5 | nwt, nt
-`,
-      },
-      {
-        prompt: "Name an emotion",
-        hint: "Anything you can feel.",
-        answers: `
+    id: "olympic-village-3",
+    prompt: "Name an emotion",
+    hint: "Anything you can feel.",
+    answers: `
 Happy | 16.7 | happiness | obvious
 Sad | 14.6 | sadness | obvious
 Angry | 12.5 | anger, mad | obvious
@@ -6697,94 +5671,12 @@ Exasperated | 0.021 |
 Fernweh | 0.01 |
 Indignant | 0.01 |
 `,
-      },
-    ],
   },
   {
-    id: "space-program",
-    name: "The Space Program",
-    tagline: "Mission control is busy. The payroll safe is not.",
-    prompts: [
-      {
-        prompt: "Name a moon in the solar system",
-        hint: "Any planet's moons. Ours counts.",
-        answers: `
-The Moon | 28.7 | moon, luna, earths moon | obvious
-Europa | 11 | | obvious
-Titan | 11 | | obvious
-Io | 7.7 |
-Ganymede | 7.7 |
-Callisto | 4.4 |
-Phobos | 4.4 |
-Deimos | 3.3 |
-Enceladus | 3.3 |
-Triton | 3.3 |
-Charon | 2.8 |
-Oberon | 1.1 |
-Titania | 1.1 |
-Miranda | 1.1 |
-Mimas | 1.1 |
-Ariel | 0.88 |
-Rhea | 0.88 |
-Iapetus | 0.88 |
-Dione | 0.55 |
-Tethys | 0.55 |
-Umbriel | 0.44 |
-Hyperion | 0.44 |
-Phoebe | 0.44 |
-Pandora | 0.44 |
-Janus | 0.22 |
-Amalthea | 0.22 |
-Nereid | 0.22 |
-Prometheus | 0.17 |
-Epimetheus | 0.11 |
-Atlas | 0.11 |
-Pan | 0.11 |
-Proteus | 0.11 |
-Puck | 0.11 |
-Himalia | 0.055 |
-Thebe | 0.055 |
-Nix | 0.055 |
-Hydra | 0.055 |
-Daphnis | 0.033 |
-Metis | 0.033 |
-Cordelia | 0.033 |
-Ophelia | 0.033 |
-Juliet | 0.033 |
-Caliban | 0.033 |
-Kerberos | 0.033 |
-Styx | 0.033 |
-Dysnomia | 0.033 |
-Adrastea | 0.022 |
-Elara | 0.022 |
-Larissa | 0.022 |
-Naiad | 0.022 |
-Thalassa | 0.022 |
-Despina | 0.022 |
-Galatea | 0.022 |
-Belinda | 0.022 |
-Portia | 0.022 |
-Desdemona | 0.022 |
-Sycorax | 0.022 |
-Dactyl | 0.022 |
-Carme | 0.011 |
-Ananke | 0.011 |
-Pasiphae | 0.011 |
-Sinope | 0.011 |
-Leda | 0.011 |
-Rosalind | 0.011 |
-Cressida | 0.011 |
-Bianca | 0.011 |
-Hi'iaka | 0.011 | hiiaka
-Namaka | 0.011 |
-Vanth | 0.011 |
-Weywot | 0.011 |
-`,
-      },
-      {
-        prompt: "Name an airline",
-        hint: "Any carrier, past or present.",
-        answers: `
+    id: "space-program-2",
+    prompt: "Name an airline",
+    hint: "Any carrier, past or present.",
+    answers: `
 Delta | 16.2 | delta air lines | obvious
 American Airlines | 12.1 | american, aa | obvious
 United | 12.1 | united airlines | obvious
@@ -6879,11 +5771,12 @@ Horizon | 0.02 |
 People Express | 0.02 |
 Oman Air | 0.01 |
 `,
-      },
-      {
-        prompt: "Name a part of a computer",
-        hint: "Inside the case or plugged into it.",
-        answers: `
+  },
+  {
+    id: "space-program-3",
+    prompt: "Name a part of a computer",
+    hint: "Inside the case or plugged into it.",
+    answers: `
 CPU | 15.6 | processor, central processing unit | obvious
 Keyboard | 11.1 | | obvious
 Mouse | 11.1 | | obvious
@@ -6955,208 +5848,2236 @@ Southbridge | 0.011 |
 ALU | 0.011 |
 Register | 0.011 |
 `,
-      },
-    ],
   },
   {
-    id: "orchard",
-    name: "The Orchard",
-    tagline: "Harvest money goes in a tin under the cider press.",
-    prompts: [
-      {
-        prompt: "Name a Disney animated movie",
-        hint: "Walt Disney Animation Studios only, so no Pixar.",
-        answers: `
-Frozen | 11.7 | | obvious
-The Lion King | 11.7 | | obvious
-Aladdin | 5.8 |
-Moana | 5.8 |
-Beauty and the Beast | 5 |
-The Little Mermaid | 5 |
-Cinderella | 4.2 |
-Snow White and the Seven Dwarfs | 3.3 | snow white
-Tangled | 3.3 |
-Encanto | 3.3 |
-Zootopia | 2.5 | zootropolis
-Mulan | 2.5 |
-Lilo & Stitch | 2.5 | lilo and stitch, stitch
-Bambi | 2.1 |
-Dumbo | 1.7 |
-Pinocchio | 1.7 |
-The Jungle Book | 1.7 |
-Big Hero 6 | 1.7 | big hero six
-Wreck-It Ralph | 1.7 | wreck it ralph
-Frozen II | 1.7 | frozen 2
-Peter Pan | 1.3 |
-Sleeping Beauty | 1.3 |
-Hercules | 1.3 |
-Tarzan | 1.3 |
-The Princess and the Frog | 1.3 |
-Pocahontas | 1 |
-Alice in Wonderland | 1 |
-One Hundred and One Dalmatians | 1 | 101 dalmatians
-Robin Hood | 0.83 |
-Lady and the Tramp | 0.83 |
-The Emperor's New Groove | 0.83 | emperors new groove
-Fantasia | 0.83 |
-Moana 2 | 0.83 |
-The Hunchback of Notre Dame | 0.67 | hunchback
-Zootopia 2 | 0.67 | zootropolis 2
-Raya and the Last Dragon | 0.67 | raya
-Bolt | 0.5 |
-The Aristocats | 0.5 |
-The Fox and the Hound | 0.5 |
-Ralph Breaks the Internet | 0.42 | wreck it ralph 2
-Wish | 0.42 |
-Brother Bear | 0.42 |
-Treasure Planet | 0.33 |
-Atlantis: The Lost Empire | 0.33 | atlantis
-The Sword in the Stone | 0.33 |
-Winnie the Pooh | 0.33 | the many adventures of winnie the pooh
-Chicken Little | 0.25 |
-Meet the Robinsons | 0.25 |
-The Rescuers | 0.25 |
-Dinosaur | 0.13 |
-The Black Cauldron | 0.13 |
-The Great Mouse Detective | 0.13 |
-Oliver & Company | 0.13 | oliver and company
-Home on the Range | 0.083 |
-Strange World | 0.083 |
-The Rescuers Down Under | 0.083 |
-Fantasia 2000 | 0.083 |
-The Three Caballeros | 0.042 |
-Saludos Amigos | 0.025 |
-The Adventures of Ichabod and Mr. Toad | 0.025 | ichabod and mr toad
-Make Mine Music | 0.017 |
-Fun and Fancy Free | 0.017 |
-Melody Time | 0.017 |
+    id: "country-s",
+    prompt: "Name a country that starts with S",
+    hint: "Any country that begins with S.",
+    startsWith: "S",
+    answers: `
+Spain | 21.7 | | obvious
+Sweden | 13.8 | | obvious
+Switzerland | 9.9 | | obvious
+South Africa | 7.9 |
+Saudi Arabia | 5.9 |
+Singapore | 4.9 |
+South Korea | 4.9 | korea
+Scotland | 4 |
+Serbia | 3 |
+Syria | 3 |
+Sri Lanka | 3 |
+Somalia | 2.5 |
+Sudan | 2 |
+Senegal | 2 |
+Slovakia | 2 |
+Slovenia | 2 |
+Samoa | 0.99 |
+San Marino | 0.99 |
+Seychelles | 0.99 |
+Sierra Leone | 0.99 |
+South Sudan | 0.99 |
+Suriname | 0.79 |
+Solomon Islands | 0.59 |
+Swaziland | 0.4 |
+Saint Lucia | 0.4 | st lucia
+Sao Tome and Principe | 0.2 | sao tome
+Saint Kitts and Nevis | 0.2 | st kitts and nevis, st kitts, saint kitts
+Saint Vincent and the Grenadines | 0.15 | st vincent and the grenadines, saint vincent, st vincent
 `,
-      },
-      {
-        prompt: "Name a US state capital",
-        hint: "All 50 state capitals.",
-        answers: `
-Sacramento | 9 | | obvious
-Austin | 7.9 | | obvious
-Boston | 6.8 | | obvious
-Denver | 5.6 |
-Atlanta | 5.6 |
-Phoenix | 4.5 |
-Nashville | 4.5 |
-Honolulu | 3.4 |
-Albany | 3.4 |
-Tallahassee | 3.4 |
-Springfield | 3.4 |
-Columbus | 2.8 |
-Salt Lake City | 2.8 | salt lake
-Indianapolis | 2.3 |
-Lansing | 1.7 |
-Harrisburg | 1.7 |
-Richmond | 1.7 |
-Raleigh | 1.7 |
-Annapolis | 1.4 |
-Trenton | 1.4 |
-Hartford | 1.4 |
-Providence | 1.4 |
-Santa Fe | 1.4 |
-Olympia | 1.1 |
-Salem | 1.1 |
-Juneau | 1.1 |
+  },
+  {
+    id: "country-m",
+    prompt: "Name a country that starts with M",
+    hint: "Any country that begins with M.",
+    startsWith: "M",
+    answers: `
+Mexico | 29.5 | | obvious
+Morocco | 9.5 | | obvious
+Madagascar | 8.4 |
+Malaysia | 7.4 |
+Mongolia | 6.3 |
+Monaco | 5.3 |
+Maldives | 5.3 |
+Mali | 4.2 |
+Malta | 4.2 |
+Mozambique | 3.2 |
+Myanmar | 3.2 |
+Montenegro | 2.6 |
+Moldova | 2.1 |
+Mauritius | 2.1 |
+Malawi | 2.1 |
+Mauritania | 1.6 |
+Macedonia | 1.6 |
+Micronesia | 0.84 |
+Marshall Islands | 0.63 |
+`,
+  },
+  {
+    id: "country-b",
+    prompt: "Name a country that starts with B",
+    hint: "Any country that begins with B.",
+    startsWith: "B",
+    answers: `
+Brazil | 32.4 | | obvious
+Belgium | 13 | | obvious
+Bolivia | 6.5 |
+Bulgaria | 6.5 |
+Bangladesh | 5.4 |
+The Bahamas | 5.4 | bahama
+Barbados | 4.3 |
+Bhutan | 3.2 |
+Belarus | 3.2 |
+Botswana | 3.2 |
+Bosnia and Herzegovina | 3.2 | bosnia, bosnia herzegovina
+Belize | 2.7 |
+Bahrain | 2.7 |
+Brunei | 2.2 |
+Burkina Faso | 1.6 |
+Burundi | 1.6 |
+Benin | 1.6 |
+Burma | 1.1 |
+`,
+  },
+  {
+    id: "animal-b",
+    prompt: "Name an animal that starts with B",
+    hint: "Any animal that begins with B.",
+    startsWith: "B",
+    answers: `
+Bear | 16.5 | | obvious
+Bee | 8.3 | honeybee, honey bee | obvious
+Butterfly | 7.1 | | obvious
+Bat | 7.1 |
+Buffalo | 4.7 |
+Beaver | 4.7 |
+Bison | 3.5 |
+Badger | 3.5 |
+Baboon | 3.5 |
+Blue Whale | 3 |
+Bobcat | 2.4 |
+Bull | 2.4 |
+Beetle | 2.4 |
+Bird | 2.4 |
+Bunny | 1.8 |
+Bald Eagle | 1.8 |
+Black Bear | 1.2 |
+Brown Bear | 1.2 |
+Barracuda | 1.2 |
+Black Widow | 1.2 |
+Boar | 1.2 | wild boar
+Beagle | 1.2 |
+Bulldog | 0.94 |
+Bumblebee | 0.94 | bumble bee
+Bullfrog | 0.71 |
+Blue Jay | 0.71 | bluejay
+Boa Constrictor | 0.71 | boa
+Beluga | 0.71 | beluga whale
+Bengal Tiger | 0.59 |
+Black Panther | 0.59 |
+Bottlenose Dolphin | 0.47 |
+Bluebird | 0.47 |
+Blackbird | 0.47 |
+Barn Owl | 0.47 |
+Buzzard | 0.47 |
+Bearded Dragon | 0.47 |
+Black Mamba | 0.47 |
+Bonobo | 0.47 |
+Budgie | 0.47 | budgerigar, parakeet
+Bed Bug | 0.35 | bedbug
+Basset Hound | 0.35 |
+Boxer | 0.35 |
+Border Collie | 0.35 |
+Bighorn Sheep | 0.35 | bighorn
+Bull Shark | 0.35 |
+Bass | 0.35 |
+Betta Fish | 0.35 | betta, siamese fighting fish
+Blobfish | 0.35 |
+Bactrian Camel | 0.24 |
+Bandicoot | 0.24 |
+Barnacle | 0.24 |
+Basking Shark | 0.24 |
+Bluefin Tuna | 0.24 |
+Box Jellyfish | 0.24 |
+Box Turtle | 0.24 |
+Black Rhino | 0.24 | black rhinoceros
+Blue Tang | 0.24 |
+Bush Baby | 0.24 | galago
+Blue-Footed Booby | 0.24 | booby, blue footed booby
+Bloodhound | 0.24 |
+Bichon Frise | 0.12 | bichon
+Bernese Mountain Dog | 0.12 | bernese
+Burro | 0.12 |
+Bobwhite | 0.12 | bobwhite quail
+Bowhead Whale | 0.12 |
+Bluegill | 0.12 |
+Blue-Ringed Octopus | 0.12 | blue ringed octopus
+Brittle Star | 0.059 |
+Bullfinch | 0.059 |
+Bunting | 0.059 |
+Bowerbird | 0.059 |
+Bittern | 0.059 |
+Binturong | 0.059 | bearcat
+Bilby | 0.059 |
+Bongo | 0.059 |
+Babirusa | 0.035 |
+Banteng | 0.035 |
+Blackbuck | 0.035 |
+Bushbuck | 0.035 |
+Bontebok | 0.024 |
+Bat-Eared Fox | 0.035 | bat eared fox
+Bush Dog | 0.024 |
+Bettong | 0.024 |
+Boll Weevil | 0.035 |
+Botfly | 0.035 |
+Bonefish | 0.024 |
+Bowfin | 0.024 |
+Burbot | 0.024 |
+Bichir | 0.012 |
+Bullsnake | 0.024 |
+Basilisk | 0.035 | basilisk lizard
+Bog Turtle | 0.012 |
+Brolga | 0.012 |
+Bobolink | 0.012 |
+`,
+  },
+  {
+    id: "animal-s",
+    prompt: "Name an animal that starts with S",
+    hint: "Any animal that begins with S.",
+    startsWith: "S",
+    answers: `
+Snake | 9.6 | | obvious
+Shark | 8.7 | | obvious
+Squirrel | 6.8 | | obvious
+Sheep | 5.8 |
+Seal | 4.8 |
+Skunk | 4.8 |
+Spider | 4.8 |
+Sloth | 4.8 |
+Swan | 3.9 |
+Snail | 2.9 |
+Starfish | 2.9 | sea star
+Scorpion | 2.9 |
+Salmon | 1.9 |
+Stingray | 1.9 | sting ray
+Seahorse | 1.9 | sea horse
+Sea Lion | 1.9 |
+Sparrow | 1.9 |
+Stork | 1.4 |
+Snow Leopard | 1.4 |
+Salamander | 1.4 |
+Shrimp | 1.4 |
+Squid | 1.4 |
+Swordfish | 0.96 |
+Seagull | 0.96 | gull, sea gull
+Sea Turtle | 0.96 |
+Sea Otter | 0.96 |
+Starling | 0.77 |
+Shrew | 0.77 |
+Snapping Turtle | 0.77 |
+Sardine | 0.58 |
+Siberian Tiger | 0.58 |
+Sea Urchin | 0.58 | urchin
+Slug | 0.58 |
+Swallow | 0.58 |
+Stallion | 0.48 |
+Springbok | 0.48 |
+Snowy Owl | 0.48 |
+Spider Monkey | 0.48 |
+Sun Bear | 0.39 |
+Stoat | 0.39 |
+Serval | 0.39 |
+Sea Cucumber | 0.39 |
+Stick Insect | 0.39 | stick bug, walking stick
+Sugar Glider | 0.39 |
+Saint Bernard | 0.29 | st bernard
+Sable | 0.29 |
+Scallop | 0.29 |
+Sand Dollar | 0.29 |
+Stag Beetle | 0.29 |
+Stink Bug | 0.29 |
+Shoebill | 0.29 |
+Sturgeon | 0.29 |
+Skink | 0.29 |
+Slow Loris | 0.29 |
+Shih Tzu | 0.19 |
+Siamese Cat | 0.19 | siamese
+Silkworm | 0.19 |
+Silverfish | 0.19 |
+Sandpiper | 0.19 |
+Secretary Bird | 0.19 |
+Spoonbill | 0.19 |
+Scarlet Macaw | 0.19 |
+Sailfish | 0.19 |
+Snapper | 0.19 |
+Sidewinder | 0.19 |
+Squirrel Monkey | 0.19 |
+Sponge | 0.19 |
+Sea Slug | 0.19 |
+Saiga | 0.14 | saiga antelope
+Schnauzer | 0.096 |
+Sea Snake | 0.096 |
+Sea Dragon | 0.096 | leafy sea dragon
+Sea Eagle | 0.096 |
+Sole | 0.096 |
+Skate | 0.096 |
+Swine | 0.096 |
+Sheepdog | 0.096 | old english sheepdog
+Shetland Pony | 0.096 |
+Siamang | 0.048 |
+Sifaka | 0.048 |
+Spotted Owl | 0.048 |
+Spiny Lobster | 0.048 |
+Steenbok | 0.029 |
+Sitatunga | 0.019 |
+Springhare | 0.019 |
+Saola | 0.029 |
+Serow | 0.019 |
+Solenodon | 0.019 |
+Sunfish | 0.048 | ocean sunfish, mola
+Stonefish | 0.048 |
+Shoveler | 0.019 |
+Siskin | 0.019 |
+Shrike | 0.029 |
+`,
+  },
+  {
+    id: "food-p",
+    prompt: "Name a food that starts with P",
+    hint: "Any food or dish that begins with P.",
+    startsWith: "P",
+    answers: `
+Pizza | 24.6 | | obvious
+Pasta | 8.8 | | obvious
+Pancakes | 6.9 | pancake | obvious
+Popcorn | 4.9 |
+Potato | 4.9 |
+Pie | 3.9 |
+Peanut Butter | 2.9 |
+Pepperoni | 2.5 |
+Pretzel | 2.5 |
+Pickle | 2.5 |
+Pineapple | 2 |
+Peach | 2 |
+Pork | 2 |
+Pear | 1.5 |
+Pudding | 1.5 |
+Peas | 1.5 | pea
+Pumpkin | 1.5 |
+Pad Thai | 1.2 |
+Popsicle | 0.98 |
+Paella | 0.98 |
+Pho | 0.98 |
+Pierogi | 0.79 | pierogies, perogies
+Pork Chop | 0.59 |
+Potato Chips | 0.59 | chips
+Peanuts | 0.59 | peanut
+Pesto | 0.59 |
+Penne | 0.59 |
+Pita | 0.59 | pita bread
+Plum | 0.59 |
+Pomegranate | 0.59 |
+Pepper | 0.59 | peppers, bell pepper
+Pot Roast | 0.49 |
+Pulled Pork | 0.49 |
+Pecan Pie | 0.49 |
+Pumpkin Pie | 0.49 |
+Parmesan | 0.49 | parmesan cheese, parmigiano
+Pistachio | 0.49 |
+Papaya | 0.49 |
+Poutine | 0.49 |
+Prawns | 0.49 | prawn
+Pastrami | 0.39 |
+Prosciutto | 0.39 |
+Pastry | 0.39 |
+Pop-Tarts | 0.39 | pop tarts, poptarts
+Panini | 0.39 |
+Porridge | 0.39 |
+Parfait | 0.29 |
+Pecan | 0.29 |
+Passion Fruit | 0.29 |
+Prune | 0.29 |
+Parsnip | 0.29 |
+Paneer | 0.29 |
+Pot Pie | 0.29 | chicken pot pie
+Pot Stickers | 0.29 | potstickers
+Poke | 0.29 | poke bowl
+Pringles | 0.29 |
+Persimmon | 0.2 |
+Polenta | 0.2 |
+Pound Cake | 0.2 |
+Peking Duck | 0.2 |
+Plantain | 0.2 |
+Pumpernickel | 0.15 |
+Pakora | 0.15 |
+Pavlova | 0.15 |
+Profiteroles | 0.15 | profiterole
+Panna Cotta | 0.15 |
+Pizza Rolls | 0.15 |
+Pigs in a Blanket | 0.15 |
+Pork Rinds | 0.15 | chicharron
+Pupusa | 0.098 |
+Pozole | 0.098 | posole
+Paratha | 0.098 |
+Praline | 0.098 |
+Pate | 0.098 |
+Pancetta | 0.098 |
+Paprika | 0.098 |
+Pilaf | 0.098 | pilau
+Pinto Beans | 0.098 |
+Provolone | 0.098 |
+Peppermint | 0.098 |
+Peeps | 0.098 |
+Pez | 0.049 |
+Panettone | 0.049 |
+Pomelo | 0.049 |
+Pepper Jack | 0.049 |
+Pop Rocks | 0.049 |
+Peanut Brittle | 0.049 |
+Pav Bhaji | 0.049 |
+Pastel de Nata | 0.029 | pasteis de nata
+Pecorino | 0.029 |
+Pad See Ew | 0.029 |
+Pemmican | 0.029 |
+Pumpkin Seeds | 0.049 | pepitas
+Pain au Chocolat | 0.049 |
+Pupu Platter | 0.01 |
+Pirozhki | 0.01 |
+Ponzu | 0.02 |
+`,
+  },
+  {
+    id: "fruit-veg-c",
+    prompt: "Name a fruit or vegetable that starts with C",
+    hint: "Anything from the produce aisle that begins with C.",
+    startsWith: "C",
+    answers: `
+Carrot | 26.5 | | obvious
+Cucumber | 10.8 | | obvious
+Cherry | 10.8 | | obvious
+Corn | 8.4 | sweet corn, corn on the cob
+Cabbage | 7.2 |
+Cauliflower | 6 |
+Celery | 6 |
+Cantaloupe | 4.8 |
+Coconut | 4.8 |
+Cranberry | 3.6 |
+Clementine | 2.4 |
+Chili Pepper | 1.2 | chili, chile, chilli
+Cherry Tomato | 0.6 |
+Collard Greens | 0.72 | collards
+Chickpea | 0.96 | chick pea
+Chard | 0.48 | swiss chard
+Currant | 0.48 | blackcurrant, redcurrant
+Cassava | 0.36 | yuca
+Chives | 0.48 |
+Cilantro | 0.48 | coriander
+Courgette | 0.36 |
+Crabapple | 0.24 | crab apple
+Capers | 0.12 |
+Carambola | 0.12 |
+Celeriac | 0.12 |
+Chayote | 0.12 |
+Cherimoya | 0.12 | custard apple
+Chicory | 0.12 |
+Citron | 0.12 |
+Cress | 0.12 | watercress
+Chestnut | 0.24 |
+Chinese Cabbage | 0.12 | napa cabbage
+Calamansi | 0.036 |
+Cardoon | 0.036 |
+Cloudberry | 0.036 |
+Cucamelon | 0.036 |
+Cape Gooseberry | 0.024 |
+Cactus Pear | 0.06 | prickly pear
+Cashew | 0.24 |
+Cayenne Pepper | 0.12 | cayenne
+Cremini | 0.06 | cremini mushroom
+Chokecherry | 0.012 |
+Cupuacu | 0.012 |
+`,
+  },
+  {
+    id: "city-b",
+    prompt: "Name a city that starts with B",
+    hint: "Anywhere in the world that begins with B.",
+    startsWith: "B",
+    answers: `
+Boston | 14.7 | | obvious
+Berlin | 10.5 | | obvious
+Barcelona | 8.4 | | obvious
+Beijing | 7.4 |
+Bangkok | 5.3 |
+Brussels | 4.2 |
+Budapest | 4.2 |
+Buenos Aires | 4.2 |
+Baltimore | 3.2 |
+Buffalo | 3.2 |
+Birmingham | 2.1 |
+Bogota | 2.1 |
+Brisbane | 2.1 |
+Bristol | 1.6 |
+Belfast | 1.6 |
+Brooklyn | 1.6 |
+Bombay | 1.1 |
+Bangalore | 1.1 | bengaluru
+Bern | 1.1 |
+Bordeaux | 1.1 |
 Boise | 1.1 |
-Oklahoma City | 1.1 |
-Little Rock | 1.1 |
-Baton Rouge | 1.1 |
-Jackson | 0.9 |
-Montgomery | 0.9 |
-Columbia | 0.9 |
-Des Moines | 0.9 |
-Saint Paul | 0.9 | st paul
-Madison | 0.9 |
-Frankfort | 0.68 |
-Lincoln | 0.68 |
-Topeka | 0.68 |
-Cheyenne | 0.68 |
-Helena | 0.56 |
-Bismarck | 0.56 |
-Carson City | 0.56 | carson
-Jefferson City | 0.45 | jefferson
-Pierre | 0.45 |
-Concord | 0.45 |
-Montpelier | 0.45 |
-Augusta | 0.45 |
-Dover | 0.45 |
-Charleston | 0.45 |
+Bologna | 0.84 |
+Baton Rouge | 0.84 |
+Belgrade | 0.84 |
+Bucharest | 0.84 |
+Beirut | 0.84 |
+Baghdad | 0.84 |
+Brasilia | 0.63 |
+Beverly Hills | 0.63 |
+Boulder | 0.63 |
+Berkeley | 0.63 |
+Bratislava | 0.63 |
+Busan | 0.63 |
+Bakersfield | 0.53 |
+Brighton | 0.53 |
+Bronx | 0.53 |
+Bismarck | 0.42 |
+Burlington | 0.42 |
+Boca Raton | 0.42 |
+Bilbao | 0.42 |
+Bruges | 0.42 |
+Bergen | 0.42 |
+Bremen | 0.32 |
+Bonn | 0.32 |
+Bath | 0.32 |
+Basel | 0.32 |
+Billings | 0.32 |
+Baku | 0.32 |
+Bethlehem | 0.32 |
+Bergamo | 0.21 |
+Bari | 0.21 |
+Bradford | 0.21 |
+Bournemouth | 0.21 |
+Blackpool | 0.21 |
+Bloomington | 0.16 |
+Bozeman | 0.16 |
+Burbank | 0.16 |
+Belo Horizonte | 0.16 |
+Brno | 0.16 |
+Bellevue | 0.11 |
+Bethesda | 0.11 |
+Bridgeport | 0.11 |
+Biloxi | 0.11 |
+Branson | 0.11 |
+Benghazi | 0.11 |
+Bishkek | 0.11 |
+Brazzaville | 0.11 |
+Beaumont | 0.053 |
+Brownsville | 0.053 |
+Bend | 0.053 |
+Biarritz | 0.053 |
+Bhopal | 0.053 |
+Bloemfontein | 0.053 |
+Bamako | 0.053 |
+Bangui | 0.053 |
+Barranquilla | 0.053 |
+Banjul | 0.032 |
+Bujumbura | 0.032 |
+Bulawayo | 0.032 |
+Bandung | 0.032 |
+Braga | 0.032 |
+Benidorm | 0.032 |
+Bendigo | 0.021 |
+Ballarat | 0.021 |
+Bydgoszcz | 0.011 |
 `,
-      },
-      {
-        prompt: "Name an apple variety",
-        hint: "Eating, baking or cider apples.",
-        answers: `
-Granny Smith | 17.7 | | obvious
-Gala | 13.3 | | obvious
-Honeycrisp | 13.3 | honey crisp | obvious
-Fuji | 11.1 | | obvious
-Red Delicious | 8.9 |
-Golden Delicious | 6.7 |
-Pink Lady | 5.5 | cripps pink
-McIntosh | 4.4 | mac
-Braeburn | 2.2 |
-Jazz | 2.2 |
-Cosmic Crisp | 2.2 |
-Envy | 1.7 |
-Ambrosia | 1.7 |
-Jonagold | 1.1 |
-Empire | 1.1 |
-Cortland | 0.67 |
-Rome | 0.67 | rome beauty
-Crab Apple | 0.67 | crabapple
-Jonathan | 0.55 |
-Opal | 0.44 |
-SweeTango | 0.44 | sweet tango
-Northern Spy | 0.33 |
-Cox's Orange Pippin | 0.33 | cox, coxs orange pippin
-Bramley | 0.33 |
-Winesap | 0.33 |
-Macoun | 0.22 |
-Snapdragon | 0.17 |
-Pink Pearl | 0.11 |
-Baldwin | 0.11 |
-Gravenstein | 0.11 |
-Zestar | 0.11 |
-Ginger Gold | 0.11 |
-Newtown Pippin | 0.11 | pippin
-Russet | 0.11 | egremont russet
-Mutsu | 0.11 | crispin
-Paula Red | 0.055 |
-Arkansas Black | 0.055 |
-Stayman | 0.055 |
-Idared | 0.055 |
-Elstar | 0.055 |
-Kanzi | 0.055 |
-Autumn Glory | 0.055 |
-Spartan | 0.055 |
-Lady Apple | 0.033 |
-York | 0.033 |
-Evercrisp | 0.033 |
-Pacific Rose | 0.033 |
-Kiku | 0.033 |
-Smitten | 0.022 |
-Discovery | 0.022 |
-Liberty | 0.022 |
-Lodi | 0.022 |
-SugarBee | 0.022 |
-Rubinette | 0.011 |
-Sekai Ichi | 0.011 |
-Calville Blanc | 0.011 |
-Wolf River | 0.011 |
-Kingston Black | 0.011 |
-Dabinett | 0.011 |
-Belle de Boskoop | 0.011 | boskoop
-Reinette | 0.011 |
-Melrose | 0.011 |
-Ruby Frost | 0.011 |
+  },
+  {
+    id: "job-p",
+    prompt: "Name a job that starts with P",
+    hint: "Any job or profession that begins with P.",
+    startsWith: "P",
+    answers: `
+Pilot | 17 | | obvious
+Police Officer | 14.9 | police, policeman, policewoman, cop | obvious
+Plumber | 10.6 | | obvious
+Painter | 6.4 |
+Photographer | 5.3 |
+Professor | 5.3 |
+Pharmacist | 4.2 |
+Programmer | 3.2 | software programmer
+Psychologist | 3.2 |
+Pediatrician | 2.1 |
+Paramedic | 2.1 |
+Postman | 2.1 | postal worker, mailman, mail carrier, postwoman
+Priest | 2.1 |
+Politician | 1.6 |
+Principal | 1.6 |
+Physician | 1.6 |
+Pastor | 1.1 |
+Producer | 1.1 |
+Pianist | 1.1 |
+Poet | 1.1 |
+Psychiatrist | 1.1 |
+Physicist | 0.85 |
+Physical Therapist | 0.85 | physiotherapist, pt
+Park Ranger | 0.85 | ranger
+Personal Trainer | 0.85 |
+Paleontologist | 0.64 |
+Paralegal | 0.53 |
+Pastry Chef | 0.42 |
+Publisher | 0.42 |
+Pirate | 0.42 |
+Private Investigator | 0.42 | private detective, pi
+Prosecutor | 0.42 |
+Project Manager | 0.42 |
+Potter | 0.42 |
+Pathologist | 0.32 |
+Podiatrist | 0.32 |
+Professional Athlete | 0.32 | pro athlete
+Pizza Delivery Driver | 0.32 | pizza delivery
+Personal Assistant | 0.21 |
+Product Manager | 0.21 |
+Puppeteer | 0.21 |
+Pet Groomer | 0.21 | dog groomer
+Porter | 0.21 |
+Prison Guard | 0.21 | corrections officer
+Podcaster | 0.21 |
+Printer | 0.11 |
+Plasterer | 0.11 |
+Parole Officer | 0.11 |
+Pawnbroker | 0.11 |
+Proofreader | 0.11 |
+Pharmacy Technician | 0.11 |
+Piercer | 0.053 |
+Pipefitter | 0.053 |
+Prospector | 0.053 |
+Pit Crew | 0.053 |
+Personal Shopper | 0.053 |
+Patent Attorney | 0.053 |
+Perfumer | 0.032 |
+Purser | 0.032 |
+Projectionist | 0.032 |
+Pollster | 0.021 |
+Phlebotomist | 0.053 |
+Prosthetist | 0.011 |
 `,
-      },
-    ],
+  },
+  {
+    id: "word-q",
+    prompt: "Name a word that starts with Q",
+    hint: "Any real English word that begins with Q.",
+    startsWith: "Q",
+    answers: `
+Queen | 27.4 | | obvious
+Quiet | 9.9 | | obvious
+Quick | 8.8 | | obvious
+Question | 7.7 |
+Quiz | 6.6 |
+Quilt | 3.3 |
+Quack | 3.3 |
+Quarter | 3.3 |
+Quail | 2.2 |
+Quality | 2.2 |
+Quote | 2.2 |
+Quest | 1.6 |
+Quit | 1.6 |
+Queue | 1.6 |
+Quite | 1.1 |
+Quarantine | 1.1 |
+Quartz | 1.1 |
+Quiche | 1.1 |
+Quirky | 0.88 |
+Quantity | 0.88 |
+Quinoa | 0.88 |
+Quake | 0.66 |
+Quill | 0.66 |
+Quicksand | 0.66 |
+Quarterback | 0.66 |
+Quesadilla | 0.66 |
+Quiver | 0.55 |
+Quantum | 0.55 |
+Quarrel | 0.44 |
+Quota | 0.44 |
+Quaint | 0.44 |
+Queasy | 0.44 |
+Quench | 0.33 |
+Query | 0.33 |
+Quart | 0.33 |
+Quokka | 0.33 |
+Quadrant | 0.22 |
+Quadruple | 0.22 |
+Quartet | 0.22 |
+Qualify | 0.22 |
+Quarry | 0.22 |
+Queso | 0.22 |
+Quasar | 0.16 |
+Quince | 0.16 |
+Quip | 0.16 |
+Quay | 0.11 |
+Quell | 0.11 |
+Quibble | 0.11 |
+Quintet | 0.11 |
+Quixotic | 0.11 |
+Quotient | 0.11 |
+Quagmire | 0.11 |
+Quandary | 0.11 |
+Quadratic | 0.11 |
+Quadriceps | 0.11 | quads
+Quaker | 0.11 |
+Quotation | 0.11 |
+Quark | 0.11 |
+Quorum | 0.055 |
+Quaff | 0.055 |
+Qualm | 0.055 |
+Quaver | 0.055 |
+Quadrilateral | 0.055 |
+Quizzical | 0.055 |
+Quetzal | 0.055 |
+Quicksilver | 0.055 |
+Quahog | 0.033 |
+Quintessential | 0.033 |
+Quoll | 0.022 |
+`,
+  },
+  {
+    id: "word-z",
+    prompt: "Name a word that starts with Z",
+    hint: "Any real English word that begins with Z.",
+    startsWith: "Z",
+    answers: `
+Zebra | 32.5 | | obvious
+Zoo | 15.6 | | obvious
+Zero | 11.7 | | obvious
+Zipper | 6.5 |
+Zombie | 6.5 |
+Zone | 3.9 |
+Zip | 3.9 |
+Zigzag | 2.6 | zig zag
+Zoom | 2.6 |
+Zucchini | 2.6 |
+Zest | 1.3 |
+Zinc | 1.3 |
+Zodiac | 1 |
+Zen | 0.78 |
+Zap | 0.65 |
+Zeppelin | 0.65 |
+Zeal | 0.52 |
+Zoology | 0.52 |
+Zenith | 0.39 |
+Zilch | 0.39 |
+Zillion | 0.39 |
+Zany | 0.39 |
+Zit | 0.39 |
+Zipline | 0.39 | zip line
+Zephyr | 0.26 |
+Zing | 0.26 |
+Zesty | 0.26 |
+Zookeeper | 0.26 |
+Ziti | 0.2 |
+Zinnia | 0.13 |
+Zealot | 0.13 |
+Zealous | 0.13 |
+Zither | 0.13 |
+Zygote | 0.13 |
+Zamboni | 0.13 |
+Zebu | 0.065 |
+Zircon | 0.065 |
+Zydeco | 0.065 |
+Ziggurat | 0.065 |
+Zinger | 0.065 |
+Zloty | 0.039 |
+`,
+  },
+  {
+    id: "any-job",
+    prompt: "Name a job",
+    hint: "Any job, trade or profession.",
+    answers: `
+Doctor | 9.7 | physician | obvious
+Teacher | 8.9 | schoolteacher | obvious
+Firefighter | 4.8 | fireman, firewoman | obvious
+Nurse | 4.8 | | obvious
+Police Officer | 4 | police, policeman, policewoman, cop
+Lawyer | 3.2 | attorney
+Chef | 2.4 | cook
+Engineer | 2.4 |
+Pilot | 2.4 |
+Astronaut | 2 |
+Dentist | 2 |
+Veterinarian | 2 | vet
+Plumber | 1.6 |
+Electrician | 1.6 |
+Farmer | 1.6 |
+Scientist | 1.6 |
+Accountant | 1.2 |
+Artist | 1.2 |
+Actor | 1.2 | actress
+Mechanic | 1.2 |
+Carpenter | 1.2 |
+Cashier | 0.97 |
+Waiter | 0.97 | waitress, server
+Programmer | 0.97 | software engineer, software developer, developer, coder
+Architect | 0.81 |
+Banker | 0.81 |
+Janitor | 0.81 | custodian
+Construction Worker | 0.81 | builder
+Truck Driver | 0.81 | trucker
+Secretary | 0.64 | receptionist
+Librarian | 0.64 |
+Musician | 0.64 |
+Singer | 0.64 |
+Writer | 0.64 | author
+Journalist | 0.64 | reporter
+Photographer | 0.64 |
+Soldier | 0.64 |
+Barber | 0.64 |
+Hairdresser | 0.64 | hairstylist, stylist
+Baker | 0.64 |
+Butcher | 0.48 |
+Bus Driver | 0.48 |
+Taxi Driver | 0.48 | cab driver, uber driver
+Mail Carrier | 0.48 | mailman, postman, postal worker
+Lifeguard | 0.48 |
+Pharmacist | 0.48 |
+Surgeon | 0.48 |
+Professor | 0.48 |
+Judge | 0.48 |
+Detective | 0.48 |
+Paramedic | 0.4 | emt
+Psychologist | 0.4 |
+Therapist | 0.4 | counselor
+Dancer | 0.4 |
+Athlete | 0.4 |
+Designer | 0.4 | graphic designer
+Painter | 0.4 |
+Plasterer | 0.04 |
+Manager | 0.4 |
+CEO | 0.4 |
+Salesman | 0.4 | salesperson, sales rep
+Real Estate Agent | 0.4 | realtor
+Flight Attendant | 0.4 | stewardess, air hostess
+Zookeeper | 0.32 |
+Gardener | 0.32 | landscaper
+Fisherman | 0.32 | fisher
+Tailor | 0.32 | seamstress
+Babysitter | 0.32 | nanny
+Bartender | 0.32 |
+Security Guard | 0.32 |
+Translator | 0.24 | interpreter
+Economist | 0.24 |
+Politician | 0.24 |
+President | 0.24 |
+Priest | 0.24 | pastor, minister
+Optometrist | 0.24 |
+Chiropractor | 0.24 |
+Magician | 0.24 |
+Clown | 0.24 |
+YouTuber | 0.24 | influencer, content creator, streamer
+Model | 0.24 |
+Comedian | 0.24 |
+Director | 0.24 |
+Editor | 0.24 |
+Coach | 0.24 |
+Referee | 0.24 | umpire
+Miner | 0.24 | coal miner
+Welder | 0.24 |
+Roofer | 0.16 |
+Locksmith | 0.16 |
+Blacksmith | 0.16 |
+Jeweler | 0.16 |
+Florist | 0.16 |
+Archaeologist | 0.16 |
+Astronomer | 0.16 |
+Biologist | 0.16 |
+Chemist | 0.16 |
+Geologist | 0.16 |
+Historian | 0.16 |
+Mathematician | 0.16 |
+Physicist | 0.16 |
+Marine Biologist | 0.16 |
+Paleontologist | 0.16 |
+Data Scientist | 0.16 | data analyst
+Air Traffic Controller | 0.16 |
+Ship Captain | 0.16 | captain, sailor
+Lumberjack | 0.16 | logger
+Cowboy | 0.16 | rancher
+Beekeeper | 0.16 |
+Undertaker | 0.16 | mortician, funeral director
+Tattoo Artist | 0.16 |
+DJ | 0.16 |
+Personal Trainer | 0.16 |
+Dog Walker | 0.16 |
+Delivery Driver | 0.16 | courier
+Stockbroker | 0.16 | trader
+Auditor | 0.081 |
+Actuary | 0.081 |
+Sommelier | 0.081 |
+Usher | 0.081 |
+Bouncer | 0.081 |
+Chimney Sweep | 0.081 |
+Glassblower | 0.081 |
+Cobbler | 0.081 | shoemaker
+Taxidermist | 0.081 |
+Stuntman | 0.081 | stunt double
+Puppeteer | 0.081 |
+Ventriloquist | 0.04 |
+Auctioneer | 0.04 |
+Cartographer | 0.04 |
+Lexicographer | 0.024 |
+Farrier | 0.024 |
+Cooper | 0.016 |
+Toll Booth Operator | 0.016 |
+Foley Artist | 0.016 |
+Ombudsman | 0.008 |
+Sherpa | 0.04 |
+Diplomat | 0.081 | ambassador
+Spy | 0.081 | secret agent
+Monk | 0.04 |
+Nun | 0.04 |
+Rabbi | 0.04 |
+Midwife | 0.081 |
+Dietitian | 0.081 | nutritionist
+Radiologist | 0.081 |
+Anesthesiologist | 0.081 |
+Pediatrician | 0.081 |
+Dermatologist | 0.081 |
+Cardiologist | 0.081 |
+Neurosurgeon | 0.081 |
+Orthodontist | 0.081 |
+Paralegal | 0.04 |
+Notary | 0.024 |
+Bailiff | 0.04 |
+Sheriff | 0.081 |
+Park Ranger | 0.081 |
+Game Warden | 0.024 |
+Crossing Guard | 0.04 |
+Animator | 0.081 |
+Illustrator | 0.081 |
+Composer | 0.081 |
+Conductor | 0.081 |
+Sculptor | 0.081 |
+Potter | 0.04 |
+Barista | 0.24 |
+Dishwasher | 0.081 |
+Line Cook | 0.04 |
+Butler | 0.081 |
+Maid | 0.081 | housekeeper
+Concierge | 0.04 |
+Tour Guide | 0.081 |
+Travel Agent | 0.04 |
+Event Planner | 0.04 | wedding planner
+Interior Designer | 0.04 |
+Fashion Designer | 0.081 |
+Video Game Designer | 0.081 | game designer, game developer
+`,
+  },
+  {
+    id: "kitchen-thing",
+    prompt: "Name something in a kitchen",
+    hint: "Appliances, tools, furniture, anything you'd find there.",
+    answers: `
+Fridge | 13.7 | refrigerator | obvious
+Stove | 8.8 | range, cooktop | obvious
+Oven | 7.8 | | obvious
+Microwave | 6.9 | | obvious
+Sink | 4.9 |
+Toaster | 3.9 |
+Dishwasher | 2.9 |
+Knife | 2.9 | knives
+Spoon | 2.4 |
+Fork | 2.4 |
+Plate | 2 |
+Pan | 2 | frying pan, skillet
+Pot | 2 |
+Table | 2 | kitchen table
+Cup | 1.5 |
+Bowl | 1.5 |
+Blender | 1.5 |
+Cabinet | 1.5 | cupboard
+Spatula | 1.2 |
+Kettle | 1.2 | tea kettle
+Coffee Maker | 1.2 | coffee machine
+Chair | 0.98 |
+Counter | 0.98 | countertop
+Cutting Board | 0.98 | chopping board
+Mug | 0.98 |
+Glass | 0.98 |
+Freezer | 0.98 |
+Trash Can | 0.78 | garbage can, bin, trash
+Food | 0.78 |
+Dish Soap | 0.49 |
+Sponge | 0.59 |
+Towel | 0.59 | dish towel, tea towel
+Oven Mitt | 0.59 | oven glove
+Whisk | 0.59 |
+Ladle | 0.49 |
+Tongs | 0.49 |
+Grater | 0.49 | cheese grater
+Peeler | 0.49 |
+Can Opener | 0.49 |
+Colander | 0.39 | strainer
+Rolling Pin | 0.39 |
+Measuring Cup | 0.39 |
+Mixing Bowl | 0.39 |
+Baking Sheet | 0.39 | cookie sheet
+Air Fryer | 0.39 |
+Mixer | 0.39 | stand mixer, hand mixer
+Food Processor | 0.29 |
+Slow Cooker | 0.29 | crockpot
+Instant Pot | 0.29 | pressure cooker
+Rice Cooker | 0.29 |
+Waffle Iron | 0.2 | waffle maker
+Wok | 0.29 |
+Apron | 0.39 |
+Paper Towels | 0.39 | paper towel
+Aluminum Foil | 0.29 | tin foil, foil
+Plastic Wrap | 0.2 | cling film, saran wrap
+Salt | 0.39 | salt shaker
+Pepper | 0.29 | pepper grinder
+Spice Rack | 0.29 | spices
+Cookbook | 0.29 |
+Recipe | 0.098 |
+Timer | 0.2 | kitchen timer
+Clock | 0.2 |
+Faucet | 0.29 | tap
+Drawer | 0.29 |
+Pantry | 0.29 |
+Island | 0.29 | kitchen island
+Lunchbox | 0.049 |
+Napkin | 0.29 |
+Placemat | 0.098 |
+Tablecloth | 0.098 |
+Fruit Bowl | 0.098 |
+Bread Box | 0.098 |
+Cookie Jar | 0.2 |
+Teapot | 0.2 |
+French Press | 0.098 |
+Juicer | 0.098 |
+Corkscrew | 0.098 | wine opener
+Bottle Opener | 0.098 |
+Ice Cube Tray | 0.098 |
+Ice Maker | 0.098 |
+Garbage Disposal | 0.098 |
+Range Hood | 0.049 | exhaust fan
+Mortar and Pestle | 0.098 |
+Sieve | 0.098 |
+Funnel | 0.049 |
+Baster | 0.029 | turkey baster
+Mandoline | 0.029 |
+Zester | 0.029 |
+Salad Spinner | 0.049 |
+Garlic Press | 0.049 |
+Pizza Cutter | 0.098 |
+Meat Thermometer | 0.049 | thermometer
+Kitchen Scale | 0.049 | scale
+Chopsticks | 0.098 |
+Straw | 0.049 |
+Tupperware | 0.2 | food container, container
+Ziploc Bag | 0.049 | ziploc, sandwich bag
+Dish Rack | 0.098 | drying rack
+Smoke Detector | 0.049 | smoke alarm
+Fire Extinguisher | 0.049 |
+Light | 0.049 |
+Window | 0.049 |
+Rug | 0.049 |
+Magnet | 0.049 | fridge magnet
+Cat | 0.02 |
+Dog | 0.029 |
+Mom | 0.049 |
+Ants | 0.02 |
+Cheese | 0.049 |
+Milk | 0.098 |
+Eggs | 0.098 | egg
+Bread | 0.098 |
+Butter | 0.049 |
+Flour | 0.049 |
+Sugar | 0.049 |
+Oil | 0.049 | olive oil
+Ketchup | 0.029 |
+Cereal | 0.049 |
+Coffee | 0.049 |
+Lid | 0.049 |
+Ramekin | 0.02 |
+Dutch Oven | 0.049 |
+Saucepan | 0.098 |
+Griddle | 0.049 |
+Steamer | 0.029 |
+Cleaver | 0.049 |
+Butter Knife | 0.049 |
+Steak Knife | 0.029 |
+Knife Block | 0.049 |
+Trivet | 0.02 |
+Soap Dispenser | 0.029 |
+Dish Brush | 0.02 |
+Bleach | 0.02 |
+`,
+  },
+  {
+    id: "on-wheels",
+    prompt: "Name something with wheels",
+    hint: "Anything that rolls.",
+    answers: `
+Car | 23.7 | automobile | obvious
+Bike | 13.3 | bicycle | obvious
+Bus | 6.6 | | obvious
+Truck | 6.6 | | obvious
+Skateboard | 4.7 |
+Train | 3.8 |
+Motorcycle | 3.8 | motorbike
+Wheelchair | 2.8 |
+Scooter | 2.8 |
+Shopping Cart | 2.4 | cart, grocery cart, trolley
+Wagon | 1.9 |
+Stroller | 1.9 | pram, baby carriage
+Roller Skates | 1.9 | roller skate, rollerskates, skates
+Tricycle | 1.4 | trike
+Airplane | 1.4 | plane
+Van | 1.4 |
+Tractor | 1.4 |
+Wheelbarrow | 1.1 |
+Suitcase | 1.1 | luggage, rolling suitcase
+Unicycle | 0.95 |
+Office Chair | 0.95 | desk chair, chair
+Rollerblades | 0.95 | inline skates
+Go-Kart | 0.76 | go kart, kart
+Golf Cart | 0.76 |
+Fire Truck | 0.57 | fire engine
+Ambulance | 0.57 |
+Taxi | 0.38 | cab
+Limousine | 0.28 | limo
+Semi Truck | 0.38 | semi, 18 wheeler, big rig, tractor trailer
+Tank | 0.38 |
+Bulldozer | 0.38 |
+Forklift | 0.38 |
+Dump Truck | 0.28 |
+Cement Mixer | 0.19 |
+Crane | 0.095 |
+Tow Truck | 0.19 |
+Garbage Truck | 0.19 |
+Ice Cream Truck | 0.095 |
+School Bus | 0.28 |
+RV | 0.28 | motorhome, camper
+Trailer | 0.28 |
+Carriage | 0.28 | horse carriage
+Chariot | 0.28 |
+Stagecoach | 0.095 |
+Covered Wagon | 0.095 |
+Rickshaw | 0.19 |
+Segway | 0.28 |
+Hoverboard | 0.28 |
+Tram | 0.19 | streetcar, trolley car
+Subway | 0.19 | subway train
+Monster Truck | 0.19 |
+Race Car | 0.28 |
+Jeep | 0.19 |
+Dirt Bike | 0.19 |
+ATV | 0.19 | quad, four wheeler
+Lawn Mower | 0.38 | lawnmower
+Vacuum Cleaner | 0.19 | vacuum
+Hospital Bed | 0.095 |
+Gurney | 0.047 | stretcher
+Hand Truck | 0.095 | dolly
+Toy Car | 0.28 | hot wheels, matchbox car
+Pizza Cutter | 0.28 |
+Hamster Wheel | 0.095 |
+Ferris Wheel | 0.19 |
+Roller Coaster | 0.19 |
+Grill | 0.095 | barbecue
+Cannon | 0.095 |
+Mars Rover | 0.095 | rover
+Spinning Wheel | 0.047 |
+Potter's Wheel | 0.028 | pottery wheel
+Wheel of Fortune | 0.047 |
+Paint Roller | 0.095 |
+Baby Walker | 0.028 | walker
+Rolling Pin | 0.019 |
+Clock | 0.019 |
+Cheese | 0.028 | wheel of cheese
+Rollator | 0.009 |
+Hearse | 0.047 |
+Combine Harvester | 0.047 | combine
+Steamroller | 0.095 |
+Snowplow | 0.047 |
+Moped | 0.19 |
+Electric Scooter | 0.095 |
+Pedicab | 0.019 |
+Soapbox Car | 0.019 | soapbox
+Kick Scooter | 0.019 |
+Longboard | 0.047 |
+Penny Board | 0.019 |
+Tuk Tuk | 0.047 |
+`,
+  },
+  {
+    id: "yellow-thing",
+    prompt: "Name something that's yellow",
+    hint: "Anything that's naturally or usually yellow.",
+    answers: `
+Banana | 23.3 | | obvious
+Sun | 14.8 | | obvious
+Lemon | 9.5 | | obvious
+School Bus | 5.3 | bus
+Sunflower | 4.2 |
+Taxi | 3.2 | cab, taxi cab
+Corn | 2.6 |
+Cheese | 2.1 |
+Duck | 2.1 | rubber duck, duckling
+Pineapple | 1.6 |
+Butter | 1.6 |
+Egg Yolk | 1.6 | yolk
+Mustard | 1.6 |
+Chick | 1.6 | baby chick
+Bee | 1.3 |
+Pencil | 1.3 |
+Minion | 1.3 | minions
+SpongeBob | 1.3 | spongebob squarepants
+Pikachu | 1.3 |
+Star | 0.85 |
+Daffodil | 0.85 |
+Dandelion | 0.85 |
+Canary | 0.85 |
+Gold | 0.85 |
+Highlighter | 0.64 |
+Sticky Note | 0.64 | post it note, post it
+Traffic Light | 0.64 |
+Caution Sign | 0.53 | yield sign, warning sign
+Tennis Ball | 0.64 |
+Smiley Face | 0.53 | emoji
+The Simpsons | 0.64 | simpsons, homer simpson, bart simpson
+Big Bird | 0.42 |
+Tweety | 0.42 | tweety bird
+Pac-Man | 0.42 | pacman
+Lightning | 0.32 |
+Lemonade | 0.42 |
+Honey | 0.42 |
+Popcorn | 0.32 |
+Mango | 0.32 |
+Squash | 0.32 | yellow squash
+Bell Pepper | 0.32 | yellow pepper
+Grapefruit | 0.11 |
+Starfruit | 0.11 |
+Goldfinch | 0.11 |
+Banana Slug | 0.053 |
+Yellow Jacket | 0.21 | wasp
+Butterfly | 0.21 |
+Tulip | 0.21 |
+Buttercup | 0.21 |
+Marigold | 0.21 |
+Rose | 0.11 |
+Hard Hat | 0.32 |
+Raincoat | 0.32 |
+Rain Boots | 0.11 |
+Life Jacket | 0.11 |
+Safety Vest | 0.11 | high vis vest
+Crime Scene Tape | 0.11 | caution tape, police tape
+Fire Hydrant | 0.11 |
+Construction Equipment | 0.11 | bulldozer, excavator
+Lamborghini | 0.11 |
+Ferrari | 0.053 |
+Rubber Glove | 0.053 | rubber gloves
+Sponge | 0.11 |
+Legal Pad | 0.11 |
+Crayon | 0.11 |
+Paint | 0.053 |
+Sand | 0.21 |
+Straw | 0.11 | hay
+Wheat | 0.11 |
+Sulfur | 0.11 |
+Amber | 0.053 |
+Topaz | 0.053 |
+Citrine | 0.032 |
+Sunset | 0.053 |
+Moon | 0.11 |
+Fire | 0.053 |
+Candle Flame | 0.032 |
+Brazil Flag | 0.053 | brazilian flag
+McDonald's Logo | 0.11 | golden arches, mcdonalds
+Snapchat Logo | 0.053 | snapchat
+IKEA | 0.032 |
+Shell | 0.021 |
+DHL | 0.021 |
+Cheerios | 0.032 |
+Twinkie | 0.053 | twinkies
+Peeps | 0.053 |
+Lemonheads | 0.021 |
+Starburst | 0.021 |
+Cheez-Its | 0.032 | cheez its
+Mac and Cheese | 0.11 | macaroni and cheese
+Scrambled Eggs | 0.11 | eggs
+Custard | 0.053 |
+Lemon Meringue | 0.021 |
+Curry | 0.053 |
+Turmeric | 0.053 |
+Saffron | 0.032 |
+Ginger Ale | 0.011 |
+Gatorade | 0.021 |
+Mountain Dew | 0.053 |
+Beer | 0.053 |
+Pee | 0.11 | urine
+Jaundice | 0.021 |
+Teeth | 0.032 |
+Blonde Hair | 0.11 | blond hair
+Goldfish | 0.053 |
+Yellow Tang | 0.032 |
+Canary Diamond | 0.011 |
+Yellow Brick Road | 0.11 |
+Submarine | 0.053 | yellow submarine
+Winnie the Pooh | 0.21 | pooh, pooh bear
+Bumblebee | 0.11 |
+Woodstock | 0.032 |
+Lisa Simpson | 0.011 |
+`,
+  },
+  {
+    id: "landmark",
+    prompt: "Name a famous landmark",
+    hint: "Anywhere in the world: buildings, monuments, natural wonders.",
+    answers: `
+Eiffel Tower | 19.8 | | obvious
+Statue of Liberty | 10.8 | | obvious
+Great Wall of China | 7.2 | great wall | obvious
+Big Ben | 4.5 |
+Taj Mahal | 4.5 |
+Grand Canyon | 3.6 |
+Colosseum | 3.6 | coliseum
+Mount Rushmore | 2.7 | rushmore
+Pyramids of Giza | 2.7 | pyramids, great pyramid, great pyramid of giza, giza pyramids
+Golden Gate Bridge | 2.7 | golden gate
+Leaning Tower of Pisa | 2.7 | tower of pisa, pisa
+Stonehenge | 1.8 |
+Machu Picchu | 1.8 |
+Sydney Opera House | 1.8 | opera house
+Christ the Redeemer | 1.3 |
+Empire State Building | 1.3 | empire state
+Niagara Falls | 1.3 |
+Mount Everest | 1.3 | everest
+Times Square | 0.9 |
+Hollywood Sign | 0.9 |
+White House | 0.9 |
+Buckingham Palace | 0.9 |
+Sphinx | 0.9 | great sphinx
+Petra | 0.72 |
+Acropolis | 0.54 |
+Parthenon | 0.54 |
+Arc de Triomphe | 0.54 |
+Louvre | 0.54 |
+Notre Dame | 0.54 | notre dame cathedral
+Space Needle | 0.54 |
+Gateway Arch | 0.45 | st louis arch
+Lincoln Memorial | 0.45 |
+Washington Monument | 0.45 |
+Tower of London | 0.36 |
+Tower Bridge | 0.45 | london bridge
+London Eye | 0.45 |
+Burj Khalifa | 0.72 |
+Chichen Itza | 0.45 |
+Angkor Wat | 0.36 |
+Mount Fuji | 0.45 | fuji
+Kremlin | 0.36 |
+Red Square | 0.18 |
+Saint Basil's Cathedral | 0.27 | st basils cathedral, saint basils
+Sagrada Familia | 0.36 |
+Brandenburg Gate | 0.27 |
+Neuschwanstein Castle | 0.27 | neuschwanstein
+Forbidden City | 0.27 |
+Great Barrier Reef | 0.45 |
+Uluru | 0.27 | ayers rock
+Victoria Falls | 0.27 |
+Mount Kilimanjaro | 0.27 | kilimanjaro
+Easter Island | 0.27 | moai, easter island heads
+Alcatraz | 0.36 |
+Hoover Dam | 0.27 |
+Yellowstone | 0.36 | old faithful
+Grand Central Station | 0.18 | grand central terminal, grand central
+Central Park | 0.36 |
+Brooklyn Bridge | 0.36 |
+One World Trade Center | 0.18 | freedom tower, world trade center
+Disneyland | 0.27 | disney world
+Las Vegas Strip | 0.18 | the strip
+CN Tower | 0.27 |
+Trevi Fountain | 0.27 |
+Vatican | 0.27 | vatican city, st peters basilica
+Sistine Chapel | 0.27 |
+Pantheon | 0.18 |
+Versailles | 0.18 | palace of versailles
+Mont Saint-Michel | 0.09 | mont st michel
+Alhambra | 0.09 |
+Edinburgh Castle | 0.09 |
+Windsor Castle | 0.09 |
+Westminster Abbey | 0.18 |
+Hagia Sophia | 0.18 |
+Blue Mosque | 0.09 |
+Dome of the Rock | 0.09 |
+Western Wall | 0.09 | wailing wall
+Pyramid of the Sun | 0.045 | teotihuacan
+Terracotta Army | 0.18 | terracotta warriors
+Potala Palace | 0.045 |
+Golden Temple | 0.045 |
+Petronas Towers | 0.18 | petronas twin towers
+Marina Bay Sands | 0.09 |
+Gardens by the Bay | 0.045 |
+Shibuya Crossing | 0.045 |
+Tokyo Tower | 0.09 |
+Mount Rainier | 0.018 |
+Half Dome | 0.045 |
+Golden Gate Park | 0.018 |
+Liberty Bell | 0.18 |
+Alamo | 0.18 | the alamo
+Kennedy Space Center | 0.045 |
+Pearl Harbor | 0.09 |
+Graceland | 0.045 |
+Mount Vesuvius | 0.09 | vesuvius, pompeii
+Matterhorn | 0.09 |
+Table Mountain | 0.09 |
+Iguazu Falls | 0.045 |
+Galapagos Islands | 0.045 | galapagos
+Amazon Rainforest | 0.09 | amazon
+Sahara | 0.09 | sahara desert
+Dead Sea | 0.045 |
+Hadrian's Wall | 0.045 | hadrians wall
+Cliffs of Moher | 0.045 |
+Giant's Causeway | 0.045 | giants causeway
+Atomium | 0.018 |
+Manneken Pis | 0.018 |
+Little Mermaid Statue | 0.018 | little mermaid
+Charles Bridge | 0.018 |
+Rialto Bridge | 0.018 |
+Grand Canal | 0.027 |
+St. Mark's Square | 0.027 | st marks square, piazza san marco
+Duomo | 0.045 | florence cathedral
+Ha Long Bay | 0.027 | halong bay
+Borobudur | 0.018 |
+Bagan | 0.009 |
+Lalibela | 0.009 |
+Great Mosque of Djenne | 0.009 |
+Abu Simbel | 0.027 |
+Valley of the Kings | 0.045 |
+Ephesus | 0.009 |
+Cappadocia | 0.027 |
+Meteora | 0.009 |
+Plitvice Lakes | 0.009 |
+Moraine Lake | 0.009 |
+Banff | 0.027 |
+Chateau Frontenac | 0.009 |
+Fallingwater | 0.009 |
+Gateway of India | 0.018 |
+India Gate | 0.018 |
+Lotus Temple | 0.009 |
+Chrysler Building | 0.09 |
+Flatiron Building | 0.027 |
+Willis Tower | 0.09 | sears tower
+Cloud Gate | 0.045 | the bean
+Shard | 0.045 | the shard
+Gherkin | 0.018 |
+Wembley | 0.018 |
+`,
+  },
+  {
+    id: "camping-gear",
+    prompt: "Name something you take camping",
+    hint: "Gear, food, anything you'd pack.",
+    answers: `
+Tent | 25.3 | | obvious
+Sleeping Bag | 12.2 | | obvious
+Flashlight | 8.1 | torch | obvious
+Marshmallows | 5.1 | marshmallow
+Water | 4.1 | water bottle
+Food | 3 |
+Firewood | 2 | wood, logs
+Lantern | 2 |
+Matches | 2 | match
+Lighter | 1.5 |
+Bug Spray | 2 | insect repellent, mosquito repellent
+Sunscreen | 1.5 | sunblock
+Backpack | 1.5 | rucksack
+Cooler | 1.5 | ice chest
+Hot Dogs | 1.5 | hot dog
+Pillow | 1.2 |
+Blanket | 1.2 |
+Chair | 1 | camping chair, folding chair, camp chair
+Knife | 1 | pocket knife, swiss army knife
+First Aid Kit | 1 | first aid
+Map | 1 |
+Compass | 1 |
+Graham Crackers | 0.81 |
+Chocolate | 0.61 |
+S'mores | 0.81 | smores
+Stove | 0.61 | camp stove, camping stove
+Pot | 0.41 | pan, cooking pot
+Rope | 0.61 |
+Tarp | 0.61 |
+Hammock | 0.61 |
+Air Mattress | 0.61 | sleeping pad, air bed
+Toilet Paper | 0.61 |
+Towel | 0.41 |
+Clothes | 0.41 | change of clothes
+Jacket | 0.41 | coat
+Rain Jacket | 0.3 | raincoat, poncho
+Hat | 0.3 |
+Boots | 0.41 | hiking boots
+Socks | 0.3 |
+Fishing Rod | 0.41 | fishing pole
+Axe | 0.41 | hatchet
+Shovel | 0.2 |
+Hammer | 0.2 | mallet
+Tent Stakes | 0.2 | stakes, tent pegs, pegs
+Batteries | 0.3 | battery
+Headlamp | 0.41 |
+Phone | 0.3 |
+Charger | 0.1 | power bank
+Radio | 0.2 |
+Binoculars | 0.3 |
+Camera | 0.3 |
+Guitar | 0.3 |
+Cards | 0.3 | playing cards, deck of cards
+Board Games | 0.1 |
+Book | 0.2 |
+Snacks | 0.41 |
+Trail Mix | 0.41 |
+Granola Bars | 0.2 | granola
+Beef Jerky | 0.3 | jerky
+Canned Food | 0.2 | cans, canned beans, beans
+Coffee | 0.2 |
+Beer | 0.2 |
+Ice | 0.1 |
+Grill | 0.2 |
+Skewers | 0.2 | roasting sticks
+Plates | 0.1 | paper plates
+Utensils | 0.1 | spork, silverware
+Cup | 0.1 | mug, tin cup
+Water Filter | 0.2 | water purifier
+Duct Tape | 0.2 |
+Bear Spray | 0.2 |
+Whistle | 0.1 |
+Multi-tool | 0.1 | multitool, leatherman
+Toothbrush | 0.2 |
+Toothpaste | 0.1 |
+Soap | 0.1 |
+Hand Sanitizer | 0.1 | sanitizer
+Trash Bags | 0.1 | garbage bags
+Kayak | 0.1 | canoe
+Bike | 0.051 |
+Dog | 0.2 |
+Friends | 0.2 |
+Family | 0.1 |
+Kids | 0.051 |
+Ghost Stories | 0.051 |
+Bear Canister | 0.03 | bear bag
+Trekking Poles | 0.03 | hiking poles, walking stick
+GPS | 0.051 |
+Mosquito Net | 0.051 |
+Sunglasses | 0.1 |
+Gloves | 0.051 |
+Thermos | 0.051 |
+Propane | 0.051 |
+Fire Starter | 0.1 | flint, ferro rod
+Kindling | 0.03 |
+Newspaper | 0.02 |
+Tablecloth | 0.01 |
+Ear Plugs | 0.02 | earplugs
+Eye Mask | 0.01 |
+Bandana | 0.03 |
+Paracord | 0.03 |
+Carabiner | 0.03 |
+Dry Bag | 0.02 |
+Solar Panel | 0.02 |
+Tent Footprint | 0.01 |
+Cot | 0.051 |
+Wet Wipes | 0.051 | baby wipes
+Ukulele | 0.02 |
+Harmonica | 0.02 |
+Frisbee | 0.051 |
+Football | 0.03 |
+Telescope | 0.02 |
+`,
+  },
+  {
+    id: "hobby",
+    prompt: "Name a hobby",
+    hint: "Anything people do for fun in their free time.",
+    answers: `
+Reading | 10.6 | read, books | obvious
+Painting | 7.4 | paint | obvious
+Fishing | 6.3 | fish | obvious
+Gaming | 6.3 | video games, playing video games, games
+Drawing | 5.3 | draw, sketching
+Cooking | 5.3 | cook
+Gardening | 4.2 | garden
+Hiking | 4.2 | hike
+Knitting | 3.2 | knit
+Photography | 3.2 |
+Dancing | 3.2 | dance
+Singing | 2.6 | sing
+Swimming | 2.1 | swim
+Running | 2.1 | jogging, run
+Baking | 2.1 | bake
+Writing | 2.1 | write
+Playing Guitar | 1.6 | guitar
+Playing Piano | 1.1 | piano
+Music | 1.6 | playing music, playing an instrument
+Collecting | 1.1 | collecting stamps, stamp collecting, coin collecting
+Biking | 1.6 | cycling, bike riding, mountain biking
+Camping | 1.6 |
+Skateboarding | 1.1 | skating
+Surfing | 0.84 |
+Woodworking | 0.84 | woodwork
+Sewing | 0.84 | sew
+Crocheting | 0.63 | crochet
+Pottery | 0.63 | ceramics
+Yoga | 0.84 |
+Golf | 0.84 |
+Chess | 0.84 |
+Puzzles | 0.84 | jigsaw puzzles, puzzle
+Bird Watching | 0.63 | birding
+Hunting | 0.63 | hunt
+Traveling | 0.63 | travel
+Shopping | 0.53 |
+Watching TV | 0.53 | tv, watching movies, movies
+Scrapbooking | 0.42 |
+Journaling | 0.42 |
+Calligraphy | 0.32 |
+Origami | 0.42 |
+Lego | 0.42 | building lego
+Model Building | 0.32 | model trains, model planes
+Rock Climbing | 0.42 | climbing, bouldering
+Kayaking | 0.32 | canoeing
+Sailing | 0.21 |
+Skiing | 0.42 |
+Snowboarding | 0.32 |
+Ice Skating | 0.21 |
+Roller Skating | 0.21 |
+Horseback Riding | 0.32 | horse riding
+Martial Arts | 0.21 | karate
+Boxing | 0.11 |
+Weightlifting | 0.32 | lifting, working out, gym
+Board Games | 0.32 |
+Card Games | 0.11 | cards, poker
+Magic Tricks | 0.11 | magic
+Juggling | 0.11 |
+Stand-Up Comedy | 0.021 |
+Acting | 0.11 | theater
+Podcasting | 0.11 |
+Blogging | 0.11 |
+Vlogging | 0.053 |
+Coding | 0.21 | programming
+3D Printing | 0.11 |
+Astronomy | 0.21 | stargazing
+Metal Detecting | 0.11 |
+Geocaching | 0.053 |
+Beekeeping | 0.053 |
+Brewing | 0.053 | homebrewing
+Wine Tasting | 0.053 |
+Embroidery | 0.11 | cross stitch
+Quilting | 0.11 |
+Jewelry Making | 0.11 |
+Candle Making | 0.053 |
+Soap Making | 0.021 |
+Glassblowing | 0.021 |
+Leathercraft | 0.021 | leatherworking
+Whittling | 0.053 |
+Wood Carving | 0.053 |
+Sculpting | 0.053 | sculpture
+Graffiti | 0.032 |
+Bowling | 0.21 |
+Tennis | 0.11 |
+Pickleball | 0.11 |
+Basketball | 0.11 |
+Soccer | 0.11 |
+Volleyball | 0.053 |
+Archery | 0.11 |
+Fencing | 0.032 |
+Paintball | 0.053 |
+Airsoft | 0.021 |
+Disc Golf | 0.053 |
+Frisbee | 0.032 |
+Kite Flying | 0.053 |
+Scuba Diving | 0.11 | diving
+Snorkeling | 0.053 |
+Paragliding | 0.021 |
+Skydiving | 0.053 |
+Bungee Jumping | 0.021 |
+Parkour | 0.032 |
+Cosplay | 0.053 |
+Anime | 0.053 | watching anime
+Comic Books | 0.053 | comics
+Knife Throwing | 0.011 |
+Ham Radio | 0.021 |
+Genealogy | 0.032 | family history
+Learning Languages | 0.053 | languages
+Meditation | 0.053 |
+Volunteering | 0.053 |
+Thrifting | 0.053 |
+Antiquing | 0.021 |
+Car Restoration | 0.032 | cars, fixing cars
+Fantasy Football | 0.032 |
+Rubik's Cube | 0.053 | rubiks cube, cubing
+Sudoku | 0.053 |
+Crossword | 0.053 | crosswords
+Dungeons and Dragons | 0.053 | d and d, dnd
+Karaoke | 0.053 |
+DJing | 0.032 |
+Beatboxing | 0.011 |
+Gymnastics | 0.032 |
+Bonsai | 0.021 |
+Foraging | 0.021 |
+Fossil Hunting | 0.011 |
+Taxidermy | 0.011 |
+Lock Picking | 0.011 | lockpicking
+Trainspotting | 0.011 |
+Hula Hooping | 0.011 |
+Yo-Yo | 0.011 | yoyo
+`,
+  },
+  {
+    id: "superhero",
+    prompt: "Name a superhero",
+    hint: "From comics, movies or TV.",
+    answers: `
+Spider-Man | 16.6 | spiderman, spider man, peter parker | obvious
+Batman | 14.8 | bruce wayne | obvious
+Superman | 12.9 | clark kent | obvious
+Iron Man | 6.5 | ironman, tony stark
+Wonder Woman | 5.5 |
+Captain America | 4.6 | steve rogers
+Hulk | 3.7 | the hulk, incredible hulk, bruce banner
+Thor | 2.8 |
+Black Panther | 1.8 |
+The Flash | 1.8 | flash
+Aquaman | 1.4 |
+Wolverine | 1.4 | logan
+Black Widow | 1.4 |
+Deadpool | 1.4 |
+Green Lantern | 0.92 |
+Doctor Strange | 0.92 | dr strange
+Ant-Man | 0.92 | ant man, antman
+Captain Marvel | 0.92 |
+Hawkeye | 0.74 |
+Robin | 0.74 |
+Groot | 0.55 |
+Star-Lord | 0.37 | star lord, starlord
+Scarlet Witch | 0.55 | wanda
+Vision | 0.37 |
+Falcon | 0.37 |
+Winter Soldier | 0.28 | bucky
+Shazam | 0.37 |
+Cyborg | 0.37 |
+Supergirl | 0.55 |
+Batgirl | 0.37 |
+Catwoman | 0.28 |
+Green Arrow | 0.37 |
+Storm | 0.37 |
+Cyclops | 0.28 |
+Jean Grey | 0.28 | phoenix
+Professor X | 0.28 | charles xavier
+Beast | 0.092 |
+Rogue | 0.18 |
+Gambit | 0.18 |
+Nightcrawler | 0.18 |
+Iceman | 0.092 |
+Colossus | 0.092 |
+Mystique | 0.046 |
+Daredevil | 0.55 |
+Punisher | 0.28 | the punisher
+Ghost Rider | 0.28 |
+Blade | 0.28 |
+Moon Knight | 0.28 |
+Luke Cage | 0.18 |
+Jessica Jones | 0.092 |
+Iron Fist | 0.092 |
+Silver Surfer | 0.28 |
+Mister Fantastic | 0.18 | mr fantastic, reed richards
+Invisible Woman | 0.18 | sue storm
+Human Torch | 0.18 | johnny storm
+The Thing | 0.18 | ben grimm
+She-Hulk | 0.28 | she hulk
+Ms. Marvel | 0.28 | ms marvel, kamala khan
+Miles Morales | 0.37 |
+Spider-Gwen | 0.18 | spider gwen, ghost spider, gwen stacy
+Venom | 0.28 |
+Nova | 0.046 |
+Quicksilver | 0.092 |
+War Machine | 0.18 |
+Shang-Chi | 0.18 | shang chi
+Gamora | 0.18 |
+Drax | 0.18 |
+Rocket Raccoon | 0.28 | rocket
+Mantis | 0.046 |
+Wasp | 0.092 |
+Martian Manhunter | 0.18 |
+Nightwing | 0.28 |
+Raven | 0.18 |
+Starfire | 0.18 |
+Beast Boy | 0.18 |
+Blue Beetle | 0.092 |
+Hawkgirl | 0.092 |
+Zatanna | 0.046 |
+Booster Gold | 0.028 |
+Plastic Man | 0.046 |
+Static Shock | 0.092 | static
+Black Canary | 0.092 |
+Huntress | 0.028 |
+Red Hood | 0.092 |
+Mr. Incredible | 0.46 | mr incredible, bob parr
+Elastigirl | 0.28 | mrs incredible
+Frozone | 0.18 |
+Dash | 0.092 |
+Violet | 0.046 |
+Buzz Lightyear | 0.046 |
+Captain Underpants | 0.18 |
+Mighty Mouse | 0.046 |
+Underdog | 0.028 |
+The Tick | 0.028 |
+Hellboy | 0.18 |
+Spawn | 0.18 |
+Invincible | 0.28 | mark grayson
+Omni-Man | 0.092 | omniman
+Homelander | 0.18 |
+Starlight | 0.046 |
+Hancock | 0.092 |
+Kick-Ass | 0.046 | kick ass
+Megamind | 0.046 |
+Darkwing Duck | 0.028 |
+Power Rangers | 0.18 | power ranger
+Sailor Moon | 0.092 |
+All Might | 0.092 |
+Deku | 0.092 |
+One Punch Man | 0.092 | saitama
+Astro Boy | 0.028 |
+Teenage Mutant Ninja Turtles | 0.18 | ninja turtles, tmnt
+Powerpuff Girls | 0.092 |
+Ladybug | 0.092 | miraculous ladybug
+Cat Noir | 0.018 |
+Bumblebee | 0.018 |
+Captain Planet | 0.046 |
+Green Goblin | 0.046 |
+Ben 10 | 0.092 | ben tennyson
+Kid Flash | 0.028 |
+Squirrel Girl | 0.028 |
+Moon Girl | 0.018 |
+Doctor Fate | 0.018 |
+Firestorm | 0.018 |
+Atom | 0.018 |
+Captain Atom | 0.009 |
+Spectre | 0.009 |
+`,
+  },
+  {
+    id: "at-the-beach",
+    prompt: "Name something you find at the beach",
+    hint: "Things, creatures, anything you'd see or bring.",
+    answers: `
+Sand | 23.2 | | obvious
+Shells | 11.6 | shell, seashell, seashells | obvious
+Water | 7 | ocean, sea, the ocean | obvious
+Sun | 4.6 |
+Waves | 3.5 | wave
+Towel | 3.5 | beach towel
+Umbrella | 3.5 | beach umbrella, parasol
+Crab | 3.5 |
+Seagull | 2.9 | gull, seagulls
+Sandcastle | 2.9 | sand castle
+Starfish | 2.3 | sea star
+Sunscreen | 2.3 | sunblock, suntan lotion
+Surfboard | 1.7 |
+Bucket | 1.2 | pail
+Shovel | 1.2 | spade
+Lifeguard | 1.7 |
+Seaweed | 1.7 | kelp
+Rocks | 1.2 | rock, pebbles
+Beach Ball | 1.2 |
+Chair | 1.2 | beach chair
+Jellyfish | 1.2 |
+Sunglasses | 1.2 |
+Swimsuit | 0.93 | bathing suit, bikini, swimming trunks
+Palm Tree | 0.93 | palm trees
+Driftwood | 0.7 |
+Fish | 0.7 |
+Dolphin | 0.46 |
+Shark | 0.46 |
+Coconut | 0.35 |
+Sand Dollar | 0.46 |
+Boat | 0.35 |
+Pier | 0.46 | dock, boardwalk
+Lighthouse | 0.35 |
+Lifeguard Tower | 0.35 | lifeguard stand
+Surfer | 0.35 |
+Tourists | 0.35 | people
+Kids | 0.12 |
+Dogs | 0.12 |
+Flip-Flops | 0.7 | flip flops, sandals
+Hat | 0.35 | sun hat
+Cooler | 0.46 |
+Picnic | 0.23 |
+Ice Cream | 0.46 |
+Snacks | 0.12 |
+Frisbee | 0.35 |
+Volleyball | 0.35 | volleyball net
+Kite | 0.35 |
+Boogie Board | 0.35 | bodyboard
+Snorkel | 0.23 |
+Goggles | 0.12 |
+Life Jacket | 0.058 |
+Pool Float | 0.12 | float, inflatable
+Trash | 0.23 | litter, garbage
+Plastic | 0.058 |
+Message in a Bottle | 0.12 |
+Bottle | 0.12 |
+Sea Glass | 0.23 | beach glass
+Coral | 0.23 |
+Pelican | 0.12 |
+Sandpiper | 0.12 |
+Seal | 0.12 |
+Sea Lion | 0.058 |
+Turtle | 0.23 | sea turtle
+Clam | 0.12 |
+Oyster | 0.058 |
+Mussel | 0.058 |
+Hermit Crab | 0.23 |
+Sand Flea | 0.023 |
+Mosquito | 0.023 |
+Sandbar | 0.058 |
+Tide Pool | 0.12 | tidepool
+Dunes | 0.12 | sand dune
+Cliffs | 0.058 | cliff
+Cave | 0.035 |
+Bonfire | 0.12 |
+Sunset | 0.23 |
+Sunburn | 0.12 |
+Tan | 0.058 |
+Sunbathers | 0.023 |
+Metal Detector | 0.058 |
+Treasure | 0.058 |
+Fishing Rod | 0.058 | fishing pole
+Jet Ski | 0.12 |
+Kayak | 0.058 |
+Paddleboard | 0.058 |
+Sailboat | 0.058 |
+Beach Hut | 0.035 | cabana
+Tiki Bar | 0.035 |
+Hot Dog Stand | 0.012 |
+Lemonade | 0.023 |
+Popsicle | 0.035 |
+Book | 0.035 |
+Radio | 0.023 | speaker
+Wind | 0.035 |
+Salt | 0.023 |
+Foam | 0.012 |
+Ships | 0.012 |
+Buoy | 0.058 |
+Flag | 0.023 |
+Shark Warning | 0.012 |
+Showers | 0.023 | outdoor shower
+Parking Lot | 0.012 |
+Seahorse | 0.023 |
+Stingray | 0.058 |
+Barnacles | 0.023 |
+Conch | 0.058 |
+Sea Urchin | 0.058 |
+Piping Plover | 0.012 |
+`,
+  },
+  {
+    id: "birthday-party",
+    prompt: "Name something at a birthday party",
+    hint: "Food, decorations, games, anything.",
+    answers: `
+Cake | 28.5 | birthday cake | obvious
+Balloons | 16 | balloon | obvious
+Presents | 11.4 | gifts, present, gift | obvious
+Candles | 6.8 | candle
+Ice Cream | 4.6 |
+Party Hats | 3.4 | party hat, hats
+Games | 2.3 |
+Friends | 2.3 | guests
+Pizza | 2.3 |
+Music | 1.7 |
+Cupcakes | 1.7 | cupcake
+Piñata | 1.7 | pinata
+Streamers | 1.1 |
+Decorations | 1.1 |
+Cards | 1.1 | birthday card
+Banner | 0.91 | happy birthday banner
+Confetti | 0.91 |
+Party Favors | 0.68 | goodie bags, goody bags, party bags
+Clown | 0.68 |
+Magician | 0.46 |
+Bounce House | 0.68 | bouncy castle, moon bounce
+Birthday Song | 0.91 | happy birthday, singing
+Family | 0.68 |
+Kids | 0.68 | children
+Candy | 0.68 |
+Juice | 0.46 | punch
+Soda | 0.46 | pop
+Chips | 0.34 |
+Snacks | 0.34 |
+Hot Dogs | 0.23 |
+Noisemakers | 0.34 | party blowers, party horns, blowers
+Wrapping Paper | 0.34 |
+Bows | 0.11 | ribbon
+Paper Plates | 0.23 | plates
+Napkins | 0.11 |
+Cups | 0.11 |
+Tablecloth | 0.057 |
+Birthday Girl | 0.23 | birthday boy, birthday person
+Parents | 0.11 |
+Grandma | 0.057 |
+Dog | 0.023 |
+Wish | 0.23 |
+Lighter | 0.057 | matches
+Knife | 0.034 | cake knife
+Photos | 0.11 | camera, pictures
+Dancing | 0.11 |
+DJ | 0.11 |
+Karaoke | 0.11 |
+Musical Chairs | 0.23 |
+Pin the Tail on the Donkey | 0.23 |
+Hide and Seek | 0.057 |
+Freeze Dance | 0.023 |
+Face Painting | 0.11 |
+Balloon Animals | 0.11 |
+Crown | 0.11 | tiara
+Sash | 0.034 |
+Sparklers | 0.057 |
+Fireworks | 0.057 |
+Glitter | 0.057 |
+Party Poppers | 0.057 |
+Lights | 0.057 | string lights, fairy lights
+Disco Ball | 0.023 |
+Bubbles | 0.057 |
+Costumes | 0.034 |
+Theme | 0.023 |
+Invitations | 0.057 | invites
+Thank You Cards | 0.023 |
+Chocolate | 0.057 |
+Cookies | 0.057 |
+Fruit | 0.023 |
+Popcorn | 0.057 |
+Sandwiches | 0.023 |
+Chicken Nuggets | 0.023 |
+Lemonade | 0.023 |
+Frosting | 0.057 | icing
+Sprinkles | 0.11 |
+Champagne | 0.034 |
+Tears | 0.023 | crying
+Sugar Rush | 0.011 |
+Mess | 0.023 |
+Chaos | 0.011 |
+Trampoline | 0.023 |
+Pool | 0.034 | swimming pool
+Water Balloons | 0.023 |
+Silly String | 0.034 |
+Puppet Show | 0.011 |
+Pony | 0.034 | pony rides
+Petting Zoo | 0.011 |
+Video Games | 0.034 |
+Movie | 0.023 |
+Sleepover | 0.034 |
+`,
+  },
+  {
+    id: "any-country",
+    prompt: "Name a country",
+    hint: "Any of the world's countries. England, Scotland and Wales count on their own.",
+    answers: `
+United States | 11.3 | usa, us, united states of america, america, the us | obvious
+Canada | 6.6 | | obvious
+Mexico | 4.7 | | obvious
+China | 4.7 | | obvious
+France | 4.7 |
+Japan | 3.8 |
+Germany | 3.8 |
+Brazil | 3.8 |
+Italy | 3.8 |
+Spain | 2.8 |
+Russia | 2.8 |
+Australia | 2.8 |
+India | 2.8 |
+England | 2.4 |
+United Kingdom | 1.4 | uk, britain, great britain
+Ireland | 1.1 |
+Egypt | 1.1 |
+Greece | 0.94 |
+Argentina | 0.94 |
+South Africa | 0.94 |
+Sweden | 0.94 |
+Norway | 0.75 |
+Switzerland | 0.75 |
+Netherlands | 0.75 | holland
+Portugal | 0.75 |
+South Korea | 0.75 | korea
+North Korea | 0.57 |
+Peru | 0.57 |
+Chile | 0.57 |
+Colombia | 0.57 |
+Cuba | 0.57 |
+Jamaica | 0.57 |
+Nigeria | 0.57 |
+Kenya | 0.57 |
+New Zealand | 0.57 |
+Scotland | 0.47 |
+Turkey | 0.47 | turkiye
+Iran | 0.47 |
+Iraq | 0.47 |
+Israel | 0.47 |
+Saudi Arabia | 0.47 |
+Poland | 0.47 |
+Ukraine | 0.47 |
+Vietnam | 0.47 |
+Thailand | 0.47 |
+Philippines | 0.47 |
+Indonesia | 0.38 |
+Pakistan | 0.38 |
+Afghanistan | 0.38 |
+Belgium | 0.38 |
+Denmark | 0.38 |
+Finland | 0.38 |
+Iceland | 0.38 |
+Austria | 0.38 |
+Wales | 0.28 |
+Venezuela | 0.28 |
+Ecuador | 0.28 |
+Bolivia | 0.28 |
+Morocco | 0.28 |
+Ethiopia | 0.28 |
+Ghana | 0.28 |
+Madagascar | 0.28 |
+Mongolia | 0.28 |
+Nepal | 0.28 |
+Singapore | 0.28 |
+Malaysia | 0.28 |
+Syria | 0.28 |
+Czech Republic | 0.28 | czechia, czech
+Hungary | 0.28 |
+Romania | 0.28 |
+Croatia | 0.28 |
+Serbia | 0.19 |
+Bulgaria | 0.19 |
+Slovakia | 0.19 |
+Slovenia | 0.19 |
+Bosnia and Herzegovina | 0.19 | bosnia
+Albania | 0.19 |
+North Macedonia | 0.14 | macedonia
+Montenegro | 0.14 |
+Kosovo | 0.094 |
+Moldova | 0.094 |
+Belarus | 0.19 |
+Lithuania | 0.14 |
+Latvia | 0.14 |
+Estonia | 0.14 |
+Luxembourg | 0.14 |
+Monaco | 0.19 |
+Liechtenstein | 0.14 |
+Andorra | 0.094 |
+San Marino | 0.094 |
+Vatican City | 0.19 | vatican, holy see
+Malta | 0.14 |
+Cyprus | 0.14 |
+Georgia | 0.14 |
+Armenia | 0.14 |
+Azerbaijan | 0.094 |
+Kazakhstan | 0.19 |
+Uzbekistan | 0.094 |
+Turkmenistan | 0.047 |
+Kyrgyzstan | 0.047 |
+Tajikistan | 0.047 |
+Bangladesh | 0.19 |
+Sri Lanka | 0.14 |
+Bhutan | 0.094 |
+Maldives | 0.14 |
+Myanmar | 0.14 | burma
+Cambodia | 0.14 |
+Laos | 0.094 |
+Brunei | 0.047 |
+East Timor | 0.028 | timor leste
+Taiwan | 0.19 |
+Qatar | 0.14 |
+United Arab Emirates | 0.14 | uae
+Kuwait | 0.094 |
+Bahrain | 0.047 |
+Oman | 0.094 |
+Yemen | 0.094 |
+Jordan | 0.14 |
+Lebanon | 0.14 |
+Palestine | 0.094 |
+Algeria | 0.094 |
+Tunisia | 0.094 |
+Libya | 0.094 |
+Sudan | 0.094 |
+South Sudan | 0.047 |
+Somalia | 0.094 |
+Uganda | 0.094 |
+Tanzania | 0.094 |
+Rwanda | 0.094 |
+Burundi | 0.028 |
+Democratic Republic of the Congo | 0.094 | drc, dr congo, congo
+Republic of the Congo | 0.047 | congo brazzaville, congo
+Angola | 0.047 |
+Zambia | 0.047 |
+Zimbabwe | 0.094 |
+Mozambique | 0.047 |
+Malawi | 0.047 |
+Namibia | 0.047 |
+Botswana | 0.047 |
+Lesotho | 0.028 |
+Eswatini | 0.028 | swaziland
+Senegal | 0.094 |
+Mali | 0.047 |
+Niger | 0.047 |
+Chad | 0.047 |
+Cameroon | 0.047 |
+Ivory Coast | 0.047 | cote divoire
+Liberia | 0.047 |
+Sierra Leone | 0.047 |
+Guinea | 0.028 |
+Guinea-Bissau | 0.019 | guinea bissau
+Equatorial Guinea | 0.019 |
+Gambia | 0.028 | the gambia
+Burkina Faso | 0.028 |
+Benin | 0.019 |
+Togo | 0.028 |
+Gabon | 0.019 |
+Central African Republic | 0.019 |
+Eritrea | 0.019 |
+Djibouti | 0.019 |
+Mauritania | 0.019 |
+Mauritius | 0.028 |
+Seychelles | 0.028 |
+Comoros | 0.009 |
+Cape Verde | 0.019 | cabo verde
+Sao Tome and Principe | 0.009 | sao tome
+Guatemala | 0.094 |
+Honduras | 0.094 |
+El Salvador | 0.094 |
+Nicaragua | 0.047 |
+Costa Rica | 0.14 |
+Panama | 0.094 |
+Belize | 0.047 |
+Haiti | 0.094 |
+Dominican Republic | 0.094 |
+The Bahamas | 0.047 | bahamas
+Barbados | 0.028 |
+Trinidad and Tobago | 0.028 | trinidad
+Dominica | 0.009 |
+Grenada | 0.009 |
+Saint Lucia | 0.009 | st lucia
+Saint Kitts and Nevis | 0.009 | st kitts and nevis, st kitts
+Saint Vincent and the Grenadines | 0.009 | st vincent
+Antigua and Barbuda | 0.009 | antigua
+Uruguay | 0.094 |
+Paraguay | 0.094 |
+Guyana | 0.028 |
+Suriname | 0.019 |
+Papua New Guinea | 0.047 |
+Fiji | 0.047 |
+Samoa | 0.028 |
+Tonga | 0.019 |
+Vanuatu | 0.009 |
+Solomon Islands | 0.009 |
+Kiribati | 0.009 |
+Tuvalu | 0.009 |
+Nauru | 0.009 |
+Palau | 0.009 |
+Marshall Islands | 0.009 |
+Micronesia | 0.009 |
+`,
   },
 ];

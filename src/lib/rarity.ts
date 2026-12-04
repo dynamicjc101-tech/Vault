@@ -3,7 +3,7 @@ import type { Answer } from "@/lib/match";
 
 /**
  * Turns real player answers into rarity, starting from the estimates in
- * src/data/dailyVaults.ts.
+ * src/data/prompts.ts.
  *
  * - The counts come from Supabase (`answer_stats`), refreshed once a day from
  *   earlier days' answers, and are fixed for a player's whole game.

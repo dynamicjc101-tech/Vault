@@ -85,6 +85,13 @@ export function sendAnswer(a: {
   });
 }
 
+/** Every guess that wasn't on the board, so missing answers show up without anyone reporting them. */
+export function sendMiss(m: { day: number; promptId: string; guess: string }): void {
+  const guess = m.guess.trim().slice(0, 60);
+  if (!guess) return;
+  post("missed_guesses", { player_id: playerId(), day: m.day, prompt_id: m.promptId, guess });
+}
+
 /** "This should count": a guess that wasn't on the board, for review by hand. */
 export function sendReport(r: { day: number; promptId: string; stage: number; guess: string }): void {
   post("missing_reports", {

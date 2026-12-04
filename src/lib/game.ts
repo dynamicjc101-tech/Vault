@@ -1,4 +1,4 @@
-import { DAILY_VAULTS } from "@/data/dailyVaults";
+import { PROMPTS, type PromptData } from "@/data/prompts";
 import { parseAnswers, type Answer, type AnswerLabel } from "@/lib/match";
 
 /* ------------------------------------------------------------------ */
@@ -59,37 +59,61 @@ export interface DailyVault {
   stages: Stage[];
 }
 
-interface PoolPrompt {
-  id: string;
-  prompt: string;
-  hint: string;
-  answers: string;
-}
-
-/** Every prompt in src/data/dailyVaults.ts. The groups there are only for editing. */
-export const PROMPT_POOL: PoolPrompt[] = DAILY_VAULTS.flatMap((v) =>
-  v.prompts.map((p, i) => ({ id: `${v.id}-${i + 1}`, prompt: p.prompt, hint: p.hint, answers: p.answers })),
-);
+/** Every prompt in src/data/prompts.ts. */
+export const PROMPT_POOL: readonly PromptData[] = PROMPTS;
 const POOL_BY_ID = new Map(PROMPT_POOL.map((p) => [p.id, p]));
 const answersCache = new Map<string, Answer[]>();
+const cycleCache = new Map<number, string[][]>();
+
+/** Days in one cycle: every prompt is dealt once per cycle. */
+export function daysPerCycle(): number {
+  return Math.max(1, Math.floor(PROMPT_POOL.length / STAGE_COUNT));
+}
 
 /**
- * The day's three prompts, the same for everyone. The pool is shuffled once per
- * cycle and dealt out three a day, so no prompt repeats until every prompt has
- * been played (99 prompts = a 33-day cycle). Then it reshuffles.
+ * One cycle's line-ups. The pool is shuffled once per cycle and dealt out three
+ * a day, so no prompt repeats until every prompt has been played. "Starts with"
+ * prompts land on random days, at most one a day, always as lock 1: a letter
+ * burned on an earlier lock would make them impossible.
  */
-export function promptIdsForDay(day: number): string[] {
-  const perCycle = Math.max(1, Math.floor(PROMPT_POOL.length / STAGE_COUNT));
-  const d = day - 1;
-  const cycle = Math.floor(d / perCycle);
-  const slot = ((d % perCycle) + perCycle) % perCycle;
-  const ids = PROMPT_POOL.map((p) => p.id).sort();
+function dealCycle(cycle: number): string[][] {
+  const cached = cycleCache.get(cycle);
+  if (cached) return cached;
   const rand = mulberry32(hashString(`pool-cycle#${cycle}`));
-  for (let i = ids.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [ids[i], ids[j]] = [ids[j], ids[i]];
+  const shuffle = <T,>(items: T[]): T[] => {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  };
+  const days = daysPerCycle();
+  const letters = shuffle(PROMPT_POOL.filter((p) => p.startsWith).map((p) => p.id).sort());
+  const others = shuffle(PROMPT_POOL.filter((p) => !p.startsWith).map((p) => p.id).sort());
+  const letterCount = Math.min(letters.length, days);
+  const letterDays = new Set(shuffle(Array.from({ length: days }, (_, i) => i)).slice(0, letterCount));
+  let li = 0;
+  let oi = 0;
+  const lineups: string[][] = [];
+  for (let d = 0; d < days; d++) {
+    const ids: string[] = [];
+    if (letterDays.has(d)) ids.push(letters[li++]);
+    while (ids.length < STAGE_COUNT && oi < others.length) ids.push(others[oi++]);
+    // Only if the pool is mostly "starts with" prompts: top up with spares.
+    while (ids.length < STAGE_COUNT && li < letters.length) ids.push(letters[li++]);
+    lineups.push(ids);
   }
-  return ids.slice(slot * STAGE_COUNT, slot * STAGE_COUNT + STAGE_COUNT);
+  cycleCache.set(cycle, lineups);
+  return lineups;
+}
+
+/** The day's three prompt ids, the same for everyone. */
+export function promptIdsForDay(day: number): string[] {
+  const days = daysPerCycle();
+  const d = day - 1;
+  const cycle = Math.floor(d / days);
+  const slot = ((d % days) + days) % days;
+  return dealCycle(cycle)[slot];
 }
 
 export function getDailyVault(day: number): DailyVault {

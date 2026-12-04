@@ -34,7 +34,7 @@ Requires Node 18.18+ (tested on Node 26).
 ```
 src/
   app/                 layout, page, global styles + animations
-  data/dailyVaults.ts  pool of 99 prompts (grouped in threes); answer lines are "Name | rarity % | aliases | tags"
+  data/prompts.ts      pool of 99 prompts; answer lines are "Name | rarity % | aliases | tags"
   lib/match.ts         normalization, aliases, word forms, word order, 1-typo tolerance, suggestions, burn-letter rule
   lib/rarity.ts        blends real answer counts into the estimates (guardrails, Fool's Gold)
   lib/remote.ts        Supabase REST calls: fetch counts, save answers, send reports
@@ -53,7 +53,7 @@ src/
 
 ## Editing the puzzles
 
-Open `src/data/dailyVaults.ts`. Each prompt has an `answers` block with one answer per line:
+Open `src/data/prompts.ts`. Each prompt has an `id`, a `prompt`, a `hint`, an optional `startsWith` letter and an `answers` block with one answer per line:
 
 ```
 Name | rarity % | aliases | tags
@@ -64,9 +64,10 @@ Durian | 1.5 | | fools-gold
 - Lower rarity = rarer = more gold. Rarities per prompt should add up to about 100.
 - Aliases are optional and comma-separated. Add shorthand and common misspellings here.
 - Tags are optional: `obvious` (top answers; real data can never make them rarer) and `fools-gold` (sounds rare, isn't; give it a realistic estimate).
-- Keep lists complete for closed categories — a real answer that isn't listed costs the player a pick.
+- Keep lists as complete as you can — a real answer that isn't listed costs the player a pick. Plurals are forgiven automatically.
+- `startsWith: "S"` marks a letter prompt ("Name a country that starts with S"). Every answer must start with that letter. Letter prompts are always lock 1 and at most one a day, because banked answers burn their first letter.
 
-The day number counts from `LAUNCH_DATE` in `src/lib/game.ts` (local midnight), Each day gets 3 random prompts from the whole pool, the same for everyone. The pool is shuffled once per cycle and dealt out three a day, so nothing repeats until all 99 prompts have been played (33 days); then it reshuffles. Adding prompts grows the pool, but it also reshuffles the line-up, including today's. Prompt ids (`<group id>-<1|2|3>`) key the real stats, so don't rename group ids or reorder prompts. When two answers share an alias (like "roosevelt" or "los angeles"), typing it offers both instead of guessing. "+" and "#" are read as "plus" and "sharp", so C++ and C# match.
+The day number counts from `LAUNCH_DATE` in `src/lib/game.ts` (local midnight), Each day gets 3 random prompts from the whole pool, the same for everyone. The pool is shuffled once per cycle and dealt out three a day, so nothing repeats until all 99 prompts have been played (33 days); then it reshuffles. Adding or removing prompts also reshuffles the line-up, including today's, so add them in batches. Prompt ids key the real stats: never rename or reuse one. When two answers share an alias (like "roosevelt" or "los angeles"), typing it offers both instead of guessing. "+" and "#" are read as "plus" and "sharp", so C++ and C# match.
 
 ## Saved data
 
@@ -90,6 +91,7 @@ How it works:
 - **`answer_events`**: every banked answer (one per anonymous player per lock per day). Insert-only for the public; nobody can read it through the API.
 - **`answer_stats`**: answer counts per prompt (`prompt_id`), readable by everyone. Rebuilt every day at 08:00 UTC by the pg_cron job `vault-refresh-answer-stats`, which runs `public.refresh_answer_stats()` over all earlier days.
 - At the start of a game the counts are fetched once and saved with the game, so scores never shift mid-day. Under 25 answers on a lock the estimates are used; from 25 to 200 they're blended; from 200 on, the real share is used. An answer can't get more than 10× rarer than its estimate, and `obvious` answers never get rarer.
-- **`missing_reports`**: "Should count?" flags. Review them in the Supabase Table Editor; add good ones to `dailyVaults.ts` and set `status` to `added` or `rejected`.
+- **`missing_reports`**: "Should count?" flags. Review them in the Supabase Table Editor; add good ones to `prompts.ts` and set `status` to `added` or `rejected`.
+- **`missed_guesses`**: every guess that wasn't on the board (insert-only). The **`missed_guess_counts`** view lists the most common ones per prompt; real answers that keep showing up there belong in `prompts.ts`.
 
 To recount right away, run `select public.refresh_answer_stats();` in the Supabase SQL editor.

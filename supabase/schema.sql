@@ -33,6 +33,19 @@ create table public.missing_reports (
 
 -- Counts per prompt (prompt ids look like "ranger-station-2"), whatever day or
 -- lock position the prompt was played in.
+-- Every guess that wasn't on the board (insert-only). Review the most common ones
+-- in the missed_guess_counts view and add real answers to src/data/prompts.ts.
+create table public.missed_guesses (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  player_id uuid not null,
+  day integer not null,
+  prompt_id text not null check (char_length(prompt_id) between 1 and 40),
+  guess text not null check (char_length(guess) between 1 and 60),
+  unique (player_id, day, prompt_id, guess)
+);
+create index missed_guesses_prompt_idx on public.missed_guesses (prompt_id);
+
 create table public.answer_stats (
   prompt_id text not null,
   answer text not null,
@@ -44,9 +57,11 @@ create table public.answer_stats (
 alter table public.answer_events enable row level security;
 alter table public.missing_reports enable row level security;
 alter table public.answer_stats enable row level security;
+alter table public.missed_guesses enable row level security;
 
 revoke all on public.answer_events, public.missing_reports, public.answer_stats from anon, authenticated;
-grant insert on public.answer_events, public.missing_reports to anon, authenticated;
+revoke all on public.missed_guesses from anon, authenticated;
+grant insert on public.answer_events, public.missing_reports, public.missed_guesses to anon, authenticated;
 grant select on public.answer_stats to anon, authenticated;
 
 create policy "insert recent answers" on public.answer_events
@@ -56,6 +71,18 @@ create policy "insert recent answers" on public.answer_events
 create policy "insert recent reports" on public.missing_reports
   for insert to anon, authenticated
   with check (day between public.vault_day() - 1 and public.vault_day() + 1 and status = 'new');
+
+create policy "insert recent misses" on public.missed_guesses
+  for insert to anon, authenticated
+  with check (day between public.vault_day() - 1 and public.vault_day() + 1);
+
+create view public.missed_guess_counts with (security_invoker = true) as
+  select prompt_id, lower(trim(guess)) as guess, count(*)::integer as times, count(distinct player_id)::integer as players,
+         max(created_at) as last_seen
+  from public.missed_guesses
+  group by prompt_id, lower(trim(guess))
+  order by times desc;
+revoke all on public.missed_guess_counts from anon, authenticated;
 
 create policy "read answer stats" on public.answer_stats
   for select to anon, authenticated using (true);
