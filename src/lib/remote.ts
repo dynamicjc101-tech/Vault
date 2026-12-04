@@ -28,21 +28,22 @@ export function playerId(): string {
   return id;
 }
 
-/** Real answer counts for a vault's three locks, or null if unavailable. */
-export async function fetchStats(vaultId: string, timeoutMs = 4000): Promise<StageStats[] | null> {
+/** Real answer counts for the day's three prompts (in order), or null if unavailable. */
+export async function fetchStats(promptIds: string[], timeoutMs = 4000): Promise<StageStats[] | null> {
   if (!remoteEnabled) return null;
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/answer_stats?select=stage,answer,plays&vault_id=eq.${encodeURIComponent(vaultId)}`,
+      `${SUPABASE_URL}/rest/v1/answer_stats?select=prompt_id,answer,plays&prompt_id=in.(${promptIds.map(encodeURIComponent).join(",")})`,
       { headers: { apikey: KEY }, signal: ctrl.signal },
     );
     if (!res.ok) return null;
-    const rows = (await res.json()) as { stage: number; answer: string; plays: number }[];
+    const rows = (await res.json()) as { prompt_id: string; answer: string; plays: number }[];
     const stats: StageStats[] = Array.from({ length: STAGE_COUNT }, () => ({}));
     for (const r of rows) {
-      if (r.stage >= 0 && r.stage < STAGE_COUNT) stats[r.stage][r.answer] = r.plays;
+      const i = promptIds.indexOf(r.prompt_id);
+      if (i >= 0 && i < STAGE_COUNT) stats[i][r.answer] = r.plays;
     }
     return stats;
   } catch {
@@ -67,7 +68,7 @@ function post(table: string, body: Record<string, unknown>): void {
 /** Record a banked answer (one per player per lock per day). */
 export function sendAnswer(a: {
   day: number;
-  vaultId: string;
+  promptId: string;
   stage: number;
   answer: string;
   dial: DialId;
@@ -76,7 +77,7 @@ export function sendAnswer(a: {
   post("answer_events", {
     player_id: playerId(),
     day: a.day,
-    vault_id: a.vaultId,
+    prompt_id: a.promptId,
     stage: a.stage,
     answer: a.answer,
     dial: a.dial,
@@ -85,11 +86,11 @@ export function sendAnswer(a: {
 }
 
 /** "This should count": a guess that wasn't on the board, for review by hand. */
-export function sendReport(r: { day: number; vaultId: string; stage: number; guess: string }): void {
+export function sendReport(r: { day: number; promptId: string; stage: number; guess: string }): void {
   post("missing_reports", {
     player_id: playerId(),
     day: r.day,
-    vault_id: r.vaultId,
+    prompt_id: r.promptId,
     stage: r.stage,
     guess: r.guess.slice(0, 60),
   });

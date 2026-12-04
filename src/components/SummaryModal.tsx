@@ -70,7 +70,6 @@ export default function SummaryModal({
           <p className={`font-mono text-3xl font-black tracking-[0.25em] ${cracked ? "text-gold" : "text-alarm"}`}>
             {cracked ? "CRACKED" : "BUSTED"}
           </p>
-          <p className="mt-1 text-sm text-zinc-400">{daily.vault.name}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">

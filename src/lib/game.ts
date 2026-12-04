@@ -1,4 +1,4 @@
-import { DAILY_VAULTS, type VaultData } from "@/data/dailyVaults";
+import { DAILY_VAULTS } from "@/data/dailyVaults";
 import { parseAnswers, type Answer, type AnswerLabel } from "@/lib/match";
 
 /* ------------------------------------------------------------------ */
@@ -47,6 +47,8 @@ export const MAX_PICKS = 3;
 
 export interface Stage {
   index: number;
+  /** Stable id of the prompt in the pool, e.g. "ranger-station-2". Stats are keyed by it. */
+  id: string;
   prompt: string;
   hint: string;
   answers: Answer[];
@@ -54,26 +56,53 @@ export interface Stage {
 
 export interface DailyVault {
   day: number;
-  vault: VaultData;
   stages: Stage[];
 }
 
-const parsedCache = new Map<string, Stage[]>();
+interface PoolPrompt {
+  id: string;
+  prompt: string;
+  hint: string;
+  answers: string;
+}
+
+/** Every prompt in src/data/dailyVaults.ts. The groups there are only for editing. */
+export const PROMPT_POOL: PoolPrompt[] = DAILY_VAULTS.flatMap((v) =>
+  v.prompts.map((p, i) => ({ id: `${v.id}-${i + 1}`, prompt: p.prompt, hint: p.hint, answers: p.answers })),
+);
+const POOL_BY_ID = new Map(PROMPT_POOL.map((p) => [p.id, p]));
+const answersCache = new Map<string, Answer[]>();
+
+/**
+ * The day's three prompts, the same for everyone. The pool is shuffled once per
+ * cycle and dealt out three a day, so no prompt repeats until every prompt has
+ * been played (99 prompts = a 33-day cycle). Then it reshuffles.
+ */
+export function promptIdsForDay(day: number): string[] {
+  const perCycle = Math.max(1, Math.floor(PROMPT_POOL.length / STAGE_COUNT));
+  const d = day - 1;
+  const cycle = Math.floor(d / perCycle);
+  const slot = ((d % perCycle) + perCycle) % perCycle;
+  const ids = PROMPT_POOL.map((p) => p.id).sort();
+  const rand = mulberry32(hashString(`pool-cycle#${cycle}`));
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return ids.slice(slot * STAGE_COUNT, slot * STAGE_COUNT + STAGE_COUNT);
+}
 
 export function getDailyVault(day: number): DailyVault {
-  const len = DAILY_VAULTS.length;
-  const vault = DAILY_VAULTS[(((day - 1) % len) + len) % len];
-  let stages = parsedCache.get(vault.id);
-  if (!stages) {
-    stages = vault.prompts.map((p, index) => ({
-      index,
-      prompt: p.prompt,
-      hint: p.hint,
-      answers: parseAnswers(p.answers),
-    }));
-    parsedCache.set(vault.id, stages);
-  }
-  return { day, vault, stages };
+  const stages = promptIdsForDay(day).map((id, index) => {
+    const p = POOL_BY_ID.get(id)!;
+    let answers = answersCache.get(id);
+    if (!answers) {
+      answers = parseAnswers(p.answers);
+      answersCache.set(id, answers);
+    }
+    return { index, id, prompt: p.prompt, hint: p.hint, answers };
+  });
+  return { day, stages };
 }
 
 /* ------------------------------------------------------------------ */
@@ -190,11 +219,14 @@ export interface GameState {
    * the first answer is banked. undefined = not loaded yet, null = none available.
    */
   stats?: StageStats[] | null;
+  /** The day's prompt ids, so a save from a different line-up is thrown away. */
+  promptIds: string[];
 }
 
 export function newGame(day: number): GameState {
   return {
     day,
+    promptIds: promptIdsForDay(day),
     ended: false,
     stage: 0,
     dials: Array.from({ length: STAGE_COUNT }, () => "safe" as DialId),
@@ -250,7 +282,7 @@ export const FIELD_SIZE = 2000;
  * to them too. Returns sorted total scores.
  */
 export function simulateField(daily: DailyVault, size = FIELD_SIZE): number[] {
-  const rand = mulberry32(hashString(`${daily.vault.id}#${daily.day}`));
+  const rand = mulberry32(hashString(`field#${daily.day}`));
   const scores: number[] = [];
   for (let p = 0; p < size; p++) {
     const burned = new Set<string>();
@@ -351,7 +383,7 @@ export function shareText(g: GameState, daily: DailyVault, percentile: number): 
     return `${lock}${tierForAnswer(r.rarity ?? 100, r.label).name} ${dial}`;
   });
   return [
-    `THE VAULT #${daily.day} · ${daily.vault.name}`,
+    `THE VAULT #${daily.day}`,
     `${cracked ? "CRACKED" : "BUSTED"} · ${totalScore(g)} gold · ${topLabel(percentile)}`,
     ...locks,
   ].join("\n");

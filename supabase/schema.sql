@@ -10,7 +10,7 @@ create table public.answer_events (
   created_at timestamptz not null default now(),
   player_id uuid not null,
   day integer not null,
-  vault_id text not null check (char_length(vault_id) between 1 and 40),
+  prompt_id text not null check (char_length(prompt_id) between 1 and 40),
   stage smallint not null check (stage between 0 and 2),
   answer text not null check (char_length(answer) between 1 and 80),
   dial text not null check (dial in ('safe', 'bold', 'allin')),
@@ -24,20 +24,21 @@ create table public.missing_reports (
   created_at timestamptz not null default now(),
   player_id uuid not null,
   day integer not null,
-  vault_id text not null check (char_length(vault_id) between 1 and 40),
+  prompt_id text not null check (char_length(prompt_id) between 1 and 40),
   stage smallint not null check (stage between 0 and 2),
   guess text not null check (char_length(guess) between 1 and 60),
   status text not null default 'new' check (status in ('new', 'added', 'rejected')),
   unique (player_id, day, stage, guess)
 );
 
+-- Counts per prompt (prompt ids look like "ranger-station-2"), whatever day or
+-- lock position the prompt was played in.
 create table public.answer_stats (
-  vault_id text not null,
-  stage smallint not null,
+  prompt_id text not null,
   answer text not null,
   plays integer not null,
   updated_at timestamptz not null default now(),
-  primary key (vault_id, stage, answer)
+  primary key (prompt_id, answer)
 );
 
 alter table public.answer_events enable row level security;
@@ -64,11 +65,11 @@ returns void language plpgsql security definer set search_path = ''
 as $$
 begin
   delete from public.answer_stats where true;
-  insert into public.answer_stats (vault_id, stage, answer, plays)
-  select e.vault_id, e.stage, e.answer, count(*)::integer
+  insert into public.answer_stats (prompt_id, answer, plays)
+  select e.prompt_id, e.answer, count(*)::integer
   from public.answer_events e
   where e.day < public.vault_day()
-  group by e.vault_id, e.stage, e.answer;
+  group by e.prompt_id, e.answer;
 end;
 $$;
 revoke execute on function public.refresh_answer_stats() from public, anon, authenticated;

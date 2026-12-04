@@ -1,8 +1,11 @@
 /**
  * THE VAULT — daily puzzle data.
  *
- * 33 vaults × 3 prompts. Each prompt is one lock (stage) of that day's heist.
- * The game rotates through the vaults by day number (see src/lib/game.ts).
+ * The prompt pool: 99 prompts, grouped in threes only to keep them easy to edit.
+ * Each day the game deals 3 random prompts from the whole pool, the same for
+ * everyone, with no repeats until every prompt has been played (see
+ * promptIdsForDay in src/lib/game.ts). A prompt's id is "<group id>-<1|2|3>",
+ * and real answer stats are keyed by it, so don't rename ids or reorder prompts.
  *
  * Every answer line is:
  *
@@ -6962,7 +6965,7 @@ Register | 0.011 |
     prompts: [
       {
         prompt: "Name a Disney animated movie",
-        hint: "Walt Disney Animation Studios only. Pixar has its own lock.",
+        hint: "Walt Disney Animation Studios only, so no Pixar.",
         answers: `
 Frozen | 11.7 | | obvious
 The Lion King | 11.7 | | obvious

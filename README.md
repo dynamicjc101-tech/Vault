@@ -19,7 +19,7 @@ Requires Node 18.18+ (tested on Node 26).
 
 | Rule | Details |
 | --- | --- |
-| **3 locks** | One vault per day, three prompts. Open all three to crack the vault; otherwise you're busted. |
+| **3 locks** | One vault per day: three random prompts from the pool. Open all three to crack the vault; otherwise you're busted. |
 | **Rarity** | Every answer has a rarity %: the share of players who give it. Gold = `25 × log₂(100 ÷ rarity)` (50% → 25, 1% → 166, 0.01% → 332). Starts from estimates, then follows what real players answer (see *Real rarity*). |
 | **Fool's Gold** | Answers that sound rare but lots of people say (Pluto, Durian, Curling…). They pay what they're really worth. |
 | **Risk dial** | Set before you answer. **Safe ×1**: any answer on the board. **Bold ×2**: must be 15% or rarer. **All-in ×3**: must be 5% or rarer. Miss the target and the alarm trips: the lock pays 0 gold. |
@@ -34,7 +34,7 @@ Requires Node 18.18+ (tested on Node 26).
 ```
 src/
   app/                 layout, page, global styles + animations
-  data/dailyVaults.ts  33 vaults × 3 prompts; answer lines are "Name | rarity % | aliases | tags"
+  data/dailyVaults.ts  pool of 99 prompts (grouped in threes); answer lines are "Name | rarity % | aliases | tags"
   lib/match.ts         normalization, aliases, word forms, word order, 1-typo tolerance, suggestions, burn-letter rule
   lib/rarity.ts        blends real answer counts into the estimates (guardrails, Fool's Gold)
   lib/remote.ts        Supabase REST calls: fetch counts, save answers, send reports
@@ -66,7 +66,7 @@ Durian | 1.5 | | fools-gold
 - Tags are optional: `obvious` (top answers; real data can never make them rarer) and `fools-gold` (sounds rare, isn't; give it a realistic estimate).
 - Keep lists complete for closed categories — a real answer that isn't listed costs the player a pick.
 
-The day number counts from `LAUNCH_DATE` in `src/lib/game.ts` (local midnight), and the game rotates through the 33 vaults in order (a little over a month before a repeat). Add more vaults to the end of the array to lengthen the rotation; adding to the end keeps every earlier day the same. When two answers share an alias (like "roosevelt" or "los angeles"), typing it offers both instead of guessing. "+" and "#" are read as "plus" and "sharp", so C++ and C# match.
+The day number counts from `LAUNCH_DATE` in `src/lib/game.ts` (local midnight), Each day gets 3 random prompts from the whole pool, the same for everyone. The pool is shuffled once per cycle and dealt out three a day, so nothing repeats until all 99 prompts have been played (33 days); then it reshuffles. Adding prompts grows the pool, but it also reshuffles the line-up, including today's. Prompt ids (`<group id>-<1|2|3>`) key the real stats, so don't rename group ids or reorder prompts. When two answers share an alias (like "roosevelt" or "los angeles"), typing it offers both instead of guessing. "+" and "#" are read as "plus" and "sharp", so C++ and C# match.
 
 ## Saved data
 
@@ -88,7 +88,7 @@ Only the publishable key goes in the app. Never put a secret / service-role key 
 How it works:
 
 - **`answer_events`**: every banked answer (one per anonymous player per lock per day). Insert-only for the public; nobody can read it through the API.
-- **`answer_stats`**: answer counts per vault and lock, readable by everyone. Rebuilt every day at 08:00 UTC by the pg_cron job `vault-refresh-answer-stats`, which runs `public.refresh_answer_stats()` over all earlier days.
+- **`answer_stats`**: answer counts per prompt (`prompt_id`), readable by everyone. Rebuilt every day at 08:00 UTC by the pg_cron job `vault-refresh-answer-stats`, which runs `public.refresh_answer_stats()` over all earlier days.
 - At the start of a game the counts are fetched once and saved with the game, so scores never shift mid-day. Under 25 answers on a lock the estimates are used; from 25 to 200 they're blended; from 200 on, the real share is used. An answer can't get more than 10× rarer than its estimate, and `obvious` answers never get rarer.
 - **`missing_reports`**: "Should count?" flags. Review them in the Supabase Table Editor; add good ones to `dailyVaults.ts` and set `status` to `added` or `rejected`.
 

@@ -13,6 +13,7 @@ import {
   STAGE_COUNT,
   formatCountdown,
   getDailyVault,
+  promptIdsForDay,
   getDayNumber,
   isCracked,
   isFinished,
@@ -60,6 +61,8 @@ function loadGame(day: number): GameState {
       const g = JSON.parse(raw) as GameState;
       if (
         g.day === day &&
+        Array.isArray(g.promptIds) &&
+        g.promptIds.join(",") === promptIdsForDay(day).join(",") &&
         Array.isArray(g.results) &&
         g.results.length === STAGE_COUNT &&
         Array.isArray(g.dials) &&
@@ -130,19 +133,19 @@ export default function Game() {
 
   // Real answer counts, fetched once per day before the first answer is banked
   // and then fixed for the whole game (saved with it).
-  const vaultId = day === null ? null : getDailyVault(day).vault.id;
+  const promptKey = day === null ? null : promptIdsForDay(day).join(",");
   const needsStats = game !== null && game.stats === undefined && game.results.every((r) => r === null);
   useEffect(() => {
-    if (!needsStats || vaultId === null) return;
+    if (!needsStats || promptKey === null) return;
     let cancelled = false;
-    void fetchStats(vaultId).then((s) => {
+    void fetchStats(promptKey.split(",")).then((s) => {
       if (cancelled) return;
       setGame((g) => (g && g.stats === undefined && g.results.every((r) => r === null) ? { ...g, stats: s } : g));
     });
     return () => {
       cancelled = true;
     };
-  }, [needsStats, vaultId]);
+  }, [needsStats, promptKey]);
 
   const gameStats = game?.stats;
   const daily = useMemo(
@@ -244,7 +247,7 @@ export default function Game() {
         const points = stagePoints(m.answer.rarity, dial);
         sendAnswer({
           day,
-          vaultId: daily.vault.id,
+          promptId: daily.stages[stageIdx].id,
           stage: stageIdx,
           answer: m.answer.name,
           dial,
@@ -324,7 +327,7 @@ export default function Game() {
           <div>
             <h1 className="font-mono text-xl font-black tracking-[0.3em] text-white">THE VAULT</h1>
             <p className="font-mono text-xs text-zinc-500">
-              #{day} · {daily.vault.name}
+              No. {day}
             </p>
           </div>
         </div>
@@ -349,8 +352,6 @@ export default function Game() {
           <RotateCcw className="size-4" /> A new vault is ready — load it
         </button>
       )}
-
-      <p className="text-center text-sm text-zinc-400 italic">{daily.vault.tagline}</p>
 
       <div className="flex items-center justify-between rounded-2xl bg-black/30 px-4 py-3 ring-1 ring-white/5">
         <div className="flex items-center gap-3">
@@ -403,7 +404,7 @@ export default function Game() {
           onNext={handleNext}
           onReport={
             remoteEnabled
-              ? (guess: string) => sendReport({ day, vaultId: daily.vault.id, stage: stageIdx, guess })
+              ? (guess: string) => sendReport({ day, promptId: daily.stages[stageIdx].id, stage: stageIdx, guess })
               : undefined
           }
         />
