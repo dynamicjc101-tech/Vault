@@ -1,5 +1,6 @@
 "use client";
 
+import TierPill from "@/components/TierPill";
 import VaultDial from "@/components/VaultDial";
 import {
   MAX_PICKS,
@@ -104,7 +105,9 @@ export default function StageView({
   const isLast = stage.index === STAGE_COUNT - 1;
 
   return (
-    <section className="panel rivets relative overflow-hidden rounded-2xl p-5 sm:p-7">
+    <section className="panel rivets anim-lock-enter relative overflow-hidden rounded-2xl p-5 sm:p-7">
+      {/* Spotlight on the lock you are working. */}
+      <div className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-56 bg-[radial-gradient(closest-side,rgba(255,226,150,0.09),transparent)]" />
       <div className="mb-1 flex items-center justify-between font-mono text-xs tracking-[0.2em] text-zinc-500 uppercase">
         <span>
           Lock {stage.index + 1} / {STAGE_COUNT}
@@ -114,7 +117,7 @@ export default function StageView({
             {Array.from({ length: MAX_PICKS }, (_, i) => (
               <KeyRound
                 key={i}
-                className={`size-4 ${i < picksLeft ? "text-gold" : "text-zinc-700"}`}
+                className={`size-4 transition-all duration-500 ${i < picksLeft ? "text-gold drop-shadow-[0_0_4px_rgba(245,197,66,0.5)]" : "scale-75 rotate-45 text-zinc-700"}`}
                 aria-hidden
               />
             ))}
@@ -122,8 +125,10 @@ export default function StageView({
         )}
       </div>
 
-      <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{stage.prompt}</h2>
-      <p className="mt-1 text-sm text-zinc-400">{stage.hint}</p>
+      <h2 className="anim-fade-up relative text-2xl font-bold tracking-tight text-white [animation-delay:120ms] sm:text-3xl">
+        {stage.prompt}
+      </h2>
+      <p className="anim-fade-up relative mt-1 text-sm text-zinc-400 [animation-delay:200ms]">{stage.hint}</p>
 
       {result ? (
         <Reveal result={result} onNext={onNext} isLast={isLast}>
@@ -147,12 +152,16 @@ export default function StageView({
               spellCheck={false}
               maxLength={60}
               placeholder="Your rarest answer…"
-              className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-lg text-white placeholder:text-zinc-600 focus:border-gold/70 focus:ring-2 focus:ring-gold/30 focus:outline-none"
+              className={`min-w-0 flex-1 rounded-xl border bg-black/40 px-4 py-3 text-lg text-white shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)] transition-[border-color,box-shadow] duration-300 placeholder:text-zinc-600 focus:ring-2 focus:ring-gold/30 focus:outline-none ${
+                text.trim()
+                  ? "border-gold/70 shadow-[inset_0_2px_6px_rgba(0,0,0,0.5),0_0_26px_-6px_rgba(245,197,66,0.55)]"
+                  : "border-white/10 focus:border-gold/50"
+              }`}
             />
             <button
               type="submit"
               disabled={!text.trim()}
-              className="flex items-center gap-1.5 rounded-xl bg-gold px-5 font-mono text-sm font-bold tracking-wider text-black uppercase transition hover:brightness-110 active:scale-95 disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-[#ffe08a] to-[#e0a92e] px-5 font-mono text-sm font-bold tracking-wider text-black uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_6px_20px_-6px_rgba(245,197,66,0.7)] transition hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:shadow-none"
             >
               <KeyRound className="size-4" /> Crack
             </button>
@@ -282,16 +291,14 @@ function Reveal({
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-zinc-300">
               <span>{formatRarity(result.rarity ?? 0)} of players</span>
               {tier && (
-                <span className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${tier.className}`}>
-                  {tier.name}
-                </span>
+                <TierPill tier={tier} />
               )}
             </div>
           </div>
           <div className="text-right">
-            <p className="font-mono text-3xl font-bold text-gold">
+            <p className="text-gold-metal font-display text-4xl leading-none">
               +{result.points}
-              <span className="ml-1 text-sm font-semibold">gold</span>
+              <span className="ml-1 font-mono text-sm font-semibold">gold</span>
             </p>
             <p className="font-mono text-xs text-zinc-400">
               {basePoints(result.rarity ?? 100)} × {dial.multiplier}
@@ -334,9 +341,9 @@ function Reveal({
 
       <button
           onClick={onNext}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gold py-3 font-mono text-sm font-bold tracking-wider text-black uppercase transition hover:brightness-110 active:scale-[0.98]"
+          className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#ffe08a] to-[#e0a92e] py-3 font-mono text-sm font-bold tracking-wider text-black uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_24px_-8px_rgba(245,197,66,0.7)] transition hover:brightness-110 active:scale-[0.98]"
         >
-          {isLast ? "See the haul" : "Next lock"} <ArrowRight className="size-4" />
+          {isLast ? "See the haul" : "Next lock"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
       </button>
     </div>
   );

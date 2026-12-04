@@ -34,6 +34,7 @@ import {
 import { matchAnswer, type MatchResult } from "@/lib/match";
 import { applyStats } from "@/lib/rarity";
 import { fetchStats, remoteEnabled, sendAnswer, sendMiss, sendReport } from "@/lib/remote";
+import { useRollingNumber } from "@/lib/useCountUp";
 import {
   CircleHelp,
   Clock,
@@ -102,6 +103,8 @@ export default function Game() {
   const [flash, setFlash] = useState<string | null>(null);
   const [lockFx, setLockFx] = useState<LockFx | null>(null);
   const [lockFxId, setLockFxId] = useState(0);
+  /** Gold just won, floated up off the counter once the lock overlay closes. */
+  const [gain, setGain] = useState<{ id: number; points: number } | null>(null);
   const [now, setNow] = useState(0);
 
   // Everything date- and storage-dependent is loaded after mount so the
@@ -155,6 +158,8 @@ export default function Game() {
   const field = useMemo(() => (daily ? simulateField(daily) : []), [daily]);
 
   const score = game ? totalScore(game) : 0;
+  // The counter waits behind the lock overlay, then rolls up to the new total.
+  const { value: shownScore, rolling } = useRollingNumber(score, lockFx !== null);
   const finished = game ? isFinished(game) : false;
   const percentile = useMemo(() => percentileOf(score, field), [score, field]);
   const countdown = formatCountdown(msUntilNextVault(new Date(now || Date.now())));
@@ -257,6 +262,7 @@ export default function Game() {
         if (ok) {
           sfx.unlock();
           showLockFx({ kind: "open", answer: m.answer.name, rarity: m.answer.rarity, dial, points, label });
+          setGain({ id: Date.now(), points });
         } else {
           sfx.alarm();
           showLockFx({ kind: "alarm", answer: m.answer.name, rarity: m.answer.rarity, dial });
@@ -326,7 +332,7 @@ export default function Game() {
             <Vault className="size-6 text-gold" />
           </div>
           <div>
-            <h1 className="font-mono text-xl font-black tracking-[0.3em] text-white">THE VAULT</h1>
+            <h1 className="text-gold-metal font-display text-xl leading-none tracking-[0.14em] whitespace-nowrap sm:text-2xl sm:tracking-[0.22em]">THE VAULT</h1>
             <p className="font-mono text-xs text-zinc-500">
               No. {day}
             </p>
@@ -357,21 +363,40 @@ export default function Game() {
       <div className="flex items-center justify-between rounded-2xl bg-black/30 px-4 py-3 ring-1 ring-white/5">
         <div className="flex items-center gap-3">
           {game.results.map((r, i) => (
-            <LockBadge key={i} result={r} active={!finished && i === stageIdx} index={i} />
+            <LockBadge
+              key={i}
+              result={lockFx && i === stageIdx ? null : r}
+              active={!finished && i === stageIdx}
+              index={i}
+            />
           ))}
         </div>
-        <div className="text-right">
+        <div className="relative text-right">
           <p className="flex items-center justify-end gap-1 font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase">
-            <Coins className="size-3 text-gold" /> Gold
+            <Coins className={`size-3 text-gold ${rolling ? "animate-bounce" : ""}`} /> Gold
           </p>
-          <p className="font-mono text-2xl font-bold text-gold tabular-nums">{score}</p>
+          <p
+            className={`text-gold-metal origin-right font-display text-3xl leading-tight tabular-nums transition-transform duration-200 ${
+              rolling ? "scale-110" : ""
+            }`}
+          >
+            {shownScore}
+          </p>
+          {gain && gain.points > 0 && !lockFx && (
+            <span
+              key={gain.id}
+              className="anim-float-up pointer-events-none absolute top-6 -left-14 font-mono text-sm font-bold text-gold"
+            >
+              +{gain.points}
+            </span>
+          )}
         </div>
       </div>
 
       {showDone ? (
-        <section className="panel rivets anim-pop rounded-2xl p-6 text-center">
+        <section className="panel rivets anim-pop relative rounded-2xl p-6 text-center">
           <p
-            className={`font-mono text-4xl font-black tracking-[0.25em] ${isCracked(game) ? "text-gold" : "text-alarm"}`}
+            className={`font-display text-5xl tracking-[0.18em] ${isCracked(game) ? "text-gold-metal" : "text-alarm-metal"}`}
           >
             {isCracked(game) ? "CRACKED" : "BUSTED"}
           </p>
@@ -381,7 +406,7 @@ export default function Game() {
           <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <button
               onClick={() => setShowSummary(true)}
-              className="flex items-center gap-2 rounded-xl bg-gold px-5 py-3 font-mono text-sm font-bold tracking-wider text-black uppercase transition hover:brightness-110"
+              className="flex items-center gap-2 btn-gold rounded-xl px-5 py-3 font-mono text-sm font-bold tracking-wider text-black uppercase transition hover:brightness-110"
             >
               <Trophy className="size-4" /> View the haul
             </button>
@@ -464,28 +489,28 @@ function LockBadge({ result, active, index }: { result: StageResult | null; acti
   const base = "flex size-10 items-center justify-center rounded-xl ring-1 transition";
   if (result?.status === "open") {
     return (
-      <span className={`${base} bg-emerald-500/15 text-emerald-300 ring-emerald-400/50`} title={`Lock ${index + 1}: open`}>
+      <span className={`${base} anim-badge-open bg-emerald-500/15 text-emerald-300 ring-emerald-400/50`} title={`Lock ${index + 1}: open`}>
         <LockKeyholeOpen className="size-5" />
       </span>
     );
   }
   if (result?.status === "alarm") {
     return (
-      <span className={`${base} bg-red-500/15 text-alarm ring-red-400/50`} title={`Lock ${index + 1}: alarm`}>
+      <span className={`${base} anim-badge-alarm bg-red-500/15 text-alarm ring-red-400/50`} title={`Lock ${index + 1}: alarm`}>
         <Siren className="size-5" />
       </span>
     );
   }
   if (result?.status === "jammed") {
     return (
-      <span className={`${base} bg-zinc-500/15 text-zinc-500 ring-zinc-500/40`} title={`Lock ${index + 1}: jammed`}>
+      <span className={`${base} anim-badge-jammed bg-zinc-500/15 text-zinc-500 ring-zinc-500/40`} title={`Lock ${index + 1}: jammed`}>
         <LockKeyhole className="size-5" />
       </span>
     );
   }
   return (
     <span
-      className={`${base} ${active ? "bg-gold/10 text-gold ring-gold/60" : "bg-white/5 text-zinc-600 ring-white/10"}`}
+      className={`${base} ${active ? "anim-glow bg-gold/10 text-gold ring-gold/60" : "bg-white/5 text-zinc-600 ring-white/10"}`}
       title={`Lock ${index + 1}`}
     >
       <LockKeyhole className="size-5" />

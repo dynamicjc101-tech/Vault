@@ -1,6 +1,7 @@
 "use client";
 
 import Modal from "@/components/Modal";
+import TierPill from "@/components/TierPill";
 import { DIALS, FOOLS_GOLD_TIER, MAX_PICKS, TIERS, formatRarity } from "@/lib/game";
 import { Coins, Flame, KeyRound, LockKeyholeOpen, Siren, Trophy } from "lucide-react";
 
@@ -63,13 +64,11 @@ export default function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
 
         <div className="flex flex-wrap gap-1.5 pt-1">
           {TIERS.map((t, i) => (
-            <span key={t.name} className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${t.className}`}>
+            <TierPill key={t.name} tier={t}>
               {t.name} {i === TIERS.length - 1 ? `>${formatRarity(TIERS[i - 1].max)}` : `≤${formatRarity(t.max).replace("<", "")}`}
-            </span>
+            </TierPill>
           ))}
-          <span className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${FOOLS_GOLD_TIER.className}`}>
-            {FOOLS_GOLD_TIER.name}
-          </span>
+          <TierPill tier={FOOLS_GOLD_TIER} />
         </div>
       </div>
     </Modal>

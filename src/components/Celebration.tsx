@@ -44,7 +44,7 @@ function Win({ score }: { score: number }) {
         <div className="vault-light absolute inset-4 rounded-full bg-[radial-gradient(circle,_#fff6d0_0%,_#f5c542_35%,_rgba(245,197,66,0)_70%)]" />
         <div className="vault-light absolute inset-0 flex items-center justify-center">
           <div className="text-center">
-            <p className="font-mono text-4xl font-black tracking-[0.25em] text-black drop-shadow">CRACKED</p>
+            <p className="font-display text-5xl tracking-[0.18em] text-black drop-shadow">CRACKED</p>
             <p className="font-mono text-2xl font-bold text-black/80">+{score} gold</p>
           </div>
         </div>
@@ -102,7 +102,7 @@ function Lose() {
       </div>
       <div className="relative text-center">
         <Siren className="mx-auto size-16 text-alarm drop-shadow-[0_0_20px_rgba(255,59,59,0.8)]" />
-        <p className="mt-3 font-mono text-5xl font-black tracking-[0.25em] text-white">BUSTED</p>
+        <p className="text-alarm-metal mt-3 font-display text-6xl tracking-[0.18em]">BUSTED</p>
         <p className="mt-2 text-zinc-300">The vault stays shut today.</p>
       </div>
       <div className="jail-bars pointer-events-none absolute inset-0 flex justify-around px-6" aria-hidden>

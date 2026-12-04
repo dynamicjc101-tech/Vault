@@ -3,6 +3,7 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-stencil);
   --color-gold: #f5c542;
   --color-gold-dim: #b8902a;
   --color-steel: #1c2230;
@@ -17,28 +18,75 @@
 
 body {
   background:
-    radial-gradient(1200px 600px at 50% -10%, rgba(245, 197, 66, 0.08), transparent 60%),
+    radial-gradient(900px 520px at 50% -8%, rgba(245, 197, 66, 0.13), transparent 62%),
+    radial-gradient(700px 420px at 50% 0%, rgba(255, 236, 190, 0.05), transparent 70%),
     radial-gradient(900px 500px at 100% 100%, rgba(80, 110, 180, 0.08), transparent 60%),
     #0b0e14;
+  background-attachment: fixed;
   color: #e7eaf0;
   min-height: 100dvh;
 }
 
-/* Brushed-steel panel */
-.panel {
-  background: linear-gradient(180deg, #1d2433 0%, #151a25 100%);
-  border: 1px solid #2c3547;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 20px 40px -20px rgba(0, 0, 0, 0.6);
+/* Dark vault room: a vignette and a faint film grain over the whole page. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 45%, rgba(0, 0, 0, 0.6) 100%);
+}
+body::after {
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.rivets {
+/* Brushed-steel panel */
+.panel {
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.045) 0%, transparent 38%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #202838 0%, #151a25 100%);
+  border: 1px solid #2f394c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 2px 0 rgba(0, 0, 0, 0.4),
+    0 28px 50px -24px rgba(0, 0, 0, 0.8);
+}
+
+/* Domed rivets in the corners, lit from the top left. Drawn on a layer so the panel keeps its own background. */
+.rivets::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  --rivet: #8d97ab 0 0.8px, #59637a 1.6px, #2b3241 2.8px, transparent 3.3px;
   background-image:
-    radial-gradient(circle at 10px 10px, #4a5468 2px, transparent 2.5px),
-    radial-gradient(circle at calc(100% - 10px) 10px, #4a5468 2px, transparent 2.5px),
-    radial-gradient(circle at 10px calc(100% - 10px), #4a5468 2px, transparent 2.5px),
-    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #4a5468 2px, transparent 2.5px);
+    radial-gradient(circle at 11px 11px, var(--rivet)),
+    radial-gradient(circle at calc(100% - 13px) 11px, var(--rivet)),
+    radial-gradient(circle at 11px calc(100% - 13px), var(--rivet)),
+    radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), var(--rivet));
+}
+
+/* Stamped gold lettering for titles and big numbers. */
+.text-gold-metal {
+  background: linear-gradient(180deg, #fff3c4 0%, #f7cf5a 42%, #c8962e 54%, #f2c64c 78%, #ffe28a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.5)) drop-shadow(0 0 16px rgba(245, 197, 66, 0.22));
+}
+.text-alarm-metal {
+  background: linear-gradient(180deg, #ffd0d0 0%, #ff5a5a 45%, #b81f1f 56%, #ff4d4d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.5)) drop-shadow(0 0 16px rgba(255, 59, 59, 0.25));
 }
 
 /* ---------- Animations ---------- */
@@ -236,4 +284,136 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- Tier badges (TierPill.tsx) ---------- */
+
+.tier-pill {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* A light sweep behind the text for the rare tiers. */
+.tier-gold::after,
+.tier-diamond::after,
+.tier-crown::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: tier-sheen 3.4s ease-in-out infinite;
+}
+@keyframes tier-sheen {
+  0%, 55% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+.tier-gold { color: #fde68a; }
+
+.tier-diamond { animation: tier-glow-cyan 2.4s ease-in-out infinite; }
+.tier-diamond::after {
+  animation-duration: 2.4s;
+  background: linear-gradient(105deg, transparent 35%, rgba(210, 250, 255, 0.75) 50%, transparent 65%);
+}
+.tier-diamond::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 28%, #fff 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 88% 72%, #fff 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 64% 18%, #dffbff 0 0.6px, transparent 1.2px);
+  animation: tier-twinkle 1.7s ease-in-out infinite;
+}
+@keyframes tier-glow-cyan {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(103, 232, 249, 0.3)); }
+  50% { filter: drop-shadow(0 0 7px rgba(103, 232, 249, 0.75)); }
+}
+@keyframes tier-twinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+
+.tier-crown {
+  color: #fff1f3;
+  background-image: linear-gradient(110deg, rgba(244, 63, 94, 0.45), rgba(251, 191, 36, 0.4), rgba(236, 72, 153, 0.45), rgba(168, 85, 247, 0.4), rgba(244, 63, 94, 0.45));
+  background-size: 300% 100%;
+  animation: tier-crown-flow 3s ease-in-out infinite alternate, tier-glow-rose 2s ease-in-out infinite;
+}
+.tier-crown::after { animation-duration: 2s; }
+@keyframes tier-crown-flow {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+@keyframes tier-glow-rose {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(251, 113, 133, 0.4)); }
+  50% { filter: drop-shadow(0 0 10px rgba(251, 113, 133, 0.85)); }
+}
+
+/* ---------- Reveals and counters ---------- */
+
+/* A tier badge slamming down like a rubber stamp. */
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(2.4) rotate(-10deg); }
+  55% { opacity: 1; transform: scale(0.9) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.anim-stamp { display: inline-block; animation: stamp 420ms cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+
+/* "+175" drifting up off the gold counter. */
+@keyframes float-up {
+  0% { opacity: 0; transform: translateY(8px); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-26px); }
+}
+.anim-float-up { animation: float-up 1.5s ease-out both; }
+
+/* A new lock swings in like the next door down the hall. */
+@keyframes lock-enter {
+  from { opacity: 0; transform: perspective(1200px) translateX(48px) rotateY(-14deg); }
+  to { opacity: 1; transform: perspective(1200px) translateX(0) rotateY(0deg); }
+}
+.anim-lock-enter { animation: lock-enter 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Lock badges in the header when a lock is decided. */
+@keyframes badge-open {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(52, 211, 153, 0)); }
+  35% { transform: scale(1.35) rotate(-12deg); filter: drop-shadow(0 0 12px rgba(52, 211, 153, 0.9)); }
+  65% { transform: scale(0.94) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 0 rgba(52, 211, 153, 0)); }
+}
+.anim-badge-open { animation: badge-open 750ms cubic-bezier(0.3, 1.2, 0.5, 1) both; }
+@keyframes badge-alarm {
+  0%, 100% { transform: translateX(0); filter: drop-shadow(0 0 0 rgba(255, 59, 59, 0)); }
+  15% { transform: translateX(-4px) rotate(-8deg); filter: drop-shadow(0 0 12px rgba(255, 59, 59, 0.95)); }
+  30% { transform: translateX(4px) rotate(8deg); }
+  45% { transform: translateX(-3px) rotate(-5deg); filter: drop-shadow(0 0 10px rgba(255, 59, 59, 0.8)); }
+  60% { transform: translateX(2px); }
+}
+.anim-badge-alarm { animation: badge-alarm 800ms ease-out both; }
+@keyframes badge-jammed {
+  0% { transform: translateY(-6px); opacity: 0.4; }
+  60% { transform: translateY(2px); opacity: 1; }
+  100% { transform: translateY(0); }
+}
+.anim-badge-jammed { animation: badge-jammed 400ms cubic-bezier(0.5, 0, 0.6, 1.4) both; }
+
+/* Results: score bars rise and lock rows slide in one after another. */
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.anim-bar { transform-origin: bottom; animation: bar-grow 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-row { animation: fade-up 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-backdrop { animation: fx-fade-in 200ms ease-out both; }
+
+/* Polished gold bar button. */
+.btn-gold {
+  background: linear-gradient(180deg, #ffe08a 0%, #e0a92e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 24px -8px rgba(245, 197, 66, 0.7);
 }

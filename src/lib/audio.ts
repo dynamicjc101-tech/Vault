@@ -90,6 +90,22 @@ export const sfx = {
     noise(0.03, 0.25, 0, 3500, "highpass");
     tone({ freq: 1800, dur: 0.03, type: "square", gain: 0.05 });
   },
+  /** Soft reel tick while a rarity rolls down. */
+  roll(): void {
+    tone({ freq: 2400, dur: 0.018, type: "square", gain: 0.035 });
+  },
+  /** Tier badge lands. `rank` runs 0 (Pocket Change) to 5 (Crown Jewel): rarer rings brighter. */
+  stamp(rank: number): void {
+    noise(0.07, 0.3, 0, 900);
+    tone({ freq: 110, dur: 0.12, type: "sine", gain: 0.25, slideTo: 70 });
+    for (let i = 0; i < Math.min(rank, 5); i++) {
+      tone({ freq: 1047 * Math.pow(1.26, i), dur: 0.22, type: "triangle", gain: 0.07, at: 0.05 + i * 0.05 });
+    }
+  },
+  /** One coin dropping onto the pile as gold counts up. */
+  coin(): void {
+    tone({ freq: 2600 + Math.random() * 900, dur: 0.06, type: "sine", gain: 0.05 });
+  },
   /** Generic UI press. */
   click(): void {
     tone({ freq: 660, dur: 0.06, type: "triangle", gain: 0.12 });

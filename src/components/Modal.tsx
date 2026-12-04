@@ -27,7 +27,7 @@ export default function Modal({ open, title, onClose, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="anim-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -38,7 +38,7 @@ export default function Modal({ open, title, onClose, children }: ModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-mono text-lg font-bold tracking-[0.2em] text-gold uppercase">{title}</h2>
+          <h2 className="text-gold-metal font-display text-xl tracking-[0.16em] uppercase">{title}</h2>
           <button
             ref={closeRef}
             onClick={onClose}

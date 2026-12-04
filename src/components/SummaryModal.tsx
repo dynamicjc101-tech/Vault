@@ -1,6 +1,8 @@
 "use client";
 
 import Modal from "@/components/Modal";
+import TierPill from "@/components/TierPill";
+import { sfx } from "@/lib/audio";
 import {
   formatRarity,
   getDial,
@@ -16,6 +18,7 @@ import {
 } from "@/lib/game";
 import { Check, ChevronDown, Clock, Copy, LockKeyhole, LockKeyholeOpen, Siren } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useCountUp } from "@/lib/useCountUp";
 
 interface SummaryModalProps {
   open: boolean;
@@ -69,19 +72,21 @@ export default function SummaryModal({
     <Modal open={open} title={`Vault #${daily.day}`} onClose={onClose}>
       <div className="space-y-5">
         <div className="text-center">
-          <p className={`font-mono text-3xl font-black tracking-[0.25em] ${cracked ? "text-gold" : "text-alarm"}`}>
+          <p className={`anim-pop font-display text-4xl tracking-[0.18em] ${cracked ? "text-gold-metal" : "text-alarm-metal"}`}>
             {cracked ? "CRACKED" : "BUSTED"}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-black/30 p-3 text-center ring-1 ring-white/5">
+          <div className="anim-row rounded-xl bg-black/30 p-3 text-center ring-1 ring-white/5 [animation-delay:120ms]">
             <p className="font-mono text-[11px] tracking-[0.2em] text-zinc-500 uppercase">Gold stolen</p>
-            <p className="font-mono text-3xl font-bold text-gold">{score}</p>
+            <p className="text-gold-metal font-display text-4xl tabular-nums">
+              <RollingGold to={score} />
+            </p>
           </div>
-          <div className="rounded-xl bg-black/30 p-3 text-center ring-1 ring-white/5">
+          <div className="anim-row rounded-xl bg-black/30 p-3 text-center ring-1 ring-white/5 [animation-delay:200ms]">
             <p className="font-mono text-[11px] tracking-[0.2em] text-zinc-500 uppercase">Rank</p>
-            <p className="font-mono text-3xl font-bold text-gold">{topLabel(percentile)}</p>
+            <p className="text-gold-metal font-display text-4xl">{topLabel(percentile)}</p>
             <p className="text-xs text-zinc-500">
               beat {Math.round(percentile)}% of {field.length.toLocaleString()} crews
             </p>
@@ -93,15 +98,19 @@ export default function SummaryModal({
             {histogram.counts.map((c, i) => (
               <div
                 key={i}
-                className={`flex-1 rounded-t-sm ${i === histogram.yourBin ? "bg-gold" : "bg-steel-3"}`}
-                style={{ height: `${Math.max(3, (c / histogram.peak) * 100)}%` }}
+                className={`anim-bar flex-1 rounded-t-sm ${
+                  i === histogram.yourBin
+                    ? "bg-gradient-to-t from-[#c8962e] to-[#ffe08a] shadow-[0_0_14px_rgba(245,197,66,0.6)]"
+                    : "bg-gradient-to-t from-steel-2 to-steel-3"
+                }`}
+                style={{ height: `${Math.max(3, (c / histogram.peak) * 100)}%`, animationDelay: `${300 + i * 22}ms` }}
               />
             ))}
           </div>
           <div className="relative mt-1 flex h-4 justify-between font-mono text-[10px] text-zinc-500">
             <span>0</span>
             <span
-              className="absolute -translate-x-1/2 text-gold"
+              className="anim-fade-up absolute -translate-x-1/2 text-gold [animation-delay:900ms]"
               style={{ left: `${((histogram.yourBin + 0.5) / BINS) * 100}%` }}
             >
               ▲ you
@@ -117,7 +126,13 @@ export default function SummaryModal({
             const dial = r ? getDial(r.dial) : null;
             const open = openLock === i;
             return (
-              <li key={i} className="rounded-xl bg-black/25 p-3 ring-1 ring-white/5">
+              <li
+                key={i}
+                className={`anim-row rounded-xl p-3 ring-1 transition-colors ${
+                  open ? "bg-black/40 ring-gold/25" : "bg-black/25 ring-white/5 hover:bg-black/35"
+                }`}
+                style={{ animationDelay: `${450 + i * 110}ms` }}
+              >
                 <button
                   type="button"
                   onClick={() => setOpenLock(open ? null : i)}
@@ -151,7 +166,18 @@ export default function SummaryModal({
                     aria-hidden
                   />
                 </button>
-                {open && <AnswerList stage={stage} picked={r?.answer} />}
+                {/* Slides open: the row animates from 0fr to 1fr. */}
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                    open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
+                  aria-hidden={!open}
+                  inert={!open}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    <AnswerList stage={stage} picked={r?.answer} />
+                  </div>
+                </div>
               </li>
             );
           })}
@@ -174,7 +200,7 @@ export default function SummaryModal({
         <div className="flex items-center gap-3">
           <button
             onClick={share}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gold py-3 font-mono text-sm font-bold tracking-wider text-black uppercase transition hover:brightness-110 active:scale-[0.98]"
+            className="flex flex-1 items-center justify-center gap-2 btn-gold rounded-xl py-3 font-mono text-sm font-bold tracking-wider text-black uppercase transition hover:brightness-110 active:scale-[0.98]"
           >
             {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
             {copied ? "Copied" : "Share result"}
@@ -187,6 +213,12 @@ export default function SummaryModal({
       </div>
     </Modal>
   );
+}
+
+/** The day's haul, counting up from zero each time the results open. */
+function RollingGold({ to }: { to: number }) {
+  const value = useCountUp({ from: 0, to, duration: 1100, delay: 250, onStep: sfx.coin });
+  return <>{Math.round(value)}</>;
 }
 
 /** Every answer on a lock, most common first, with the player's pick highlighted. */
@@ -209,7 +241,7 @@ function AnswerList({ stage, picked }: { stage: Stage; picked?: string }) {
             >
               <span className={`truncate ${mine ? "font-semibold text-white" : "text-zinc-300"}`}>{a.name}</span>
               <span className="flex shrink-0 items-center gap-2">
-                <span className={`rounded px-1.5 text-[10px] font-bold ring-1 ${tier.className}`}>{tier.name}</span>
+                <TierPill tier={tier} compact animated={false} />
                 <span className="w-12 text-right font-mono text-xs text-zinc-500">{formatRarity(a.rarity)}</span>
               </span>
             </li>
